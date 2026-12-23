@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-  <title>SCP ККИ — Этап 1</title>
+  <title>SCP ККИ — Этап 2</title>
   <style>
     :root {
       --bg: #0f1216;
@@ -47,6 +47,31 @@
       font-size: 12px;
       border: 1px solid #2b3442;
     }
+    .player-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .runes {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .rune {
+      font-size: 10px;
+      padding: 1px 5px;
+      border-radius: 5px;
+      border: 1px solid var(--accent);
+      background: rgba(224, 168, 46, 0.16);
+      color: #f6cf71;
+      font-weight: 600;
+    }
+    .rune.broken {
+      border-color: #343e4d;
+      background: transparent;
+      color: #556170;
+      text-decoration: line-through;
+    }
     .protocol-banner {
       display: none;
       align-items: center;
@@ -70,6 +95,7 @@
       flex-wrap: wrap;
       font-size: 11px;
     }
+    .bar.targetable,
     .supports-bar.targetable,
     .lane.targetable,
     .unit.targetable {
@@ -79,12 +105,19 @@
     .support-chip {
       background: var(--card);
       border: 1px solid #48566b;
+      border-left: 4px solid var(--attr, #7f8c9a);
       border-radius: 8px;
-      padding: 4px 8px;
+      padding: 4px 6px 4px 8px;
       font-size: 11px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
     }
-    .support-chip.ready { border-color: var(--info); }
-    .support-chip.selected { border-color: var(--accent); background: #2d2a20; }
+    .support-chip.ready { border-color: var(--info); border-left-color: var(--attr, #7f8c9a); }
+    .support-chip.selected { border-color: var(--accent); border-left-color: var(--attr, #7f8c9a); background: #2d2a20; }
     .lanes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .lane {
       background: var(--panel);
@@ -98,13 +131,17 @@
     .unit {
       background: var(--card);
       border-radius: 8px;
-      padding: 6px 8px;
+      padding: 6px 7px;
       font-size: 12px;
       border: 1px solid #394557;
+      border-left: 4px solid var(--attr, #7f8c9a);
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
     }
-    .unit.ready { border-color: var(--ok); }
+    .unit.ready { border-color: var(--ok); border-left-color: var(--attr, #7f8c9a); }
     .unit.selected { outline: 2px solid var(--accent); }
-    .unit.enemy { border-color: #6b3b3b; }
+    .unit.enemy { border-color: #6b3b3b; border-left-color: var(--attr, #7f8c9a); }
     .hint-row {
       display: flex;
       justify-content: space-between;
@@ -116,11 +153,13 @@
       gap: 8px;
       overflow-x: auto;
       padding-bottom: 6px;
+      touch-action: pan-x;
     }
     .card {
-      flex: 0 0 144px;
+      flex: 0 0 150px;
       background: var(--card);
       border: 1px solid #3b4759;
+      border-left: 4px solid var(--attr, #7f8c9a);
       border-radius: 10px;
       padding: 8px;
       font-size: 12px;
@@ -128,12 +167,46 @@
       flex-direction: column;
       justify-content: space-between;
       gap: 5px;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
     }
-    .card.selected { border-color: var(--accent); }
+    .card.selected { border-color: var(--accent); border-left-color: var(--attr, #7f8c9a); }
     .card.protocol { box-shadow: 0 0 0 2px var(--accent) inset; }
     .card-desc { font-size: 10px; color: #c4ced9; line-height: 1.25; }
     .row { display: flex; justify-content: space-between; gap: 4px; align-items: center; }
     .pill { font-size: 10px; color: var(--muted); }
+    .info-btn {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--muted);
+      border: 1px solid #435063;
+      border-radius: 999px;
+      width: 20px;
+      height: 20px;
+      padding: 0;
+      font-size: 11px;
+      line-height: 18px;
+      text-align: center;
+      flex: 0 0 auto;
+    }
+    .attr-badge {
+      display: inline-block;
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid var(--attr, #7f8c9a);
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.05);
+    }
+    .kw-box {
+      background: var(--card);
+      border-radius: 8px;
+      padding: 8px;
+      font-size: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
     button {
       background: #2c3747;
       color: var(--text);
@@ -161,7 +234,12 @@
       border-radius: 12px;
       max-width: 92vw;
       width: 460px;
+      padding: 14px;
     }
+    dialog::backdrop {
+      background: rgba(0, 0, 0, 0.65);
+    }
+    a { color: var(--accent); }
   </style>
 </head>
 <body>
@@ -175,8 +253,8 @@
   </div>
 
   <div class="bars">
-    <div class="bar" id="botBar">ИИ: 30 HP</div>
-    <div class="bar" id="playerBar">Вы: 30 HP</div>
+    <div class="bar player-bar" id="botBar">ИИ: 30 HP</div>
+    <div class="bar player-bar" id="playerBar">Вы: 30 HP</div>
   </div>
 
   <div class="protocol-banner" id="protocolBanner">
@@ -211,12 +289,19 @@
   <div class="supports-bar" id="playerSupports"></div>
 
   <div class="bar hint-row">
-    <span id="hintBar">Тапни карту в руке, затем цель или линию.</span>
+    <span id="hintBar">Тапни карту в руке, поддержку или зелёное существо. Долгий тап или «i» — досье.</span>
     <button id="cancelBtn" style="display:none;">Отмена</button>
   </div>
 
   <div class="hand" id="hand"></div>
   <div class="log" id="log"></div>
+
+  <dialog id="cardDialog">
+    <div id="cardInspectorBody" style="display:flex;flex-direction:column;gap:10px;"></div>
+    <div style="margin-top:12px;text-align:right;">
+      <button onclick="document.getElementById('cardDialog').close()">Закрыть</button>
+    </div>
+  </dialog>
 
   <dialog id="creditsDialog">
     <h3>Авторы и лицензия (CC BY-SA 3.0)</h3>
@@ -228,18 +313,37 @@
   </dialog>
 
   <script type="module">
-    import {
-      createGameState,
-      endTurn,
-      playCard,
-      useGenerator,
-      getAvailableEnergy,
-      logEvent,
-      cleanupDeadUnits,
-      LANE_LIMIT
-    } from './engine/core/state.js';
-    import { canAttackTarget, resolveAttack, getEffectiveAttack } from './engine/core/combat.js';
-    import { activateSupport, getSupportTargetMode } from './engine/core/effects.js';
+    const showBootError = (err) => {
+      const hint = document.getElementById('hintBar');
+      hint.style.color = '#ff7b7b';
+      hint.textContent = 'Ошибка запуска: ' + (err?.message || String(err));
+    };
+    window.addEventListener('error', (e) => showBootError(e.error || e.message));
+    window.addEventListener('unhandledrejection', (e) => showBootError(e.reason));
+
+    let createGameState, endTurn, playCard, useGenerator, getAvailableEnergy, logEvent, cleanupDeadUnits, LANE_LIMIT, RUNE_THRESHOLDS;
+    let canAttackTarget, resolveAttack, getEffectiveAttack;
+    let activateSupport, getSupportTargetMode;
+
+    try {
+      ({
+        createGameState, endTurn, playCard, useGenerator,
+        getAvailableEnergy, logEvent, cleanupDeadUnits, LANE_LIMIT, RUNE_THRESHOLDS
+      } = await import('./engine/core/state.js'));
+      ({ canAttackTarget, resolveAttack, getEffectiveAttack } = await import('./engine/core/combat.js'));
+      ({ activateSupport, getSupportTargetMode } = await import('./engine/core/effects.js'));
+    } catch (err) {
+      showBootError(err);
+      throw err;
+    }
+
+    const ATTRIBUTE_META = {
+      keter: { label: 'Кетер', color: '#e05252' },
+      science: { label: 'Таумиэль / Наука', color: '#4b8fe2' },
+      foundation: { label: 'Фонд и МОГ', color: '#e0a82e' },
+      euclid: { label: 'Евклид / Повстанцы', color: '#38a169' },
+      safe: { label: 'Сдерживание', color: '#9b6be8' }
+    };
 
     const KEYWORD_LABELS = {
       guard: 'Охрана',
@@ -251,7 +355,22 @@
       protocol: 'Протокол',
       charge: 'Рывок',
       last_gasp: 'Нарушение',
-      cover: 'Укрытие'
+      cover: 'Укрытие',
+      shroud: 'Скрыт от действий'
+    };
+
+    const KEYWORD_DESCRIPTIONS = {
+      guard: 'Противник обязан сначала уничтожить это существо на данной линии.',
+      lethal: 'Уничтожает любое существо, которому нанесло хотя бы 1 урона.',
+      ward: 'Полностью блокирует первое получение любого урона.',
+      silence: 'Снимает с существа все тексты, теги и эффекты.',
+      breakthrough: 'Избыточный урон при уничтожении защитника переносится на Зону врага.',
+      drain: 'Восстанавливает вашу Зону на величину нанесённого урона.',
+      protocol: 'При срыве Уровня тревоги можно разыграть немедленно за 0 Энергии.',
+      charge: 'Может атаковать в тот же ход, когда было призвано.',
+      last_gasp: 'Эффект срабатывает при уничтожении существа.',
+      cover: 'Нельзя атаковать вражескими существами до начала вашего следующего хода.',
+      shroud: 'Нельзя выбрать целью вражеских действий.'
     };
 
     const TYPE_LABELS = {
@@ -261,17 +380,135 @@
       support: 'Поддержка'
     };
 
-    function formatKeywords(unit, includeState = false) {
-      const list = [];
-      if (includeState && unit.ward) list.push(KEYWORD_LABELS.ward);
-      if (includeState && unit.cover) list.push(KEYWORD_LABELS.cover);
-      if (includeState && unit.shroud) list.push('Скрыт от действий');
-      if (includeState && unit.silenced) list.push('Амнезиак');
+    function esc(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function getAttrMeta(card) {
+      const code = Array.isArray(card?.attributes) ? card.attributes[0] : null;
+      return ATTRIBUTE_META[code] || { label: 'Нейтральный', color: '#7f8c9a' };
+    }
+
+    function collectKeywordCodes(unit, includeState = false) {
+      const codes = [];
+      if (includeState && unit.ward) codes.push('ward');
+      if (includeState && unit.cover) codes.push('cover');
+      if (includeState && unit.shroud) codes.push('shroud');
+      if (includeState && unit.silenced) codes.push('silence');
       for (const kw of unit.keywords || []) {
-        const label = KEYWORD_LABELS[kw] || kw;
-        if (!list.includes(label)) list.push(label);
+        if (!codes.includes(kw)) codes.push(kw);
       }
-      return list.join(' · ') || 'без тегов';
+      return codes;
+    }
+
+    function formatKeywords(unit, includeState = false) {
+      const labels = collectKeywordCodes(unit, includeState).map((k) => KEYWORD_LABELS[k] || k);
+      return labels.join(' · ') || 'без тегов';
+    }
+
+    function openInspector(item, isOnBoard = false) {
+      const dialog = document.getElementById('cardDialog');
+      const body = document.getElementById('cardInspectorBody');
+      const attr = getAttrMeta(item);
+      const base = catalog.find((c) => c.id === item.id) || item;
+      const a = item.attribution || base.attribution || {};
+      const authors = Array.isArray(a.allAuthors) && a.allAuthors.length
+        ? a.allAuthors.join(', ')
+        : (a.originalAuthor || '—');
+
+      let statsLine = `${TYPE_LABELS[item.type] || item.type} · Стоимость: ${item.cost ?? 0}`;
+      if (item.type === 'creature') {
+        const atk = isOnBoard ? getEffectiveAttack(item) : Number(item.attack || 0);
+        const hp = isOnBoard ? `${Math.max(0, item.health)}/${item.maxHealth || item.health}` : Number(item.health || 0);
+        statsLine += ` · Атака/HP: ${atk}/${hp}`;
+      } else if (item.type === 'item') {
+        statsLine += ` · Бонус: +${item.attack || 0}/+${item.health || 0}`;
+      } else if (item.type === 'support') {
+        statsLine += ` · Заряды: ${item.charges ?? 0}`;
+      }
+
+      const kwCodes = collectKeywordCodes(item, isOnBoard);
+      const kwHtml = kwCodes.length > 0
+        ? `<div class="kw-box">${kwCodes.map((k) =>
+            `<div><strong>${esc(KEYWORD_LABELS[k] || k)}:</strong> ${esc(KEYWORD_DESCRIPTIONS[k] || '')}</div>`
+          ).join('')}</div>`
+        : '';
+
+      const rarityLabel = item.rarity === 'unique' ? 'Уникальная (1 копия)' : 'Обычная';
+      const sourceLink = a.sourceUrl
+        ? `<a href="${esc(a.sourceUrl)}" target="_blank" rel="noopener">Открыть статью на SCP Wiki</a>`
+        : '<span class="pill">Токен / базовый объект</span>';
+
+      body.innerHTML = `
+        <div class="row" style="align-items:flex-start;">
+          <strong style="font-size:15px;">${esc(item.name)}</strong>
+          <span class="attr-badge" style="--attr:${attr.color};">${esc(attr.label)}</span>
+        </div>
+        <div class="pill">${esc(statsLine)} · ${esc(rarityLabel)}</div>
+        <div style="font-size:13px;line-height:1.4;">${esc(item.text || base.text || 'Нет описания.')}</div>
+        ${item.silenced ? '<div class="pill" style="color:#ff9b9b;">На существо действует Амнезиак — способности отключены.</div>' : ''}
+        ${kwHtml}
+        <div class="pill" style="border-top:1px solid #2b3442;padding-top:8px;">
+          Автор(ы): ${esc(authors)} · Лицензия: ${esc(a.license || 'CC BY-SA 3.0')}<br>
+          ${sourceLink}
+        </div>
+      `;
+
+      if (!dialog.open) dialog.showModal();
+    }
+
+    function attachInspectorGestures(el, item, isOnBoard = false) {
+      let timer = null;
+      let startX = 0;
+      let startY = 0;
+      let longPressFired = false;
+
+      el.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('.info-btn')) return;
+        if (e.button !== undefined && e.button !== 0) return;
+        longPressFired = false;
+        startX = e.clientX;
+        startY = e.clientY;
+        timer = setTimeout(() => {
+          longPressFired = true;
+          openInspector(item, isOnBoard);
+        }, 450);
+      });
+
+      el.addEventListener('pointermove', (e) => {
+        if (!timer) return;
+        if (Math.abs(e.clientX - startX) > 10 || Math.abs(e.clientY - startY) > 10) {
+          clearTimeout(timer);
+          timer = null;
+        }
+      });
+
+      const cancelTimer = () => {
+        if (timer) {
+          clearTimeout(timer);
+          timer = null;
+        }
+      };
+      el.addEventListener('pointerup', cancelTimer);
+      el.addEventListener('pointercancel', cancelTimer);
+
+      el.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
+        cancelTimer();
+        openInspector(item, isOnBoard);
+      });
+
+      el.addEventListener('click', (e) => {
+        if (longPressFired) {
+          e.stopPropagation();
+          e.preventDefault();
+          longPressFired = false;
+        }
+      }, true);
     }
 
     let catalog = [];
@@ -304,7 +541,6 @@
         const bot = state.players.bot;
         const player = state.players.player;
 
-        // 1. Активация поддержек бота
         for (const sup of [...bot.supports]) {
           if (sup.passive || sup.usedThisTurn || sup.charges <= 0) continue;
           const mode = getSupportTargetMode(sup);
@@ -322,7 +558,6 @@
           }
         }
 
-        // 2. Розыгрыш карт с руки
         const playable = bot.hand
           .filter((c) => Number(c.cost || 0) <= getAvailableEnergy(bot))
           .sort((a, b) => b.cost - a.cost);
@@ -358,7 +593,6 @@
         }
         if (playedAny) continue;
 
-        // 3. Атаки
         for (const lane of ['containment', 'breach']) {
           for (const unit of [...bot.lanes[lane]]) {
             if (state.winner) break;
@@ -397,17 +631,49 @@
       return false;
     }
 
+    function renderPlayerBar(barId, player, isTargetable = false) {
+      const el = document.getElementById(barId);
+      el.className = `bar player-bar ${isTargetable ? 'targetable' : ''}`;
+      const runesHtml = RUNE_THRESHOLDS.map((t) => {
+        const intact = player.runesRemaining.includes(t);
+        return `<span class="rune ${intact ? '' : 'broken'}">${t}</span>`;
+      }).join('');
+
+      el.innerHTML = `
+        <div class="row">
+          <strong>${esc(player.name)}: ${player.hp} HP</strong>
+          <span>⚡ ${getAvailableEnergy(player)}/${player.maxMagicka}</span>
+        </div>
+        <div class="runes" title="Уровни тревоги">${runesHtml}</div>
+        <div class="pill">Рука ${player.hand.length} · Кол. ${player.deck.length} · Арх. ${player.discard.length}</div>
+      `;
+    }
+
     function renderUnit(unit, owner, lane) {
       const el = document.createElement('div');
+      const attr = getAttrMeta(unit);
       const ready = owner === 'player' && state.activePlayer === 'player' && !unit.exhausted && getEffectiveAttack(unit) > 0;
       const isSel = selectedAttacker?.uid === unit.uid;
       const targetable = isUnitTargetable(owner, lane, unit);
 
+      el.style.setProperty('--attr', attr.color);
       el.className = `unit ${owner === 'bot' ? 'enemy' : ''} ${ready ? 'ready' : ''} ${isSel ? 'selected' : ''} ${targetable ? 'targetable' : ''}`;
       el.innerHTML = `
-        <div class="row"><strong>${unit.name}</strong><span>${getEffectiveAttack(unit)}/${Math.max(0, unit.health)}</span></div>
-        <div class="pill">${formatKeywords(unit, true)}</div>
+        <div class="row">
+          <strong>${esc(unit.name)}</strong>
+          <div class="row" style="gap:5px;">
+            <span>${getEffectiveAttack(unit)}/${Math.max(0, unit.health)}</span>
+            <button type="button" class="info-btn" aria-label="Досье карты">i</button>
+          </div>
+        </div>
+        <div class="pill">${esc(formatKeywords(unit, true))}</div>
       `;
+
+      el.querySelector('.info-btn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        openInspector(unit, true);
+      });
+      attachInspectorGestures(el, unit, true);
 
       el.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -466,10 +732,23 @@
 
       owner.supports.forEach((sup) => {
         const chip = document.createElement('div');
+        const attr = getAttrMeta(sup);
         const ready = ownerId === 'player' && state.activePlayer === 'player' && !sup.passive && !sup.usedThisTurn && sup.charges > 0;
         const isSel = selectedSupportUid === sup.uid;
+
+        chip.style.setProperty('--attr', attr.color);
         chip.className = `support-chip ${ready ? 'ready' : ''} ${isSel ? 'selected' : ''}`;
-        chip.textContent = `${sup.name} · ${sup.passive ? 'авто' : '⚡'}${sup.charges}`;
+        chip.innerHTML = `
+          <span>${esc(sup.name)} · ${sup.passive ? 'авто ' : '⚡'}${sup.charges}</span>
+          <button type="button" class="info-btn" aria-label="Досье поддержки">i</button>
+        `;
+
+        chip.querySelector('.info-btn').addEventListener('click', (e) => {
+          e.stopPropagation();
+          openInspector(sup, true);
+        });
+        attachInspectorGestures(chip, sup, true);
+
         if (ready) {
           chip.onclick = (e) => {
             e.stopPropagation();
@@ -521,7 +800,7 @@
       } else if (selectedAttacker) {
         hint.textContent = 'Тапни врага на той же линии или панель «ИИ» для атаки Зоны.';
       } else {
-        hint.textContent = 'Тапни карту в руке, свою поддержку или готовое (зелёное) существо.';
+        hint.textContent = 'Тапни карту, поддержку или зелёное существо. Долгий тап / «i» — досье.';
       }
     }
 
@@ -533,10 +812,11 @@
       document.getElementById('turnInfo').textContent =
         state.winner ? `Победитель: ${state.players[state.winner].name}` : `Ход ${state.turn} · ${state.activePlayer === 'player' ? 'Ваш ход' : 'ИИ'}`;
 
-      document.getElementById('playerBar').textContent =
-        `Вы: ${p.hp} HP · Энергия ${getAvailableEnergy(p)}/${p.maxMagicka} · Рука ${p.hand.length}`;
-      document.getElementById('botBar').textContent =
-        `ИИ: ${b.hp} HP · Энергия ${getAvailableEnergy(b)}/${b.maxMagicka} · Рука ${b.hand.length}`;
+      const canHitBotSite = Boolean(
+        selectedAttacker && canAttackTarget(state, 'player', selectedAttacker.lane, selectedAttacker.uid, 'site')
+      );
+      renderPlayerBar('botBar', b, canHitBotSite);
+      renderPlayerBar('playerBar', p, false);
 
       const protoBanner = document.getElementById('protocolBanner');
       const protoCard = state.pendingProtocol
@@ -596,20 +876,39 @@
       const handEl = document.getElementById('hand');
       handEl.innerHTML = '';
       p.hand.forEach((card) => {
+        const attr = getAttrMeta(card);
         const isProto = state.pendingProtocol?.cardUid === card.uid;
         const statText = card.type === 'creature'
-          ? `${card.attack}/${card.health}`
+          ? `${card.attack}/${card.health} · ${attr.label}`
           : card.type === 'item'
             ? `+${card.attack}/+${card.health} · Снаряжение`
-            : `${TYPE_LABELS[card.type] || card.type}${card.type === 'support' ? ` (${card.charges} зар.)` : ''}`;
+            : `${TYPE_LABELS[card.type] || card.type}${card.type === 'support' ? ` · ${card.charges} зар.` : ''}`;
+
+        const shortText = String(card.text || '')
+          .replace(/^Поддержка\s*\([^)]+\)\.\s*/i, '')
+          .replace(/^Снаряжение\.\s*/i, '');
 
         const el = document.createElement('div');
+        el.style.setProperty('--attr', attr.color);
         el.className = `card ${selectedHandUid === card.uid ? 'selected' : ''} ${isProto ? 'protocol' : ''}`;
         el.innerHTML = `
-          <div class="row"><strong>${card.name}</strong><span>${isProto ? '0*' : card.cost}</span></div>
-          <div class="pill">${statText}</div>
-          <div class="card-desc">${card.text || ''}</div>
+          <div class="row" style="align-items:flex-start;">
+            <strong>${esc(card.name)}</strong>
+            <div class="row" style="gap:4px;">
+              <span>${isProto ? '0*' : card.cost}</span>
+              <button type="button" class="info-btn" aria-label="Досье карты">i</button>
+            </div>
+          </div>
+          <div class="pill">${esc(statText)}</div>
+          <div class="card-desc">${esc(shortText)}</div>
         `;
+
+        el.querySelector('.info-btn').addEventListener('click', (e) => {
+          e.stopPropagation();
+          openInspector(card, false);
+        });
+        attachInspectorGestures(el, card, false);
+
         el.onclick = () => {
           selectedAttacker = null;
           selectedSupportUid = null;
@@ -627,7 +926,7 @@
       };
 
       updateHint();
-      document.getElementById('log').innerHTML = state.log.map((line) => `<div>• ${line}</div>`).join('');
+      document.getElementById('log').innerHTML = state.log.map((line) => `<div>• ${esc(line)}</div>`).join('');
     }
 
     document.getElementById('cancelBtn').onclick = () => {
@@ -667,12 +966,12 @@
       list.innerHTML = catalog.map((c) => {
         const a = c.attribution || {};
         const authors = Array.isArray(a.allAuthors) && a.allAuthors.length ? a.allAuthors.join(', ') : (a.originalAuthor || '—');
-        return `<div style="margin-bottom:6px;"><strong>${c.name}</strong> — ${authors} · <a href="${a.sourceUrl || '#'}" target="_blank" style="color:#e0a82e;">вики</a></div>`;
+        return `<div style="margin-bottom:6px;"><strong>${esc(c.name)}</strong> — ${esc(authors)} · <a href="${esc(a.sourceUrl || '#')}" target="_blank" rel="noopener">вики</a></div>`;
       }).join('');
       document.getElementById('creditsDialog').showModal();
     };
 
-    logEvent(state, 'Этап 1 загружен: движок эффектов, Поддержки и Снаряжение активны.');
+    logEvent(state, 'Этап 2 загружен: инспектор карт, цвета 5 атрибутов и шкала Уровней тревоги активны.');
     render();
   </script>
 </body>
