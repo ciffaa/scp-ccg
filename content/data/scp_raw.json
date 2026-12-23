@@ -1,0 +1,2423 @@
+{
+  "meta": {
+    "generatedAt": "2026-12-23T14:14:10.853Z",
+    "sourceApi": "https://api.crom.avn.sh/graphql",
+    "wikiUrl": "https://scp-wiki.wikidot.com",
+    "tag": "scp",
+    "minRating": 200,
+    "requestedLimit": 50,
+    "savedCount": 50,
+    "sortMode": "server:RATING",
+    "excludeJokes": true,
+    "onlyScpNumbers": true,
+    "license": "CC BY-SA 3.0",
+    "note": "Черновая заготовка. Перед переносом в content/data/cards.json проверьте авторов, переводы (если используете русские названия/тексты) и safety-ограничения для артов."
+  },
+  "items": [
+    {
+      "slug": "scp-173",
+      "scpNumber": "SCP-173",
+      "title": "SCP-173",
+      "alternateTitle": "The Sculpture - The Original",
+      "rating": 11243,
+      "createdAt": "2008-07-25T20:49:21.000Z",
+      "tags": [
+        "autonomous",
+        "ectoentropic",
+        "euclid",
+        "featured",
+        "horror",
+        "hostile",
+        "murder-monster",
+        "mystery",
+        "observational",
+        "scp",
+        "sculpture",
+        "the-sculpture",
+        "_licensebox",
+        "crom:series-1"
+      ],
+      "gameplayTags": [
+        "autonomous",
+        "euclid",
+        "sculpture"
+      ],
+      "suggestedAttribute": "euclid",
+      "referenceThumbnailUrl": null,
+      "artSafetyNote": "ЗАПРЕЩЕНО использовать фото/образ оригинальной статуи Untitled 2004 (Идзуми Като). Нужен собственный редизайн!",
+      "attribution": {
+        "scpNumber": "SCP-173",
+        "originalTitle": "SCP-173",
+        "originalAuthor": "Moto42",
+        "allAuthors": [
+          "Moto42"
+        ],
+        "authorSource": "attributions",
+        "sourceUrl": "https://scp-wiki.wikidot.com/scp-173",
+        "translator": null,
+        "translationUrl": null,
+        "license": "CC BY-SA 3.0",
+        "verified": false
+      }
+    },
+    {
+      "slug": "scp-2521",
+      "scpNumber": "SCP-2521",
+      "title": "●●|●●●●●|●●|●",
+      "alternateTitle": "●●|●●●●●|●●|●",
+      "rating": 7499,
+      "createdAt": "2015-07-24T07:00:49.000Z",
+      "tags": [
+        "cel-shaded",
+        "comic",
+        "humanoid",
+        "image-editing",
+        "infohazard",
+        "keter",
+        "meta",
+        "mystery",
+        "sapient",
+        "sc2015",
+        "scp",
+        "teleportation",
+        "ten-dots",
+        "uncontained",
+        "_cc",
+        "_licensebox",
+        "crom:series-3"
+      ],
+      "gameplayTags": [
+        "humanoid",
+        "infohazard",
+        "keter",
+        "meta",
+        "sapient"
+      ],
+      "suggestedAttribute": "keter",
+      "referenceThumbnailUrl": "https://scp-wiki.wdfiles.com/local--files/scp-2521/scp_number.jpg",
+      "artSafetyNote": "Используй только собственную иллюстрацию или проверенный CC BY-SA источник.",
+      "attribution": {
+        "scpNumber": "SCP-2521",
+        "originalTitle": "●●|●●●●●|●●|●",
+        "originalAuthor": "LurkD",
+        "allAuthors": [
+          "LurkD"
+        ],
+        "authorSource": "createdBy_fallback",
+        "sourceUrl": "https://scp-wiki.wikidot.com/scp-2521",
+        "translator": null,
+        "translationUrl": null,
+        "license": "CC BY-SA 3.0",
+        "verified": false
+      }
+    },
+    {
+      "slug": "scp-049",
+      "scpNumber": "SCP-049",
+      "title": "SCP-049",
+      "alternateTitle": "Plague Doctor",
+      "rating": 5835,
+      "createdAt": "2009-12-10T12:37:50.000Z",
+      "tags": [
+        "audio",
+        "biological",
+        "chemical",
+        "co-authored",
+        "contagion",
+        "doctor-sherman",
+        "euclid",
+        "horror",
+        "humanoid",
+        "illustrated",
+        "murder-monster",
+        "mystery",
+        "plague-doctor",
+        "reanimation",
+        "rewrite",
+        "sapient",
+        "scp",
+        "tactile",
+        "_cc",
+        "_licensebox",
+        "crom:series-1"
+      ],
+      "gameplayTags": [
+        "biological",
+        "contagion",
+        "euclid",
+        "humanoid",
+        "sapient"
+      ],
+      "suggestedAttribute": "euclid",
+      "referenceThumbnailUrl": "https://scp-wiki.wdfiles.com/local--files/scp-049/049_1_ntsc.png",
+      "artSafetyNote": "Используй только собственную иллюстрацию или проверенный CC BY-SA источник.",
+      "attribution": {
+        "scpNumber": "SCP-049",
+        "originalTitle": "SCP-049",
+        "originalAuthor": "Gabriel Jade",
+        "allAuthors": [
+          "Gabriel Jade",
+          "djkaktus"
+        ],
+        "authorSource": "attributions",
+        "sourceUrl": "https://scp-wiki.wikidot.com/scp-049",
+        "translator": null,
+        "translationUrl": null,
+        "license": "CC BY-SA 3.0",
+        "verified": false
+      }
+    },
+    {
+      "slug": "scp-096",
+      "scpNumber": "SCP-096",
+      "title": "SCP-096",
+      "alternateTitle": "The \"Shy Guy\"",
+      "rating": 5056,
+      "createdAt": "2010-03-17T18:46:21.000Z",
+      "tags": [
+        "alive",
+        "cognitohazard",
+        "doctor-dan",
+        "euclid",
+        "horror",
+        "humanoid",
+        "military-fiction",
+        "murder-monster",
+        "observational",
+        "scp",
+        "shy-guy",
+        "visual",
+        "_licensebox",
+        "crom:series-1"
+      ],
+      "gameplayTags": [
+        "cognitohazard",
+        "euclid",
+        "humanoid",
+        "visual"
+      ],
+      "suggestedAttribute": "euclid",
+      "referenceThumbnailUrl": null,
+      "artSafetyNote": "Используй только собственную иллюстрацию или проверенный CC BY-SA источник.",
+      "attribution": {
+        "scpNumber": "SCP-096",
+        "originalTitle": "SCP-096",
+        "originalAuthor": "Dr Dan",
+        "allAuthors": [
+          "Dr Dan"
+        ],
+        "authorSource": "createdBy_fallback",
+        "sourceUrl": "https://scp-wiki.wikidot.com/scp-096",
+        "translator": null,
+        "translationUrl": null,
+        "license": "CC BY-SA 3.0",
+        "verified": false
+      }
+    },
+    {
+      "slug": "scp-055",
+      "scpNumber": "SCP-055",
+      "title": "SCP-055",
+      "alternateTitle": "[unknown]",
+      "rating": 4858,
+      "createdAt": "2008-07-25T15:59:04.000Z",
+      "tags": [
+        "antimemetic",
+        "co-authored",
+        "featured",
+        "infohazard",
+        "keter",
+        "memory-affecting",
+        "meta",
+        "mystery",
+        "phenomenon",
+        "science-fiction",
+        "scp",
+        "self-keeping-secret",
+        "_licensebox",
+        "crom:series-1"
+      ],
+      "gameplayTags": [
+        "antimemetic",
+        "infohazard",
+        "keter",
+        "meta"
+      ],
+      "suggestedAttribute": "keter",
+      "referenceThumbnailUrl": null,
+      "artSafetyNote": "Используй только собственную иллюстрацию или проверенный CC BY-SA источник.",
+      "attribution": {
+        "scpNumber": "SCP-055",
+        "originalTitle": "SCP-055",
+        "originalAuthor": "CptBellman",
+        "allAuthors": [
+          "CptBellman",
+          "qntm"
+        ],
+        "authorSource": "attributions",
+        "sourceUrl": "https://scp-wiki.wikidot.com/scp-055",
+        "translator": null,
+        "translationUrl": null,
+        "license": "CC BY-SA 3.0",
+        "verified": false
+      }
+    },
+    {
+      "slug": "scp-5000",
+      "scpNumber": "SCP-5000",
+      "title": "SCP-5000",
+      "alternateTitle": "Why?",
+      "rating": 4438,
+      "createdAt": "2020-01-14T18:58:25.000Z",
+      "tags": [
+        "5000",
+        "action",
+        "adventure",
+        "anomalous-event",
+        "apocalyptic",
+        "british-occult-service",
+        "broken-god",
+        "builder-bear",
+        "doctor-clef",
+        "doctor-gears",
+        "ectoentropic",
+        "electronic",
+        "ethics-committee",
+        "foundation-made",
+        "global-occult-coalition",
+        "horror",
+        "manna-charitable-foundation",
+        "mechanical",
+        "media",
+        "mystery",
+        "odongo-tejani",
+        "safe",
+        "scp",
+        "self-keeping-secret",
+        "sensory",
+        "serpents-hand",
+        "unlondon",
+        "wanderers-library",
+        "yule-man",
+        "_cc",
+        "_licensebox",
+        "crom:series-6"
+      ],
+      "gameplayTags": [
+        "electronic",
+        "mechanical",
+        "safe"
+      ],
+      "suggestedAttribute": "safe",
+      "referenceThumbnailUrl": "https://scp-wiki.wdfiles.com/local--files/scp-5000/dawoods.jpg",
+      "artSafetyNote": "Используй только собственную иллюстрацию или проверенный CC BY-SA источник.",
+      "attribution": {
+        "scpNumber": "SCP-5000",
+        "originalTitle": "SCP-5000",
+        "originalAuthor": "Tanhony",
+        "allAuthors": [
+          "Tanhony"
+        ],
+        "authorSource": "createdBy_fallback",
+        "sourceUrl": "https://scp-wiki.wikidot.com/scp-5000",
+        "translator": null,
+        "translationUrl": null,
+        "license": "CC BY-SA 3.0",
+        "verified": false
+      }
+    },
+    {
+      "slug": "scp-682",
+      "scpNumber": "SCP-682",
+      "title": "SCP-682",
+      "alternateTitle": "Hard-to-Destroy Reptile",
+      "rating": 4362,
+      "createdAt": "2008-07-25T20:31:32.000Z",
+      "tags": [
+        "action",
+        "adaptive",
+        "alive",
+        "audio",
+        "co-authored",
+        "hard-to-destroy-reptile",
+        "horror",
+        "hostile",
+        "illustrated",
+        "indestructible",
+        "keter",
+        "murder-monster",
+        "reptile",
+        "sapient",
+        "scp",
+        "self-repairing",
+        "_cc",
+        "_licensebox",
+        "crom:series-1"
+      ],
+      "gameplayTags": [
+        "indestructible",
+        "keter",
+        "sapient"
+      ],
+      "suggestedAttribute": "keter",
+      "referenceThumbnailUrl": "https://scp-wiki.wdfiles.com/local--files/scp-682/monster8editub9-new.jpg",
+      "artSafetyNote": "Используй только собственную иллюстрацию или проверенный CC BY-SA источник.",
+      "attribution": {
+        "scpNumber": "SCP-682",
+        "originalTitle": "SCP-682",
+        "originalAuthor": "Dr Gears",
+        "allAuthors": [
+          "Dr Gears",
+          "Epic Phail Spy"
+        ],
+        "authorSource": "attributions",
+        "sourceUrl": "https://scp-wiki.wikidot.com/scp-682",
+        "translator": null,
+        "translationUrl": null,
+        "license": "CC BY-SA 3.0",
+        "verified": false
+      }
+    },
+    {
+      "slug": "scp-087",
+      "scpNumber": "SCP-087",
+      "title": "SCP-087",
+      "alternateTitle": "The Stairwell",
+      "rating": 3921,
+      "createdAt": "2009-12-10T19:05:00.000Z",
+      "tags": [
+        "acoustic",
+        "building",
+        "chase",
+        "euclid",
+        "horror",
+        "illustrated",
+        "light",
+        "location",
+        "scp",
+        "spatial",
+        "the-stairwell",
+        "_cc",
+        "_licensebox",
+        "crom:series-1"
+      ],
+      "gameplayTags": [
+        "acoustic",
+        "building",
+        "euclid",
+        "location"
+      ],
+      "suggestedAttribute": "euclid",
+      "referenceThumbnailUrl": "https://scp-wiki.wdfiles.com/local--files/scp-087/087face.jpg",
+      "artSafetyNote": "Используй только собственную иллюстрацию или проверенный CC BY-SA источник.",
+      "attribution": {
+        "scpNumber": "SCP-087",
+        "originalTitle": "SCP-087",
+        "originalAuthor": "Zaeyde",
+        "allAuthors": [
+          "Zaeyde"
+        ],
+        "authorSource": "createdBy_fallback",
+        "sourceUrl": "https://scp-wiki.wikidot.com/scp-087",
+        "translator": null,
+        "translationUrl": null,
+        "license": "CC BY-SA 3.0",
+        "verified": false
+      }
+    },
+    {
+      "slug": "scp-3008",
+      "scpNumber": "SCP-3008",
+      "title": "SCP-3008",
+      "alternateTitle": "A Perfectly Normal, Regular Old IKEA",
+      "rating": 3868,
+      "createdAt": "2017-05-04T15:13:49.000Z",
+      "tags": [
+        "adventure",
+        "building",
+        "euclid",
+        "extradimensional",
+        "horror",
+        "hostile",
+        "humanoid",
+        "infinite-furniture-store",
+        "otherworldly",
+        "portal",
+        "scp",
+        "_licensebox",
+        "crom:series-4"
+      ],
+      "gameplayTags": [
+        "building",
+        "euclid",
+        "extradimensional",
+        "humanoid"
+      ],
+      "suggestedAttribute": "euclid",
+      "referenceThumbnailUrl": null,
+      "artSafetyNote": "Используй только собственную иллюстрацию или проверенный CC BY-SA источник.",
+      "attribution": {
+        "scpNumber": "SCP-3008",
+        "originalTitle": "SCP-3008",
+        "originalAuthor": "Mortos",
+        "allAuthors": [
+          "Mortos"
+        ],
+        "authorSource": "createdBy_fallback",
+        "sourceUrl": "https://scp-wiki.wikidot.com/scp-3008",
+        "translator": null,
+        "translationUrl": null,
+        "license": "CC BY-SA 3.0",
+        "verified": false
+      }
+    },
+    {
+      "slug": "scp-106",
+      "scpNumber": "SCP-106",
+      "title": "SCP-106",
+      "alternateTitle": "The Old Man",
+      "rating": 3826,
+      "createdAt": "2010-04-08T01:03:47.000Z",
+      "tags": [
+        "body-horror",
+        "corrosive",
+        "extradimensional",
+        "horror",
+        "hostile",
+        "humanoid",
+        "illustrated",
+        "keter",
+        "murder-monster",
+        "sapient",
+        "scp",
+        "the-old-man",
+        "_cc",
+        "_licensebox",
+        "crom:series-1"
+      ],
+      "gameplayTags": [
+        "extradimensional",
+        "humanoid",
+        "keter",
+        "sapient"
+      ],
+      "suggestedAttribute": "keter",
+      "referenceThumbnailUrl": "https://scp-wiki.wdfiles.com/local--files/scp-106/106emergenceklay.jpg",
+      "artSafetyNote": "Используй только собственную иллюстрацию или проверенный CC BY-SA источник.",
+      "attribution": {
+        "scpNumber": "SCP-106",
+        "originalTitle": "SCP-106",
+        "originalAuthor": "Dr Gears",
+        "allAuthors": [
+          "Dr Gears"
+        ],
+        "authorSource": "createdBy_fallback",
+        "sourceUrl": "https://scp-wiki.wikidot.com/scp-106",
+        "translator": null,
+        "translationUrl": null,
+        "license": "CC BY-SA 3.0",
+        "verified": false
+      }
+    },
+    {
+      "slug": "scp-999",
+      "scpNumber": "SCP-999",
+      "title": "SCP-999",
+      "alternateTitle": "The Tickle Monster",
+      "rating": 3626,
+      "createdAt": "2009-02-03T03:35:03.000Z",
+      "tags": [
+        "amorphous",
+        "biological",
+        "comedy",
+        "hard-to-destroy-reptile",
+        "heartwarming",
+        "olfactory",
+        "safe",
+        "scp",
+        "tactile",
+        "tickle-monster",
+        "_licensebox",
+        "crom:series-1"
+      ],
+      "gameplayTags": [
+        "biological",
+        "safe"
+      ],
+      "suggestedAttribute": "safe",
+      "referenceThumbnailUrl": null,
+      "artSafetyNote": "Используй только собственную иллюстрацию или проверенный CC BY-SA источник.",
+      "attribution": {
+        "scpNumber": "SCP-999",
+        "originalTitle": "SCP-999",
+        "originalAuthor": "ProfSnider",
+        "allAuthors": [
+          "ProfSnider"
+        ],
+        "authorSource": "createdBy_fallback",
+        "sourceUrl": "https://scp-wiki.wikidot.com/scp-999",
+        "translator": null,
+        "translationUrl": null,
+        "license": "CC BY-SA 3.0",
+        "verified": false
+      }
+    },
+    {
+      "slug": "scp-093",
+      "scpNumber": "SCP-093",
+      "title": "SCP-093",
+      "alternateTitle": "Red Sea Object",
+      "rating": 3504,
+      "createdAt": "2008-07-26T11:54:34.000Z",
+      "tags": [
+        "adventure",
+        "artifact",
+        "autonomous",
+        "euclid",
+        "extradimensional",
+        "fantasy",
+        "featured",
+        "horror",
+        "indestructible",
+        "inscription",
+        "otherworldly",
+        "portal",
+        "religious-fiction",
+        "rewrite",
+        "scp",
+        "_licensebox",
+        "crom:series-1"
+      ],
+      "gameplayTags": [
+        "autonomous",
+        "euclid",
+        "extradimensional",
+        "indestructible"
+      ],
+      "suggestedAttribute": "euclid",
+      "referenceThumbnailUrl": null,
+      "artSafetyNote": "Используй только собственную иллюстрацию или проверенный CC BY-SA источник.",
+      "attribution": {
+        "scpNumber": "SCP-093",
+        "originalTitle": "SCP-093",
+        "originalAuthor": "Unknown Author",
+        "allAuthors": [
+          "Unknown Author",
+          "NekoChris"
+        ],
+        "authorSource": "attributions",
+        "sourceUrl": "https://scp-wiki.wikidot.com/scp-093",
+        "translator": null,
+        "translationUrl": null,
+        "license": "CC BY-SA 3.0",
+        "verified": false
+      }
+    },
+    {
+      "slug": "scp-5031",
+      "scpNumber": "SCP-5031",
+      "title": "SCP-5031",
+      "alternateTitle": "Yet Another Murder Monster",
+      "rating": 3487,
+      "createdAt": "2020-03-12T18:55:10.000Z",
+      "tags": [
+        "alive",
+        "featured",
+        "heartwarming",
+        "humanoid",
+        "jam-con2020",
+        "keter",
+        "mobile",
+        "murder-monster",
+        "observational",
+        "predatory",
+        "sapient",
+        "scp",
+        "_delicious",
+        "_licensebox",
+        "crom:series-6"
+      ],
+      "gameplayTags": [
+        "humanoid",
+        "keter",
+        "sapient"
+      ],
+      "suggestedAttribute": "keter",
+      "referenceThumbnailUrl": null,
+      "artSafetyNote": "Используй только собственную иллюстрацию или проверенный CC BY-SA источник.",
+      "attribution": {
+        "scpNumber": "SCP-5031",
+        "originalTitle": "SCP-5031",
+        "originalAuthor": "PeppersGhost",
+        "allAuthors": [
+          "PeppersGhost"
+        ],
+        "authorSource": "createdBy_fallback",
+        "sourceUrl": "https://scp-wiki.wikidot.com/scp-5031",
+        "translator": null,
+        "translationUrl": null,
+        "license": "CC BY-SA 3.0",
+        "verified": false
+      }
+    },
+    {
+      "slug": "scp-914",
+      "scpNumber": "SCP-914",
+      "title": "SCP-914",
+      "alternateTitle": "The Clockworks",
+      "rating": 3372,
+      "createdAt": "2008-07-26T03:23:04.000Z",
+      "tags": [
+        "clockwork",
+        "featured",
+        "mystery",
+        "refining-clockworks",
+        "safe",
+        "sapient",
+        "science-fiction",
+        "scp",
+        "transfiguration",
+        "_cc",
+        "_licensebox",
+        "crom:series-1"
+      ],
+      "gameplayTags": [
+        "safe",
+        "sapient"
+      ],
+      "suggestedAttribute": "safe",
+      "referenceThumbnailUrl": "https://scp-wiki.wdfiles.com/local--files/scp-914/gears.jpg",
+      "artSafetyNote": "Используй только собственную иллюстрацию или проверенный CC BY-SA источник.",
+      "attribution": {
+        "scpNumber": "SCP-914",
+        "originalTitle": "SCP-914",
+        "originalAuthor": "Dr Gears",
+        "allAuthors": [
+          "Dr Gears"
+        ],
+        "authorSource": "attributions",
+        "sourceUrl": "https://scp-wiki.wikidot.com/scp-914",
+        "translator": null,
+        "translationUrl": null,
+        "license": "CC BY-SA 3.0",
+        "verified": false
+      }
+    },
+    {
+      "slug": "scp-3999",
+      "scpNumber": "SCP-3999",
+      "title": "SCP-3999",
+      "alternateTitle": "I Am At The Center of Everything That Happens To Me",
+      "rating": 3353,
+      "createdAt": "2017-03-26T19:56:34.000Z",
+      "tags": [
+        "3000",
+        "anomalous-event",
+        "apollyon",
+        "concept",
+        "draven-kondraki",
+        "foundation-personnel",
+        "horror",
+        "k-class-scenario",
+        "meta",
+        "metafiction",
+        "neutralized",
+        "psychological-horror",
+        "researcher-talloran",
+        "scp",
+        "surrealism",
+        "_adult",
+        "_cc",
+        "_licensebox",
+        "crom:series-4"
+      ],
+      "gameplayTags": [
+        "apollyon",
+        "meta",
+        "neutralized"
+      ],
+      "suggestedAttribute": null,
+      "referenceThumbnailUrl": "https://scp-wiki.wdfiles.com/local--files/scp-3999/seurat.jpg",
+      "artSafetyNote": "Используй только собственную иллюстрацию или проверенный CC BY-SA источник.",
+      "attribution": {
+        "scpNumber": "SCP-3999",
+        "originalTitle": "SCP-3999",
+        "originalAuthor": "LordStonefish",
+        "allAuthors": [
+          "LordStonefish"
+        ],
+        "authorSource": "createdBy_fallback",
+        "sourceUrl": "https://scp-wiki.wikidot.com/scp-3999",
+        "translator": null,
+        "translationUrl": null,
+        "license": "CC BY-SA 3.0",
+        "verified": false
+      }
+    },
+    {
+      "slug": "scp-3001",
+      "scpNumber": "SCP-3001",
+      "title": "SCP-3001",
+      "alternateTitle": "Red Reality",
+      "rating": 3325,
+      "createdAt": "2017-03-24T04:20:45.000Z",
+      "tags": [
+        "3000",
+        "doctor-scranton",
+        "euclid",
+        "extradimensional",
+        "horror",
+        "media",
+        "neurological",
+        "paradox",
+        "psychological-horror",
+        "science-fiction",
+        "scp",
+        "spatial",
+        "temporal",
+        "_licensebox",
+        "crom:series-4"
+      ],
+      "gameplayTags": [
+        "euclid",
+        "extradimensional",
+        "temporal"
+      ],
+      "suggestedAttribute": "euclid",
+      "referenceThumbnailUrl": null,
+      "artSafetyNote": "Используй только собственную иллюстрацию или проверенный CC BY-SA источник.",
+      "attribution": {
+        "scpNumber": "SCP-3001",
+        "originalTitle": "SCP-3001",
+        "originalAuthor": "OZ Ouroboros",
+        "allAuthors": [
+          "OZ Ouroboros"
+        ],
+        "authorSource": "createdBy_fallback",
+        "sourceUrl": "https://scp-wiki.wikidot.com/scp-3001",
+        "translator": null,
+        "translationUrl": null,
+        "license": "CC BY-SA 3.0",
+        "verified": false
+      }
+    },
+    {
+      "slug": "scp-1730",
+      "scpNumber": "SCP-1730",
+      "title": "SCP-1730",
+      "alternateTitle": "What Happened to Site-13?",
+      "rating": 3201,
+      "createdAt": "2015-04-13T22:44:23.000Z",
+      "tags": [
+        "adventure",
+        "anomalous-event",
+        "audio",
+        "bobble-the-clown",
+        "building",
+        "extradimensional",
+        "foundation-made",
+        "horror",
+        "illustrated",
+        "mystery",
+        "neutralized",
+        "samsara",
+        "scp",
+        "spatial",
+        "_cc",
+        "_licensebox",
+        "crom:series-2"
+      ],
+      "gameplayTags": [
+        "building",
+        "extradimensional",
+        "neutralized"
+      ],
+      "suggestedAttribute": null,
+      "referenceThumbnailUrl": "https://scp-wiki.wdfiles.com/local--files/scp-1730/warehouse-new.jpg",
+      "artSafetyNote": "Используй только собственную иллюстрацию или проверенный CC BY-SA источник.",
+      "attribution": {
+        "scpNumber": "SCP-1730",
+        "originalTitle": "SCP-1730",
+        "originalAuthor": "djkaktus",
+        "allAuthors": [
+          "djkaktus"
+        ],
+        "authorSource": "createdBy_fallback",
+        "sourceUrl": "https://scp-wiki.wikidot.com/scp-1730",
+        "translator": null,
+        "translationUrl": null,
+        "license": "CC BY-SA 3.0",
+        "verified": false
+      }
+    },
+    {
+      "slug": "scp-426",
+      "scpNumber": "SCP-426",
+      "title": "SCP-426",
+      "alternateTitle": "I am a Toaster",
+      "rating": 3167,
+      "createdAt": "2010-03-10T06:27:19.000Z",
+      "tags": [
+        "appliance",
+        "electrical",
+        "euclid",
+        "i-am-a-toaster",
+        "infohazard",
+        "meta",
+        "mind-affecting",
+        "scp",
+        "surrealism",
+        "_licensebox",
+        "crom:series-1"
+      ],
+      "gameplayTags": [
+        "euclid",
+        "infohazard",
+        "meta"
+      ],
+      "suggestedAttribute": "euclid",
+      "referenceThumbnailUrl": null,
+      "artSafetyNote": "Используй только собственную иллюстрацию или проверенный CC BY-SA источник.",
+      "attribution": {
+        "scpNumber": "SCP-426",
+        "originalTitle": "SCP-426",
+        "originalAuthor": "Flah",
+        "allAuthors": [
+          "Flah"
+        ],
+        "authorSource": "createdBy_fallback",
+        "sourceUrl": "https://scp-wiki.wikidot.com/scp-426",
+        "translator": null,
+        "translationUrl": null,
+        "license": "CC BY-SA 3.0",
+        "verified": false
+      }
+    },
+    {
+      "slug": "scp-2317",
+      "scpNumber": "SCP-2317",
+      "title": "SCP-2317",
+      "alternateTitle": "A Door to Another World",
+      "rating": 3109,
+      "createdAt": "2014-02-08T21:01:15.000Z",
+      "tags": [
+        "alive",
+        "cosmic-horror",
+        "deity",
+        "extradimensional",
+        "horror",
+        "humanoid",
+        "k-class-scenario",
+        "keter",
+        "mystery",
+        "otherworldly",
+        "ritual",
+        "sapient",
+        "scarlet-king",
+        "scp",
+        "_licensebox",
+        "crom:series-3"
+      ],
+      "gameplayTags": [
+        "extradimensional",
+        "humanoid",
+        "keter",
+        "sapient"
+      ],
+      "suggestedAttribute": "keter",
+      "referenceThumbnailUrl": null,
+      "artSafetyNote": "Используй только собственную иллюстрацию или проверенный CC BY-SA источник.",
+      "attribution": {
+        "scpNumber": "SCP-2317",
+        "originalTitle": "SCP-2317",
+        "originalAuthor": "DrClef",
+        "allAuthors": [
+          "DrClef"
+        ],
+        "authorSource": "createdBy_fallback",
+        "sourceUrl": "https://scp-wiki.wikidot.com/scp-2317",
+        "translator": null,
+        "translationUrl": null,
+        "license": "CC BY-SA 3.0",
+        "verified": false
+      }
+    },
+    {
+      "slug": "scp-4999",
+      "scpNumber": "SCP-4999",
+      "title": "SCP-4999",
+      "alternateTitle": "Someone to Watch Over Us",
+      "rating": 3088,
+      "createdAt": "2018-07-07T05:37:07.000Z",
+      "tags": [
+        "4000",
+        "bittersweet",
+        "humanoid",
+        "illustrated",
+        "keter",
+        "observational",
+        "reviewers-spotlight",
+        "scp",
+        "someone-to-watch-us",
+        "teleportation",
+        "uncontained",
+        "_cc",
+        "_licensebox",
+        "crom:series-5"
+      ],
+      "gameplayTags": [
+        "humanoid",
+        "keter"
+      ],
+      "suggestedAttribute": "keter",
+      "referenceThumbnailUrl": "https://scp-wiki.wdfiles.com/local--files/scp-4999/death.png",
+      "artSafetyNote": "Используй только собственную иллюстрацию или проверенный CC BY-SA источник.",
+      "attribution": {
+        "scpNumber": "SCP-4999",
+        "originalTitle": "SCP-4999",
+        "originalAuthor": "CadaverCommander",
+        "allAuthors": [
+          "CadaverCommander"
+        ],
+        "authorSource": "createdBy_fallback",
+        "sourceUrl": "https://scp-wiki.wikidot.com/scp-4999",
+        "translator": null,
+        "translationUrl": null,
+        "license": "CC BY-SA 3.0",
+        "verified": false
+      }
+    },
+    {
+      "slug": "scp-3000",
+      "scpNumber": "SCP-3000",
+      "title": "SCP-3000",
+      "alternateTitle": "Anantashesha",
+      "rating": 3066,
+      "createdAt": "2017-03-25T09:05:24.000Z",
+      "tags": [
+        "3000",
+        "alive",
+        "animal",
+        "aquatic",
+        "co-authored",
+        "cognitohazard",
+        "deity",
+        "empathic",
+        "fish",
+        "horror",
+        "illustrated",
+        "kaiju",
+        "memory-affecting",
+        "mythological",
+        "psychological-horror",
+        "religious",
+        "religious-fiction",
+        "science-fiction",
+        "scp",
+        "thaumiel",
+        "visual",
+        "_cc",
+        "_licensebox",
+        "crom:series-4"
+      ],
+      "gameplayTags": [
+        "cognitohazard",
+        "thaumiel",
+        "visual"
+      ],
+      "suggestedAttribute": "science",
+      "referenceThumbnailUrl": "https://scp-wiki.wdfiles.com/local--files/scp-3000/gaslight.png",
+      "artSafetyNote": "Используй только собственную иллюстрацию или проверенный CC BY-SA источник.",
+      "attribution": {
+        "scpNumber": "SCP-3000",
+        "originalTitle": "SCP-3000",
+        "originalAuthor": "A Random Day",
+        "allAuthors": [
+          "A Random Day",
+          "djkaktus",
+          "Joreth"
+        ],
+        "authorSource": "attributions",
+        "sourceUrl": "https://scp-wiki.wikidot.com/scp-3000",
+        "translator": null,
+        "translationUrl": null,
+        "license": "CC BY-SA 3.0",
+        "verified": false
+      }
+    },
+    {
+      "slug": "scp-2000",
+      "scpNumber": "SCP-2000",
+      "title": "SCP-2000",
+      "alternateTitle": "Deus Ex Machina",
+      "rating": 2942,
+      "createdAt": "2013-11-22T05:11:15.000Z",
+      "tags": [
+        "2000",
+        "deus-ex-machina",
+        "doctor-clef",
+        "doctor-gears",
+        "foundation-made",
+        "genetic",
+        "historical",
+        "memory-affecting",
+        "post-apocalyptic",
+        "science-fiction",
+        "scp",
+        "structure",
+        "temporal",
+        "thad-xyank",
+        "thaumiel",
+        "the-administrator",
+        "_cc",
+        "_licensebox",
+        "crom:series-3"
+      ],
+      "gameplayTags": [
+        "temporal",
+        "thaumiel"
+      ],
+      "suggestedAttribute": "science",
+      "referenceThumbnailUrl": null,
+      "artSafetyNote": "Используй только собственную иллюстрацию или проверенный CC BY-SA источник.",
+      "attribution": {
+        "scpNumber": "SCP-2000",
+        "originalTitle": "SCP-2000",
+        "originalAuthor": "HammerMaiden",
+        "allAuthors": [
+          "HammerMaiden"
+        ],
+        "authorSource": "createdBy_fallback",
+        "sourceUrl": "https://scp-wiki.wikidot.com/scp-2000",
+        "translator": null,
+        "translationUrl": null,
+        "license": "CC BY-SA 3.0",
+        "verified": false
+      }
+    },
+    {
+      "slug": "scp-231",
+      "scpNumber": "SCP-231",
+      "title": "SCP-231",
+      "alternateTitle": "Special Personnel Requirements",
+      "rating": 2741,
+      "createdAt": "2008-10-03T19:30:29.000Z",
+      "tags": [
+        "alive",
+        "child",
+        "horror",
+        "humanoid",
+        "k-class-scenario",
+        "keter",
+        "mystery",
+        "reproductive",
+        "ritual",
+        "sapient",
+        "scarlet-king",
+        "scp",
+        "_adult",
+        "_cc",
+        "_licensebox",
+        "crom:series-1"
+      ],
+      "gameplayTags": [
+        "humanoid",
+        "keter",
+        "sapient"
+      ],
+      "suggestedAttribute": "keter",
+      "referenceThumbnailUrl": "https://scp-wiki.wdfiles.com/local--files/scp-231/scp-blank.png",
+      "artSafetyNote": "Используй только собственную иллюстрацию или проверенный CC BY-SA источник.",
+      "attribution": {
+        "scpNumber": "SCP-231",
+        "originalTitle": "SCP-231",
+        "originalAuthor": "DrClef",
+        "allAuthors": [
+          "DrClef"
+        ],
+        "authorSource": "createdBy_fallback",
+        "sourceUrl": "https://scp-wiki.wikidot.com/scp-231",
+        "translator": null,
+        "translationUrl": null,
+        "license": "CC BY-SA 3.0",
+        "verified": false
+      }
+    },
+    {
+      "slug": "scp-1981",
+      "scpNumber": "SCP-1981",
+      "title": "SCP-1981",
+      "alternateTitle": "\"RONALD REAGAN CUT UP WHILE TALKING\"",
+      "rating": 2693,
+      "createdAt": "2012-05-13T23:44:15.000Z",
+      "tags": [
+        "horror",
+        "humanoid",
+        "illustrated",
+        "media",
+        "metamorphic",
+        "mystery",
+        "political",
+        "safe",
+        "scp",
+        "visual",
+        "_cc",
+        "_licensebox",
+        "crom:series-2"
+      ],
+      "gameplayTags": [
+        "humanoid",
+        "safe",
+        "visual"
+      ],
+      "suggestedAttribute": "safe",
+      "referenceThumbnailUrl": "https://scp-wiki.wdfiles.com/local--files/scp-1981/ronreagancutupfs.jpg",
+      "artSafetyNote": "Используй только собственную иллюстрацию или проверенный CC BY-SA источник.",
+      "attribution": {
+        "scpNumber": "SCP-1981",
+        "originalTitle": "SCP-1981",
+        "originalAuthor": "Digiwizzard",
+        "allAuthors": [
+          "Digiwizzard"
+        ],
+        "authorSource": "createdBy_fallback",
+        "sourceUrl": "https://scp-wiki.wikidot.com/scp-1981",
+        "translator": null,
+        "translationUrl": null,
+        "license": "CC BY-SA 3.0",
+        "verified": false
+      }
+    },
+    {
+      "slug": "scp-2316",
+      "scpNumber": "SCP-2316",
+      "title": "SCP-2316",
+      "alternateTitle": "Field Trip",
+      "rating": 2664,
+      "createdAt": "2016-01-25T04:15:28.000Z",
+      "tags": [
+        "cadaver",
+        "class-of-76",
+        "cognitohazard",
+        "hive-mind",
+        "horror",
+        "keter",
+        "location",
+        "meta",
+        "mind-affecting",
+        "mystery",
+        "psychological-horror",
+        "scp",
+        "visual",
+        "_cc",
+        "_licensebox",
+        "crom:series-3"
+      ],
+      "gameplayTags": [
+        "cognitohazard",
+        "keter",
+        "location",
+        "meta",
+        "visual"
+      ],
+      "suggestedAttribute": "keter",
+      "referenceThumbnailUrl": "https://scp-wiki.wdfiles.com/local--files/scp-2316/header.png",
+      "artSafetyNote": "Используй только собственную иллюстрацию или проверенный CC BY-SA источник.",
+      "attribution": {
+        "scpNumber": "SCP-2316",
+        "originalTitle": "SCP-2316",
+        "originalAuthor": "djkaktus",
+        "allAuthors": [
+          "djkaktus"
+        ],
+        "authorSource": "createdBy_fallback",
+        "sourceUrl": "https://scp-wiki.wikidot.com/scp-2316",
+        "translator": null,
+        "translationUrl": null,
+        "license": "CC BY-SA 3.0",
+        "verified": false
+      }
+    },
+    {
+      "slug": "scp-294",
+      "scpNumber": "SCP-294",
+      "title": "SCP-294",
+      "alternateTitle": "The Coffee Machine",
+      "rating": 2601,
+      "createdAt": "2008-07-26T13:27:00.000Z",
+      "tags": [
+        "appliance",
+        "comedy",
+        "euclid",
+        "exchange",
+        "featured",
+        "food",
+        "hand-drawn-cassy",
+        "scp",
+        "slice-of-life",
+        "teleportation",
+        "_cc",
+        "_licensebox",
+        "crom:series-1"
+      ],
+      "gameplayTags": [
+        "euclid"
+      ],
+      "suggestedAttribute": "euclid",
+      "referenceThumbnailUrl": "https://scp-wiki.wdfiles.com/local--files/scp-294/scp_294_by_staticfactory-d4xwn6e.jpg",
+      "artSafetyNote": "Используй только собственную иллюстрацию или проверенный CC BY-SA источник.",
+      "attribution": {
+        "scpNumber": "SCP-294",
+        "originalTitle": "SCP-294",
+        "originalAuthor": "Arcibi",
+        "allAuthors": [
+          "Arcibi"
+        ],
+        "authorSource": "attributions",
+        "sourceUrl": "https://scp-wiki.wikidot.com/scp-294",
+        "translator": null,
+        "translationUrl": null,
+        "license": "CC BY-SA 3.0",
+        "verified": false
+      }
+    },
+    {
+      "slug": "scp-035",
+      "scpNumber": "SCP-035",
+      "title": "SCP-035",
+      "alternateTitle": "Possessive Mask",
+      "rating": 2566,
+      "createdAt": "2008-07-25T21:18:49.000Z",
+      "tags": [
+        "blood",
+        "clothing",
+        "cognitohazard",
+        "ectoentropic",
+        "horror",
+        "illustrated",
+        "keter",
+        "mind-affecting",
+        "possessive-mask",
+        "psychological-horror",
+        "sapient",
+        "scp",
+        "telepathic",
+        "visual",
+        "_cc",
+        "_licensebox",
+        "crom:series-1"
+      ],
+      "gameplayTags": [
+        "cognitohazard",
+        "keter",
+        "sapient",
+        "telepathic",
+        "visual"
+      ],
+      "suggestedAttribute": "keter",
+      "referenceThumbnailUrl": "https://scp-wiki.wdfiles.com/local--files/scp-035/scp--035--002-new.gif",
+      "artSafetyNote": "Используй только собственную иллюстрацию или проверенный CC BY-SA источник.",
+      "attribution": {
+        "scpNumber": "SCP-035",
+        "originalTitle": "SCP-035",
+        "originalAuthor": "Kain Pathos Crow",
+        "allAuthors": [
+          "Kain Pathos Crow"
+        ],
+        "authorSource": "createdBy_fallback",
+        "sourceUrl": "https://scp-wiki.wikidot.com/scp-035",
+        "translator": null,
+        "translationUrl": null,
+        "license": "CC BY-SA 3.0",
+        "verified": false
+      }
+    },
+    {
+      "slug": "scp-002",
+      "scpNumber": "SCP-002",
+      "title": "SCP-002",
+      "alternateTitle": "The \"Living\" Room",
+      "rating": 2554,
+      "createdAt": "2008-07-19T22:37:32.000Z",
+      "tags": [
+        "alive",
+        "body-horror",
+        "euclid",
+        "featured",
+        "horror",
+        "illustrated",
+        "scp",
+        "structure",
+        "transfiguration",
+        "_cc",
+        "_licensebox",
+        "crom:series-1"
+      ],
+      "gameplayTags": [
+        "euclid"
+      ],
+      "suggestedAttribute": "euclid",
+      "referenceThumbnailUrl": "https://scp-wiki.wdfiles.com/local--files/scp-002/800px-SCP002-new.jpg",
+      "artSafetyNote": "Используй только собственную иллюстрацию или проверенный CC BY-SA источник.",
+      "attribution": {
+        "scpNumber": "SCP-002",
+        "originalTitle": "SCP-002",
+        "originalAuthor": "Unknown Author",
+        "allAuthors": [
+          "Unknown Author"
+        ],
+        "authorSource": "attributions",
+        "sourceUrl": "https://scp-wiki.wikidot.com/scp-002",
+        "translator": null,
+        "translationUrl": null,
+        "license": "CC BY-SA 3.0",
+        "verified": false
+      }
+    },
+    {
+      "slug": "scp-1000",
+      "scpNumber": "SCP-1000",
+      "title": "SCP-1000",
+      "alternateTitle": "Bigfoot",
+      "rating": 2551,
+      "createdAt": "2011-08-03T00:32:26.000Z",
+      "tags": [
+        "1000",
+        "alive",
+        "children-of-the-night",
+        "fantasy",
+        "featured",
+        "historical",
+        "humanoid",
+        "illustrated",
+        "k-class-scenario",
+        "keter",
+        "sapient",
+        "scp",
+        "serpents-hand",
+        "species",
+        "uncontained",
+        "_cc",
+        "_licensebox",
+        "crom:series-2"
+      ],
+      "gameplayTags": [
+        "humanoid",
+        "keter",
+        "sapient"
+      ],
+      "suggestedAttribute": "keter",
+      "referenceThumbnailUrl": "https://scp-wiki.wdfiles.com/local--files/scp-1000/bigfoot_patterson01-new.png",
+      "artSafetyNote": "Используй только собственную иллюстрацию или проверенный CC BY-SA источник.",
+      "attribution": {
+        "scpNumber": "SCP-1000",
+        "originalTitle": "SCP-1000",
+        "originalAuthor": "thedeadlymoose",
+        "allAuthors": [
+          "thedeadlymoose"
+        ],
+        "authorSource": "createdBy_fallback",
+        "sourceUrl": "https://scp-wiki.wikidot.com/scp-1000",
+        "translator": null,
+        "translationUrl": null,
+        "license": "CC BY-SA 3.0",
+        "verified": false
+      }
+    },
+    {
+      "slug": "scp-2935",
+      "scpNumber": "SCP-2935",
+      "title": "SCP-2935",
+      "alternateTitle": "O, Death",
+      "rating": 2497,
+      "createdAt": "2016-07-18T05:37:52.000Z",
+      "tags": [
+        "adventure",
+        "anomalous-event",
+        "concept",
+        "hard-to-destroy-reptile",
+        "horror",
+        "keter",
+        "location",
+        "old-ai",
+        "otherworldly",
+        "portal",
+        "possessive-mask",
+        "post-apocalyptic",
+        "scp",
+        "spatial",
+        "the-sculpture",
+        "_cc",
+        "_licensebox",
+        "crom:series-3"
+      ],
+      "gameplayTags": [
+        "keter",
+        "location"
+      ],
+      "suggestedAttribute": "keter",
+      "referenceThumbnailUrl": "https://scp-wiki.wdfiles.com/local--files/scp-2935/hole.jpg",
+      "artSafetyNote": "Используй только собственную иллюстрацию или проверенный CC BY-SA источник.",
+      "attribution": {
+        "scpNumber": "SCP-2935",
+        "originalTitle": "SCP-2935",
+        "originalAuthor": "djkaktus",
+        "allAuthors": [
+          "djkaktus"
+        ],
+        "authorSource": "createdBy_fallback",
+        "sourceUrl": "https://scp-wiki.wikidot.com/scp-2935",
+        "translator": null,
+        "translationUrl": null,
+        "license": "CC BY-SA 3.0",
+        "verified": false
+      }
+    },
+    {
+      "slug": "scp-4205",
+      "scpNumber": "SCP-4205",
+      "title": "SCP-4205",
+      "alternateTitle": "In The Eyes of the Beholder 🖳",
+      "rating": 2358,
+      "createdAt": "2019-01-11T22:14:36.000Z",
+      "tags": [
+        "audio",
+        "bureaucracy",
+        "cliche2019",
+        "cognitohazard",
+        "global-occult-coalition",
+        "horror",
+        "keter",
+        "media",
+        "memory-affecting",
+        "meta",
+        "mystery",
+        "narrative",
+        "neurological",
+        "phenomenon",
+        "scp",
+        "video",
+        "visual",
+        "_cc",
+        "_licensebox",
+        "crom:series-5"
+      ],
+      "gameplayTags": [
+        "cognitohazard",
+        "keter",
+        "meta",
+        "narrative",
+        "visual"
+      ],
+      "suggestedAttribute": "keter",
+      "referenceThumbnailUrl": null,
+      "artSafetyNote": "Используй только собственную иллюстрацию или проверенный CC BY-SA источник.",
+      "attribution": {
+        "scpNumber": "SCP-4205",
+        "originalTitle": "SCP-4205",
+        "originalAuthor": "Woedenaz",
+        "allAuthors": [
+          "Woedenaz"
+        ],
+        "authorSource": "createdBy_fallback",
+        "sourceUrl": "https://scp-wiki.wikidot.com/scp-4205",
+        "translator": null,
+        "translationUrl": null,
+        "license": "CC BY-SA 3.0",
+        "verified": false
+      }
+    },
+    {
+      "slug": "scp-2718",
+      "scpNumber": "SCP-2718",
+      "title": "SCP-2718",
+      "alternateTitle": "What Happens After",
+      "rating": 2313,
+      "createdAt": "2014-05-07T23:27:56.000Z",
+      "tags": [
+        "afterlife",
+        "esoteric-class",
+        "horror",
+        "infohazard",
+        "knowledge",
+        "meta",
+        "mystery",
+        "phenomenon",
+        "scp",
+        "the-old-man",
+        "_cc",
+        "_licensebox",
+        "crom:series-3"
+      ],
+      "gameplayTags": [
+        "infohazard",
+        "meta"
+      ],
+      "suggestedAttribute": null,
+      "referenceThumbnailUrl": null,
+      "artSafetyNote": "Используй только собственную иллюстрацию или проверенный CC BY-SA источник.",
+      "attribution": {
+        "scpNumber": "SCP-2718",
+        "originalTitle": "SCP-2718",
+        "originalAuthor": "Michael Atreus",
+        "allAuthors": [
+          "Michael Atreus"
+        ],
+        "authorSource": "createdBy_fallback",
+        "sourceUrl": "https://scp-wiki.wikidot.com/scp-2718",
+        "translator": null,
+        "translationUrl": null,
+        "license": "CC BY-SA 3.0",
+        "verified": false
+      }
+    },
+    {
+      "slug": "scp-2006",
+      "scpNumber": "SCP-2006",
+      "title": "SCP-2006",
+      "alternateTitle": "Too Spooky",
+      "rating": 2289,
+      "createdAt": "2014-02-07T11:20:57.000Z",
+      "tags": [
+        "autonomous",
+        "comedy",
+        "horror",
+        "indestructible",
+        "keter",
+        "metamorphic",
+        "mimetic",
+        "sapient",
+        "scp",
+        "sphere",
+        "too-spooky",
+        "_cc",
+        "_licensebox",
+        "crom:series-3"
+      ],
+      "gameplayTags": [
+        "autonomous",
+        "indestructible",
+        "keter",
+        "sapient"
+      ],
+      "suggestedAttribute": "keter",
+      "referenceThumbnailUrl": "https://scp-wiki.wdfiles.com/local--files/scp-2006/SCP%20Ro-Man.jpg",
+      "artSafetyNote": "Используй только собственную иллюстрацию или проверенный CC BY-SA источник.",
+      "attribution": {
+        "scpNumber": "SCP-2006",
+        "originalTitle": "SCP-2006",
+        "originalAuthor": "weizhong",
+        "allAuthors": [
+          "weizhong"
+        ],
+        "authorSource": "createdBy_fallback",
+        "sourceUrl": "https://scp-wiki.wikidot.com/scp-2006",
+        "translator": null,
+        "translationUrl": null,
+        "license": "CC BY-SA 3.0",
+        "verified": false
+      }
+    },
+    {
+      "slug": "scp-895",
+      "scpNumber": "SCP-895",
+      "title": "SCP-895",
+      "alternateTitle": "Camera Disruption",
+      "rating": 2239,
+      "createdAt": "2010-09-08T22:16:22.000Z",
+      "tags": [
+        "artifact",
+        "cognitohazard",
+        "euclid",
+        "hallucination",
+        "horror",
+        "illustrated",
+        "mystery",
+        "photographic",
+        "scp",
+        "visual",
+        "_cc",
+        "_licensebox",
+        "crom:series-1"
+      ],
+      "gameplayTags": [
+        "cognitohazard",
+        "euclid",
+        "visual"
+      ],
+      "suggestedAttribute": "euclid",
+      "referenceThumbnailUrl": null,
+      "artSafetyNote": "Используй только собственную иллюстрацию или проверенный CC BY-SA источник.",
+      "attribution": {
+        "scpNumber": "SCP-895",
+        "originalTitle": "SCP-895",
+        "originalAuthor": "Aelanna",
+        "allAuthors": [
+          "Aelanna"
+        ],
+        "authorSource": "createdBy_fallback",
+        "sourceUrl": "https://scp-wiki.wikidot.com/scp-895",
+        "translator": null,
+        "translationUrl": null,
+        "license": "CC BY-SA 3.0",
+        "verified": false
+      }
+    },
+    {
+      "slug": "scp-1171",
+      "scpNumber": "SCP-1171",
+      "title": "SCP-1171",
+      "alternateTitle": "Humans Go Home",
+      "rating": 2189,
+      "createdAt": "2012-08-01T19:26:35.000Z",
+      "tags": [
+        "alien",
+        "building",
+        "comedy",
+        "euclid",
+        "extradimensional",
+        "location",
+        "otherworldly",
+        "sapient",
+        "scp",
+        "slice-of-life",
+        "_licensebox",
+        "crom:series-2"
+      ],
+      "gameplayTags": [
+        "building",
+        "euclid",
+        "extradimensional",
+        "location",
+        "sapient"
+      ],
+      "suggestedAttribute": "euclid",
+      "referenceThumbnailUrl": null,
+      "artSafetyNote": "Используй только собственную иллюстрацию или проверенный CC BY-SA источник.",
+      "attribution": {
+        "scpNumber": "SCP-1171",
+        "originalTitle": "SCP-1171",
+        "originalAuthor": "DrEverettMann",
+        "allAuthors": [
+          "DrEverettMann"
+        ],
+        "authorSource": "createdBy_fallback",
+        "sourceUrl": "https://scp-wiki.wikidot.com/scp-1171",
+        "translator": null,
+        "translationUrl": null,
+        "license": "CC BY-SA 3.0",
+        "verified": false
+      }
+    },
+    {
+      "slug": "scp-701",
+      "scpNumber": "SCP-701",
+      "title": "SCP-701",
+      "alternateTitle": "The Hanged King's Tragedy",
+      "rating": 2188,
+      "createdAt": "2009-03-27T02:25:19.000Z",
+      "tags": [
+        "alagadda",
+        "euclid",
+        "fantasy",
+        "hanged-king",
+        "horror",
+        "humanoid",
+        "illustrated",
+        "memetic",
+        "mind-affecting",
+        "performance",
+        "scp",
+        "_cc",
+        "_licensebox",
+        "crom:series-1"
+      ],
+      "gameplayTags": [
+        "euclid",
+        "humanoid",
+        "memetic"
+      ],
+      "suggestedAttribute": "euclid",
+      "referenceThumbnailUrl": "https://scp-wiki.wdfiles.com/local--files/scp-701/Volgun701.jpg",
+      "artSafetyNote": "Используй только собственную иллюстрацию или проверенный CC BY-SA источник.",
+      "attribution": {
+        "scpNumber": "SCP-701",
+        "originalTitle": "SCP-701",
+        "originalAuthor": "tinwatchman",
+        "allAuthors": [
+          "tinwatchman"
+        ],
+        "authorSource": "createdBy_fallback",
+        "sourceUrl": "https://scp-wiki.wikidot.com/scp-701",
+        "translator": null,
+        "translationUrl": null,
+        "license": "CC BY-SA 3.0",
+        "verified": false
+      }
+    },
+    {
+      "slug": "scp-610",
+      "scpNumber": "SCP-610",
+      "title": "SCP-610",
+      "alternateTitle": "The Flesh that Hates",
+      "rating": 2156,
+      "createdAt": "2009-04-11T14:07:40.000Z",
+      "tags": [
+        "alive",
+        "body-horror",
+        "contagion",
+        "horror",
+        "illustrated",
+        "keter",
+        "location",
+        "mind-affecting",
+        "mystery",
+        "scp",
+        "transfiguration",
+        "_cc",
+        "_licensebox",
+        "crom:series-1"
+      ],
+      "gameplayTags": [
+        "contagion",
+        "keter",
+        "location"
+      ],
+      "suggestedAttribute": "keter",
+      "referenceThumbnailUrl": "https://scp-wiki.wdfiles.com/local--files/scp-610/610-new.png",
+      "artSafetyNote": "Используй только собственную иллюстрацию или проверенный CC BY-SA источник.",
+      "attribution": {
+        "scpNumber": "SCP-610",
+        "originalTitle": "SCP-610",
+        "originalAuthor": "NekoChris",
+        "allAuthors": [
+          "NekoChris"
+        ],
+        "authorSource": "createdBy_fallback",
+        "sourceUrl": "https://scp-wiki.wikidot.com/scp-610",
+        "translator": null,
+        "translationUrl": null,
+        "license": "CC BY-SA 3.0",
+        "verified": false
+      }
+    },
+    {
+      "slug": "scp-1762",
+      "scpNumber": "SCP-1762",
+      "title": "SCP-1762",
+      "alternateTitle": "Where The Dragons Went",
+      "rating": 2124,
+      "createdAt": "2014-02-17T20:34:21.000Z",
+      "tags": [
+        "airborne",
+        "autonomous",
+        "bittersweet",
+        "document",
+        "dragon",
+        "fantasy",
+        "neutralized",
+        "reptile",
+        "safe",
+        "sapient",
+        "scp",
+        "_cc",
+        "_licensebox",
+        "crom:series-2"
+      ],
+      "gameplayTags": [
+        "autonomous",
+        "neutralized",
+        "safe",
+        "sapient"
+      ],
+      "suggestedAttribute": "safe",
+      "referenceThumbnailUrl": "https://scp-wiki.wdfiles.com/local--files/scp-1762/New-Dragon.jpg",
+      "artSafetyNote": "Используй только собственную иллюстрацию или проверенный CC BY-SA источник.",
+      "attribution": {
+        "scpNumber": "SCP-1762",
+        "originalTitle": "SCP-1762",
+        "originalAuthor": "OZ Ouroboros",
+        "allAuthors": [
+          "OZ Ouroboros"
+        ],
+        "authorSource": "createdBy_fallback",
+        "sourceUrl": "https://scp-wiki.wikidot.com/scp-1762",
+        "translator": null,
+        "translationUrl": null,
+        "license": "CC BY-SA 3.0",
+        "verified": false
+      }
+    },
+    {
+      "slug": "scp-1733",
+      "scpNumber": "SCP-1733",
+      "title": "SCP-1733",
+      "alternateTitle": "Season Opener",
+      "rating": 2122,
+      "createdAt": "2012-04-21T08:08:20.000Z",
+      "tags": [
+        "electronic",
+        "game",
+        "horror",
+        "loop",
+        "media",
+        "safe",
+        "scp",
+        "sport",
+        "_cc",
+        "_licensebox",
+        "crom:series-2"
+      ],
+      "gameplayTags": [
+        "electronic",
+        "safe"
+      ],
+      "suggestedAttribute": "safe",
+      "referenceThumbnailUrl": "https://scp-wiki.wdfiles.com/local--files/scp-1733/1733-new.jpg",
+      "artSafetyNote": "Используй только собственную иллюстрацию или проверенный CC BY-SA источник.",
+      "attribution": {
+        "scpNumber": "SCP-1733",
+        "originalTitle": "SCP-1733",
+        "originalAuthor": "bbaztek",
+        "allAuthors": [
+          "bbaztek"
+        ],
+        "authorSource": "createdBy_fallback",
+        "sourceUrl": "https://scp-wiki.wikidot.com/scp-1733",
+        "translator": null,
+        "translationUrl": null,
+        "license": "CC BY-SA 3.0",
+        "verified": false
+      }
+    },
+    {
+      "slug": "scp-079",
+      "scpNumber": "SCP-079",
+      "title": "SCP-079",
+      "alternateTitle": "Old AI",
+      "rating": 2075,
+      "createdAt": "2008-07-26T17:33:09.000Z",
+      "tags": [
+        "artificial-intelligence",
+        "computer",
+        "electronic",
+        "euclid",
+        "hard-to-destroy-reptile",
+        "media",
+        "old-ai",
+        "sapient",
+        "scp",
+        "_licensebox",
+        "crom:series-1"
+      ],
+      "gameplayTags": [
+        "computer",
+        "electronic",
+        "euclid",
+        "sapient"
+      ],
+      "suggestedAttribute": "euclid",
+      "referenceThumbnailUrl": null,
+      "artSafetyNote": "Используй только собственную иллюстрацию или проверенный CC BY-SA источник.",
+      "attribution": {
+        "scpNumber": "SCP-079",
+        "originalTitle": "SCP-079",
+        "originalAuthor": "Unknown Author",
+        "allAuthors": [
+          "Unknown Author"
+        ],
+        "authorSource": "attributions",
+        "sourceUrl": "https://scp-wiki.wikidot.com/scp-079",
+        "translator": null,
+        "translationUrl": null,
+        "license": "CC BY-SA 3.0",
+        "verified": false
+      }
+    },
+    {
+      "slug": "scp-3930",
+      "scpNumber": "SCP-3930",
+      "title": "SCP-3930",
+      "alternateTitle": "The Pattern Screamer",
+      "rating": 2070,
+      "createdAt": "2018-01-05T15:51:50.000Z",
+      "tags": [
+        "auditory",
+        "classless",
+        "cognitohazard",
+        "concept",
+        "hallucination",
+        "horror",
+        "hostile",
+        "mystery",
+        "observational",
+        "paradox",
+        "pattern-screamer",
+        "scp",
+        "sensory",
+        "visual",
+        "_cc",
+        "_licensebox",
+        "crom:series-4"
+      ],
+      "gameplayTags": [
+        "cognitohazard",
+        "visual"
+      ],
+      "suggestedAttribute": null,
+      "referenceThumbnailUrl": "https://scp-wiki.wdfiles.com/local--files/scp-3930/default.png",
+      "artSafetyNote": "Используй только собственную иллюстрацию или проверенный CC BY-SA источник.",
+      "attribution": {
+        "scpNumber": "SCP-3930",
+        "originalTitle": "SCP-3930",
+        "originalAuthor": "djkaktus",
+        "allAuthors": [
+          "djkaktus"
+        ],
+        "authorSource": "createdBy_fallback",
+        "sourceUrl": "https://scp-wiki.wikidot.com/scp-3930",
+        "translator": null,
+        "translationUrl": null,
+        "license": "CC BY-SA 3.0",
+        "verified": false
+      }
+    },
+    {
+      "slug": "scp-076",
+      "scpNumber": "SCP-076",
+      "title": "SCP-076",
+      "alternateTitle": "\"Able\"",
+      "rating": 2067,
+      "createdAt": "2008-07-25T21:59:26.000Z",
+      "tags": [
+        "able",
+        "action",
+        "alive",
+        "extradimensional",
+        "hostile",
+        "humanoid",
+        "inscription",
+        "keter",
+        "military-fiction",
+        "mythological",
+        "raisa",
+        "rewrite",
+        "sapient",
+        "scp",
+        "_licensebox",
+        "crom:series-1"
+      ],
+      "gameplayTags": [
+        "extradimensional",
+        "humanoid",
+        "keter",
+        "sapient"
+      ],
+      "suggestedAttribute": "keter",
+      "referenceThumbnailUrl": null,
+      "artSafetyNote": "Используй только собственную иллюстрацию или проверенный CC BY-SA источник.",
+      "attribution": {
+        "scpNumber": "SCP-076",
+        "originalTitle": "SCP-076",
+        "originalAuthor": "Kain Pathos Crow",
+        "allAuthors": [
+          "Kain Pathos Crow",
+          "DrClef"
+        ],
+        "authorSource": "attributions",
+        "sourceUrl": "https://scp-wiki.wikidot.com/scp-076",
+        "translator": null,
+        "translationUrl": null,
+        "license": "CC BY-SA 3.0",
+        "verified": false
+      }
+    },
+    {
+      "slug": "scp-6001",
+      "scpNumber": "SCP-6001",
+      "title": "SCP-6001",
+      "alternateTitle": "Avalon",
+      "rating": 2048,
+      "createdAt": "2021-05-28T20:57:44.000Z",
+      "tags": [
+        "6000",
+        "alternate-history",
+        "anderson",
+        "animal",
+        "are-we-cool-yet",
+        "children-of-the-night",
+        "classless",
+        "extradimensional",
+        "fantasy",
+        "feline",
+        "global-occult-coalition",
+        "hard-to-destroy-reptile",
+        "manna-charitable-foundation",
+        "marshall-carter-and-dark",
+        "nameless",
+        "nobody",
+        "otherworldly",
+        "parawatch",
+        "portal",
+        "prometheus",
+        "sapient",
+        "scp",
+        "serpents-hand",
+        "someone-to-watch-us",
+        "the-sculpture",
+        "utopian",
+        "wilsons-wildlife",
+        "yule-man",
+        "_cc",
+        "_licensebox",
+        "crom:series-7"
+      ],
+      "gameplayTags": [
+        "extradimensional",
+        "sapient"
+      ],
+      "suggestedAttribute": null,
+      "referenceThumbnailUrl": "https://scp-wiki.wdfiles.com/local--files/scp-6001/SCP-6000.jpg",
+      "artSafetyNote": "Используй только собственную иллюстрацию или проверенный CC BY-SA источник.",
+      "attribution": {
+        "scpNumber": "SCP-6001",
+        "originalTitle": "SCP-6001",
+        "originalAuthor": "T Rutherford",
+        "allAuthors": [
+          "T Rutherford"
+        ],
+        "authorSource": "createdBy_fallback",
+        "sourceUrl": "https://scp-wiki.wikidot.com/scp-6001",
+        "translator": null,
+        "translationUrl": null,
+        "license": "CC BY-SA 3.0",
+        "verified": false
+      }
+    },
+    {
+      "slug": "scp-3125",
+      "scpNumber": "SCP-3125",
+      "title": "SCP-3125",
+      "alternateTitle": "The Escapee",
+      "rating": 2016,
+      "createdAt": "2017-05-04T22:30:53.000Z",
+      "tags": [
+        "antimemetic",
+        "antimemetics-division",
+        "cognitohazard",
+        "concept",
+        "cosmic-horror",
+        "horror",
+        "hostile",
+        "k-class-scenario",
+        "keter",
+        "marion-wheeler",
+        "memetic",
+        "missing-number",
+        "mystery",
+        "phenomenon",
+        "science-fiction",
+        "scp",
+        "uncontained",
+        "_licensebox",
+        "crom:series-4"
+      ],
+      "gameplayTags": [
+        "antimemetic",
+        "cognitohazard",
+        "keter",
+        "memetic"
+      ],
+      "suggestedAttribute": "keter",
+      "referenceThumbnailUrl": null,
+      "artSafetyNote": "Используй только собственную иллюстрацию или проверенный CC BY-SA источник.",
+      "attribution": {
+        "scpNumber": "SCP-3125",
+        "originalTitle": "SCP-3125",
+        "originalAuthor": "qntm",
+        "allAuthors": [
+          "qntm"
+        ],
+        "authorSource": "createdBy_fallback",
+        "sourceUrl": "https://scp-wiki.wikidot.com/scp-3125",
+        "translator": null,
+        "translationUrl": null,
+        "license": "CC BY-SA 3.0",
+        "verified": false
+      }
+    },
+    {
+      "slug": "scp-140",
+      "scpNumber": "SCP-140",
+      "title": "SCP-140",
+      "alternateTitle": "An Incomplete Chronicle",
+      "rating": 2014,
+      "createdAt": "2010-04-15T03:02:32.000Z",
+      "tags": [
+        "alternate-history",
+        "autonomous",
+        "blood",
+        "daevite",
+        "document",
+        "fantasy",
+        "historical",
+        "illustrated",
+        "k-class-scenario",
+        "keter",
+        "scp",
+        "_cc",
+        "_licensebox",
+        "crom:series-1"
+      ],
+      "gameplayTags": [
+        "autonomous",
+        "keter"
+      ],
+      "suggestedAttribute": "keter",
+      "referenceThumbnailUrl": "https://scp-wiki.wdfiles.com/local--files/scp-140/daevas.jpg",
+      "artSafetyNote": "Используй только собственную иллюстрацию или проверенный CC BY-SA источник.",
+      "attribution": {
+        "scpNumber": "SCP-140",
+        "originalTitle": "SCP-140",
+        "originalAuthor": "AssertiveRoland",
+        "allAuthors": [
+          "AssertiveRoland"
+        ],
+        "authorSource": "createdBy_fallback",
+        "sourceUrl": "https://scp-wiki.wikidot.com/scp-140",
+        "translator": null,
+        "translationUrl": null,
+        "license": "CC BY-SA 3.0",
+        "verified": false
+      }
+    },
+    {
+      "slug": "scp-5999",
+      "scpNumber": "SCP-5999",
+      "title": "SCP-5999",
+      "alternateTitle": "This is Where I Died",
+      "rating": 1941,
+      "createdAt": "2020-01-20T20:39:36.000Z",
+      "tags": [
+        "5000",
+        "alive",
+        "audio",
+        "co-authored",
+        "esoteric-class",
+        "horror",
+        "humanoid",
+        "illustrated",
+        "infohazard",
+        "meta",
+        "mystery",
+        "phenomenon",
+        "scp",
+        "video",
+        "_cc",
+        "_licensebox",
+        "_listpages",
+        "crom:series-6"
+      ],
+      "gameplayTags": [
+        "humanoid",
+        "infohazard",
+        "meta"
+      ],
+      "suggestedAttribute": null,
+      "referenceThumbnailUrl": "https://scp-wiki.wdfiles.com/local--files/scp-5999/7.png",
+      "artSafetyNote": "Используй только собственную иллюстрацию или проверенный CC BY-SA источник.",
+      "attribution": {
+        "scpNumber": "SCP-5999",
+        "originalTitle": "SCP-5999",
+        "originalAuthor": "Modern_Erasmus",
+        "allAuthors": [
+          "Modern_Erasmus",
+          "S D Locke",
+          "TheeSherm",
+          "VolgunStrife",
+          "Woedenaz"
+        ],
+        "authorSource": "attributions",
+        "sourceUrl": "https://scp-wiki.wikidot.com/scp-5999",
+        "translator": null,
+        "translationUrl": null,
+        "license": "CC BY-SA 3.0",
+        "verified": false
+      }
+    },
+    {
+      "slug": "scp-529",
+      "scpNumber": "SCP-529",
+      "title": "SCP-529",
+      "alternateTitle": "Josie the Half-Cat",
+      "rating": 1929,
+      "createdAt": "2008-07-25T21:15:54.000Z",
+      "tags": [
+        "alive",
+        "animal",
+        "feline",
+        "half-cat-josie",
+        "heartwarming",
+        "illustrated",
+        "safe",
+        "scp",
+        "_cc",
+        "_licensebox",
+        "crom:series-1"
+      ],
+      "gameplayTags": [
+        "safe"
+      ],
+      "suggestedAttribute": "safe",
+      "referenceThumbnailUrl": "https://scp-wiki.wdfiles.com/local--files/scp-529/SCP-529-new.jpg",
+      "artSafetyNote": "Используй только собственную иллюстрацию или проверенный CC BY-SA источник.",
+      "attribution": {
+        "scpNumber": "SCP-529",
+        "originalTitle": "SCP-529",
+        "originalAuthor": "Unknown Author",
+        "allAuthors": [
+          "Unknown Author"
+        ],
+        "authorSource": "attributions",
+        "sourceUrl": "https://scp-wiki.wikidot.com/scp-529",
+        "translator": null,
+        "translationUrl": null,
+        "license": "CC BY-SA 3.0",
+        "verified": false
+      }
+    },
+    {
+      "slug": "scp-085",
+      "scpNumber": "SCP-085",
+      "title": "SCP-085",
+      "alternateTitle": "Hand-drawn ''Cassy''",
+      "rating": 1926,
+      "createdAt": "2008-07-26T09:00:57.000Z",
+      "tags": [
+        "artistic",
+        "autonomous",
+        "bittersweet",
+        "foundation-made",
+        "hand-drawn-cassy",
+        "humanoid",
+        "illustrated",
+        "inscription",
+        "mobile",
+        "refining-clockworks",
+        "safe",
+        "sapient",
+        "scp",
+        "visual",
+        "_cc",
+        "_licensebox",
+        "crom:series-1"
+      ],
+      "gameplayTags": [
+        "autonomous",
+        "humanoid",
+        "safe",
+        "sapient",
+        "visual"
+      ],
+      "suggestedAttribute": "safe",
+      "referenceThumbnailUrl": "https://scp-wiki.wdfiles.com/local--files/scp-085/scp085-03.png",
+      "artSafetyNote": "Используй только собственную иллюстрацию или проверенный CC BY-SA источник.",
+      "attribution": {
+        "scpNumber": "SCP-085",
+        "originalTitle": "SCP-085",
+        "originalAuthor": "FritzWillie",
+        "allAuthors": [
+          "FritzWillie"
+        ],
+        "authorSource": "createdBy_fallback",
+        "sourceUrl": "https://scp-wiki.wikidot.com/scp-085",
+        "translator": null,
+        "translationUrl": null,
+        "license": "CC BY-SA 3.0",
+        "verified": false
+      }
+    },
+    {
+      "slug": "scp-507",
+      "scpNumber": "SCP-507",
+      "title": "SCP-507",
+      "alternateTitle": "Reluctant Dimension Hopper",
+      "rating": 1916,
+      "createdAt": "2008-10-03T11:12:32.000Z",
+      "tags": [
+        "adventure",
+        "alive",
+        "extradimensional",
+        "grabnok",
+        "humanoid",
+        "otherworldly",
+        "safe",
+        "sapient",
+        "scp",
+        "_licensebox",
+        "crom:series-1"
+      ],
+      "gameplayTags": [
+        "extradimensional",
+        "humanoid",
+        "safe",
+        "sapient"
+      ],
+      "suggestedAttribute": "safe",
+      "referenceThumbnailUrl": null,
+      "artSafetyNote": "Используй только собственную иллюстрацию или проверенный CC BY-SA источник.",
+      "attribution": {
+        "scpNumber": "SCP-507",
+        "originalTitle": "SCP-507",
+        "originalAuthor": "PennywiseTheClown",
+        "allAuthors": [
+          "PennywiseTheClown"
+        ],
+        "authorSource": "attributions",
+        "sourceUrl": "https://scp-wiki.wikidot.com/scp-507",
+        "translator": null,
+        "translationUrl": null,
+        "license": "CC BY-SA 3.0",
+        "verified": false
+      }
+    },
+    {
+      "slug": "scp-048",
+      "scpNumber": "SCP-048",
+      "title": "SCP-048",
+      "alternateTitle": "The Cursed SCP Number",
+      "rating": 1899,
+      "createdAt": "2009-02-12T17:41:56.000Z",
+      "tags": [
+        "classless",
+        "comedy",
+        "mathematical",
+        "meta",
+        "probability",
+        "scp",
+        "_licensebox",
+        "crom:series-1"
+      ],
+      "gameplayTags": [
+        "meta"
+      ],
+      "suggestedAttribute": null,
+      "referenceThumbnailUrl": null,
+      "artSafetyNote": "Используй только собственную иллюстрацию или проверенный CC BY-SA источник.",
+      "attribution": {
+        "scpNumber": "SCP-048",
+        "originalTitle": "SCP-048",
+        "originalAuthor": "DrClef",
+        "allAuthors": [
+          "DrClef"
+        ],
+        "authorSource": "createdBy_fallback",
+        "sourceUrl": "https://scp-wiki.wikidot.com/scp-048",
+        "translator": null,
+        "translationUrl": null,
+        "license": "CC BY-SA 3.0",
+        "verified": false
+      }
+    }
+  ]
+}
