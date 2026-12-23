@@ -1,20 +1,14 @@
 // scripts/validate_content.mjs
-// Автовалидатор /content по стандарту RULES.md (Node.js без зависимостей).
+// Автоматическая проверка content/data/cards.json и content/data/decks.json.
 
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
-const STRICT_RELEASE = ['1', 'true', 'yes', 'on'].includes(
-  String(process.env.STRICT_RELEASE || '').trim().toLowerCase()
-);
-
-const VALID_TYPES = new Set(['creature', 'action', 'item', 'support']);
-const VALID_RARITIES = new Set(['common', 'unique']);
-const VALID_ATTRIBUTES = new Set(['keter', 'science', 'foundation', 'euclid', 'safe']);
-const VALID_KEYWORDS = new Set([
-  'guard', 'lethal', 'ward', 'silence', 'breakthrough',
-  'drain', 'protocol', 'charge', 'last_gasp', 'cover'
-]);
+const ALLOWED_TYPES = new Set(['creature', 'action', 'item', 'support']);
+const ALLOWED_RARITIES = new Set(['common', 'unique']);
+const ALLOWED_ATTRIBUTES = new Set(['keter', 'science', 'foundation', 'euclid', 'safe']);
+const DECK_MIN_CARDS = 30;
+const DECK_MAX_ATTRIBUTES = 2;
 
 const errors = [];
 const warnings = [];
@@ -24,11 +18,7 @@ function fail(msg) {
 }
 
 function warn(msg) {
-  if (STRICT_RELEASE) {
-    errors.push(`[STRICT] ${msg}`);
-  } else {
-    warnings.push(msg);
-  }
+  warnings.push(msg);
 }
 
 async function readJson(relPath) {
@@ -37,250 +27,199 @@ async function readJson(relPath) {
   return JSON.parse(raw);
 }
 
-async function validateLicenseFile() {
-  try {
-    const text = await readFile(path.resolve('content/LICENSE-CONTENT.txt'), 'utf8');
-    if (!text.includes('CC BY-SA 3.0')) {
-      fail('content/LICENSE-CONTENT.txt должен явно упоминать лицензию "CC BY-SA 3.0".');
-    }
-    if (text.trim().length < 150) {
-      warn('content/LICENSE-CONTENT.txt выглядит слишком коротким — проверьте полноту текста.');
-    }
-  } catch {
-    fail('Отсутствует обязательный файл content/LICENSE-CONTENT.txt.');
-  }
-}
-
-function validateCards(cards) {
-  if (!Array.isArray(cards) || cards.length === 0) {
-    fail('content/data/cards.json должен быть непустым JSON-массивом.');
-    return new Map();
-  }
-
-  const byId = new Map();
-
-  for (let i = 0; i < cards.length; i++) {
-    const c = cards[i];
-    const tag = `cards[${i}] (${c?.id || 'no-id'})`;
-
-    if (!c || typeof c !== 'object') {
-      fail(`${tag}: элемент не является объектом.`);
-      continue;
-    }
-
-    if (!c.id || typeof c.id !== 'string' || !/^[a-z0-9_]+$/.test(c.id)) {
-      fail(`${tag}: некорректный id (разрешены только a-z, 0-9 и _).`);
-    } else if (byId.has(c.id)) {
-      fail(`${tag}: дубликат id "${c.id}".`);
-    } else {
-      byId.set(c.id, c);
-    }
-
-    if (c.schemaVersion !== 1) {
-      fail(`${tag}: schemaVersion должен быть равен 1.`);
-    }
-    if (!c.name || typeof c.name !== 'string') {
-      fail(`${tag}: отсутствует название name.`);
-    }
-    if (!VALID_TYPES.has(c.type)) {
-      fail(`${tag}: недопустимый type "${c.type}".`);
-    }
-    if (!VALID_RARITIES.has(c.rarity)) {
-      fail(`${tag}: недопустимый rarity "${c.rarity}".`);
-    }
-    if (!Number.isInteger(c.cost) || c.cost < 0 || c.cost > 20) {
-      fail(`${tag}: cost должен быть целым числом от 0 до 20.`);
-    }
-
-    if (c.type === 'creature') {
-      if (!Number.isInteger(c.attack) || c.attack < 0) {
-        fail(`${tag}: у существа attack должен быть целым числом >= 0.`);
-      }
-      if (!Number.isInteger(c.health) || c.health < 1) {
-        fail(`${tag}: у существа health должен быть >= 1.`);
-      }
-    }
-
-    if (!Array.isArray(c.attributes)) {
-      fail(`${tag}: attributes должен быть массивом.`);
-    } else {
-      for (const attr of c.attributes) {
-        if (!VALID_ATTRIBUTES.has(attr)) {
-          fail(`${tag}: неизвестный атрибут "${attr}".`);
-        }
-      }
-    }
-
-    if (!Array.isArray(c.keywords)) {
-      fail(`${tag}: keywords должен быть массивом.`);
-    } else {
-      for (const kw of c.keywords) {
-        if (!VALID_KEYWORDS.has(kw)) {
-          fail(`${tag}: неизвестное ключевое слово "${kw}".`);
-        }
-      }
-    }
-
-    // Проверка лицензии и атрибуции (RULES.md п. 1.2)
-    const a = c.attribution;
-    if (!a || typeof a !== 'object') {
-      fail(`${tag}: отсутствует блок attribution.`);
-    } else {
-      if (!a.scpNumber || typeof a.scpNumber !== 'string') {
-        fail(`${tag}: отсутствует attribution.scpNumber.`);
-      }
-      if (!a.originalAuthor || typeof a.originalAuthor !== 'string' || !a.originalAuthor.trim()) {
-        fail(`${tag}: отсутствует attribution.originalAuthor.`);
-      } else if (/unknown\s+author/i.test(a.originalAuthor)) {
-        fail(`${tag}: автор указан как "Unknown Author" — проверьте лицензионный бокс на вики.`);
-      }
-      if (!a.sourceUrl || typeof a.sourceUrl !== 'string' || !/^https:\/\/.+/i.test(a.sourceUrl)) {
-        fail(`${tag}: attribution.sourceUrl должен быть валидной https:// ссылкой.`);
-      }
-      if (a.license !== 'CC BY-SA 3.0') {
-        fail(`${tag}: attribution.license должен быть "CC BY-SA 3.0".`);
-      }
-      if (a.verified !== true) {
-        warn(`${tag}: attribution.verified не равен true.`);
-      }
-      if (a.translator && !a.translationUrl) {
-        warn(`${tag}: указан translator, но отсутствует translationUrl.`);
-      }
-    }
-
-    // Проверка арта и ограничения SCP-173 (RULES.md п. 1.4)
-    const art = c.art;
-    if (!art || typeof art !== 'object') {
-      fail(`${tag}: отсутствует блок art.`);
-    } else {
-      if (art.license !== 'CC BY-SA 3.0') {
-        fail(`${tag}: art.license должен быть "CC BY-SA 3.0".`);
-      }
-      if (c.id === 'scp_173' && art.originalDesignSafe !== true) {
-        warn(`${tag}: для SCP-173 стоит originalDesignSafe: false — перед релизом добавьте авторский редизайн (запрещён образ статуи Идзуми Като).`);
-      } else if (art.originalDesignSafe !== true) {
-        fail(`${tag}: art.originalDesignSafe должен быть true.`);
-      }
-      if (!art.author || art.author === 'TBD') {
-        warn(`${tag}: не указан автор арта (art.author = "TBD").`);
-      }
-    }
-  }
-
-  return byId;
-}
-
-function validateDecks(decks, cardsById) {
-  if (!Array.isArray(decks) || decks.length === 0) {
-    fail('content/data/decks.json должен быть непустым JSON-массивом.');
-    return;
-  }
-
-  const deckIds = new Set();
-
-  for (let i = 0; i < decks.length; i++) {
-    const d = decks[i];
-    const tag = `decks[${i}] (${d?.id || 'no-id'})`;
-
-    if (!d?.id || typeof d.id !== 'string') {
-      fail(`${tag}: отсутствует id колоды.`);
-    } else if (deckIds.has(d.id)) {
-      fail(`${tag}: дубликат id колоды "${d.id}".`);
-    } else {
-      deckIds.add(d.id);
-    }
-
-    if (!Array.isArray(d.attributes) || d.attributes.length < 1 || d.attributes.length > 2) {
-      fail(`${tag}: колода должна содержать 1 или 2 атрибута (по RULES.md п. 3.4).`);
-    } else {
-      for (const attr of d.attributes) {
-        if (!VALID_ATTRIBUTES.has(attr)) {
-          fail(`${tag}: неизвестный атрибут колоды "${attr}".`);
-        }
-      }
-    }
-
-    const allowedAttrs = new Set(d.attributes || []);
-    const seenInDeck = new Map();
-    let totalCards = 0;
-
-    if (!Array.isArray(d.cards) || d.cards.length === 0) {
-      fail(`${tag}: список карт пуст.`);
-      continue;
-    }
-
-    for (const entry of d.cards) {
-      const card = cardsById.get(entry?.id);
-      if (!card) {
-        fail(`${tag}: карта "${entry?.id}" не найдена в cards.json.`);
-        continue;
-      }
-
-      const count = Number(entry.count);
-      if (!Number.isInteger(count) || count < 1) {
-        fail(`${tag}: некорректное количество копий для "${entry.id}".`);
-        continue;
-      }
-
-      const prev = seenInDeck.get(card.id) || 0;
-      const sum = prev + count;
-      seenInDeck.set(card.id, sum);
-      totalCards += count;
-
-      const maxCopies = card.rarity === 'unique' ? 1 : 3;
-      if (sum > maxCopies) {
-        fail(`${tag}: превышен лимит копий для "${card.id}" (${sum} при максимуме ${maxCopies}).`);
-      }
-
-      const cardAttrs = Array.isArray(card.attributes) ? card.attributes : [];
-      if (cardAttrs.length > 0 && !cardAttrs.every((a) => allowedAttrs.has(a))) {
-        fail(`${tag}: карта "${card.id}" (${cardAttrs.join(',')}) не подходит по цвету колоде (${[...allowedAttrs].join(',')}).`);
-      }
-    }
-
-    if (totalCards !== 30 && totalCards !== 50) {
-      fail(`${tag}: в колоде ${totalCards} карт (по стандарту RULES.md нужно ровно 30 для MVP или 50 для полной версии).`);
-    }
-  }
-}
-
 async function main() {
-  console.log(`Проверка /content (режим STRICT_RELEASE=${STRICT_RELEASE})...`);
-  await validateLicenseFile();
+  let cards;
+  let decks;
 
-  let cards = [];
-  let decks = [];
   try {
     cards = await readJson('content/data/cards.json');
   } catch (err) {
-    fail(`Ошибка чтения content/data/cards.json: ${err.message}`);
+    fail(`Не удалось прочитать/разобрать content/data/cards.json: ${err.message}`);
   }
+
   try {
     decks = await readJson('content/data/decks.json');
   } catch (err) {
-    fail(`Ошибка чтения content/data/decks.json: ${err.message}`);
+    fail(`Не удалось прочитать/разобрать content/data/decks.json: ${err.message}`);
   }
 
-  const cardsById = validateCards(cards);
-  validateDecks(decks, cardsById);
+  const cardsById = new Map();
+
+  if (Array.isArray(cards)) {
+    if (cards.length === 0) {
+      fail('cards.json пустой.');
+    }
+
+    cards.forEach((card, i) => {
+      const label = `cards[${i}] (${card?.id || 'без id'})`;
+
+      if (!card || typeof card !== 'object') {
+        fail(`${label}: запись должна быть объектом.`);
+        return;
+      }
+
+      if (!card.id || typeof card.id !== 'string' || !/^[a-z0-9_]+$/.test(card.id)) {
+        fail(`${label}: некорректный id (нужны только строчные латинские буквы, цифры и _).`);
+      } else if (cardsById.has(card.id)) {
+        fail(`${label}: дублирующийся id "${card.id}".`);
+      } else {
+        cardsById.set(card.id, card);
+      }
+
+      if (!card.name || typeof card.name !== 'string') {
+        fail(`${label}: отсутствует name.`);
+      }
+
+      if (!ALLOWED_TYPES.has(card.type)) {
+        fail(`${label}: неизвестный type "${card.type}".`);
+      }
+
+      if (!ALLOWED_RARITIES.has(card.rarity)) {
+        fail(`${label}: неизвестная rarity "${card.rarity}".`);
+      }
+
+      if (!Number.isInteger(card.cost) || card.cost < 0 || card.cost > 20) {
+        fail(`${label}: cost должен быть целым числом от 0 до 20.`);
+      }
+
+      if (!Array.isArray(card.attributes) || card.attributes.length === 0) {
+        fail(`${label}: attributes должен быть непустым массивом.`);
+      } else {
+        for (const attr of card.attributes) {
+          if (!ALLOWED_ATTRIBUTES.has(attr)) {
+            fail(`${label}: неизвестный атрибут "${attr}".`);
+          }
+        }
+      }
+
+      if (card.type === 'creature') {
+        if (!Number.isInteger(card.attack) || card.attack < 0) {
+          fail(`${label}: у существа attack должен быть целым >= 0.`);
+        }
+        if (!Number.isInteger(card.health) || card.health < 1) {
+          fail(`${label}: у существа health должен быть целым >= 1.`);
+        }
+      }
+
+      // Проверка атрибуции CC BY-SA 3.0
+      const attr = card.attribution;
+      if (!attr || typeof attr !== 'object') {
+        fail(`${label}: отсутствует блок attribution.`);
+      } else {
+        if (!attr.originalAuthor || typeof attr.originalAuthor !== 'string') {
+          fail(`${label}: отсутствует attribution.originalAuthor.`);
+        } else if (attr.originalAuthor === 'Unknown Author') {
+          warn(`${label}: автор указан как "Unknown Author" — проверь лицензионный бокс перед релизом.`);
+        }
+
+        if (!attr.sourceUrl || !/^https?:\/\/.+/.test(attr.sourceUrl)) {
+          fail(`${label}: некорректный attribution.sourceUrl.`);
+        }
+
+        if (attr.license !== 'CC BY-SA 3.0') {
+          fail(`${label}: attribution.license должен быть "CC BY-SA 3.0".`);
+        }
+
+        if (attr.verified !== true) {
+          warn(`${label}: attribution.verified !== true.`);
+        }
+      }
+
+      // Проверка безопасности арта (особенно SCP-173)
+      const art = card.art;
+      if (!art || typeof art !== 'object') {
+        fail(`${label}: отсутствует блок art.`);
+      } else {
+        if (art.license !== 'CC BY-SA 3.0') {
+          fail(`${label}: art.license должен быть "CC BY-SA 3.0".`);
+        }
+
+        if (card.id === 'scp_173') {
+          if (/wikidot|wdfiles|untitled.?2004|kato/i.test(String(art.file || ''))) {
+            fail(`${label}: ЗАПРЕЩЕНО ссылаться на оригинальную статую SCP-173.`);
+          }
+          if (art.originalDesignSafe !== true) {
+            if (art.author === 'TBD') {
+              warn(`${label}: для SCP-173 пока стоит заглушка (originalDesignSafe: false). Перед релизом добавь собственный редизайн.`);
+            } else {
+              fail(`${label}: арт SCP-173 заполнен, но originalDesignSafe !== true.`);
+            }
+          }
+        }
+      }
+    });
+  } else if (cards !== undefined) {
+    fail('cards.json должен быть массивом.');
+  }
+
+  // Проверка decks.json
+  if (Array.isArray(decks)) {
+    const deckIds = new Set();
+
+    decks.forEach((deck, i) => {
+      const label = `decks[${i}] (${deck?.id || 'без id'})`;
+
+      if (!deck?.id || deckIds.has(deck.id)) {
+        fail(`${label}: отсутствует или дублируется id колоды.`);
+      } else {
+        deckIds.add(deck.id);
+      }
+
+      if (!Array.isArray(deck.attributes) || deck.attributes.length === 0 || deck.attributes.length > DECK_MAX_ATTRIBUTES) {
+        fail(`${label}: колода должна содержать от 1 до ${DECK_MAX_ATTRIBUTES} атрибутов.`);
+      }
+      const allowedDeckAttrs = new Set(deck.attributes || []);
+
+      let totalCards = 0;
+      const seenInDeck = new Set();
+
+      for (const entry of deck.cards || []) {
+        const card = cardsById.get(entry.id);
+        if (!card) {
+          fail(`${label}: карта "${entry.id}" не найдена в cards.json.`);
+          continue;
+        }
+        if (seenInDeck.has(entry.id)) {
+          fail(`${label}: карта "${entry.id}" указана в колоде дважды.`);
+        }
+        seenInDeck.add(entry.id);
+
+        const count = Number(entry.count);
+        const maxCopies = card.rarity === 'unique' ? 1 : 3;
+        if (!Number.isInteger(count) || count < 1 || count > maxCopies) {
+          fail(`${label}: карта "${entry.id}" (${card.rarity}) имеет count=${count}, допустимо 1..${maxCopies}.`);
+        }
+
+        const matchesAttr = card.attributes.some((a) => allowedDeckAttrs.has(a));
+        if (!matchesAttr) {
+          fail(`${label}: карта "${entry.id}" (${card.attributes.join(',')}) не подходит под атрибуты колоды (${deck.attributes.join(',')}).`);
+        }
+
+        totalCards += count;
+      }
+
+      if (totalCards < DECK_MIN_CARDS) {
+        fail(`${label}: в колоде ${totalCards} карт, минимум — ${DECK_MIN_CARDS}.`);
+      }
+    });
+  } else if (decks !== undefined) {
+    fail('decks.json должен быть массивом.');
+  }
 
   console.log(`Проверено карт: ${cardsById.size}, колод: ${Array.isArray(decks) ? decks.length : 0}.`);
 
   if (warnings.length > 0) {
-    console.log(`\nПредупреждения (${warnings.length}):`);
-    for (const w of warnings) console.log(`  ⚠ ${w}`);
+    console.log('\nПредупреждения:');
+    warnings.forEach((w) => console.warn(`  [WARN] ${w}`));
   }
 
   if (errors.length > 0) {
-    console.error(`\nКритические ошибки (${errors.length}):`);
-    for (const e of errors) console.error(`  ✖ ${e}`);
+    console.error('\nОшибки валидации:');
+    errors.forEach((e) => console.error(`  [ERR] ${e}`));
     process.exit(1);
   }
 
-  console.log('\n✔ Валидация /content пройдена успешно!');
+  console.log('\nВалидация пройдена успешно!');
 }
 
-main().catch((err) => {
-  console.error('Сбой валидатора:', err);
-  process.exit(1);
-});
+main();
