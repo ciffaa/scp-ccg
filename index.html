@@ -77,11 +77,37 @@
   </dialog>
 
   <dialog id="deckDialog">
-    <h3 style="margin-top:0;">Выбор колоды (30 карт)</h3>
-    <p class="pill">ИИ автоматически возьмёт противоположную колоду.</p>
-    <div id="deckList" style="display:flex;flex-direction:column;gap:8px;margin-top:8px;"></div>
+    <div class="row" style="margin-bottom:6px;">
+      <h3 style="margin:0;">Выбор колоды</h3>
+      <button id="newDeckBtn" class="primary">+ Собрать колоду</button>
+    </div>
+    <p class="pill" style="margin:0 0 8px;">Можно играть готовыми колодами или собрать свою из 30+ карт.</p>
+    <div id="deckList" style="display:flex;flex-direction:column;gap:8px;max-height:60vh;overflow:auto;"></div>
     <div style="margin-top:12px;text-align:right;">
       <button onclick="document.getElementById('deckDialog').close()">Закрыть</button>
+    </div>
+  </dialog>
+
+  <dialog id="builderDialog" class="builder-dialog">
+    <div class="row" style="margin-bottom:8px;">
+      <h3 id="builderTitle" style="margin:0;">Новая колода (30 карт)</h3>
+      <button id="builderCloseBtn" type="button">✕</button>
+    </div>
+    <input id="builderNameInput" class="text-input" type="text" maxlength="32" placeholder="Название колоды">
+    <div class="pill" style="margin:6px 0 4px;">Выберите 1–2 атрибута (карты «Сдерживания» доступны всем):</div>
+    <div id="builderAttrRow" class="chip-row"></div>
+    <div id="builderStats" class="builder-stats"></div>
+    <div class="row" style="margin:6px 0;flex-wrap:wrap;">
+      <div id="builderFilterRow" class="chip-row"></div>
+      <div class="row">
+        <button id="builderAutoFillBtn" type="button">Автодобивка</button>
+        <button id="builderClearBtn" type="button">Очистить</button>
+      </div>
+    </div>
+    <div id="builderCardList" class="builder-card-list"></div>
+    <div class="row" style="margin-top:10px;justify-content:flex-end;gap:6px;flex-wrap:wrap;">
+      <button id="builderSaveBtn" type="button">Сохранить</button>
+      <button id="builderSavePlayBtn" type="button" class="primary">Сохранить и играть</button>
     </div>
   </dialog>
 
