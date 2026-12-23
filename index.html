@@ -2,10 +2,352 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SCP ККИ</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <title>SCP ККИ — Мобильный прототип</title>
+  <style>
+    :root {
+      --bg: #0f1216;
+      --panel: #181d24;
+      --card: #222934;
+      --accent: #e0a82e;
+      --danger: #d94848;
+      --ok: #38a169;
+      --text: #eef2f6;
+      --muted: #9aa6b2;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 100dvh;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: var(--panel);
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 13px;
+    }
+    .bars { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .bar {
+      background: var(--panel);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 13px;
+      border: 1px solid #2b3442;
+    }
+    .lanes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .lane {
+      background: var(--panel);
+      border-radius: 10px;
+      padding: 8px;
+      border: 1px solid #2b3442;
+      min-height: 120px;
+    }
+    .lane h3 { margin: 0 0 6px; font-size: 12px; color: var(--muted); }
+    .slots { display: flex; flex-direction: column; gap: 5px; }
+    .unit {
+      background: var(--card);
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 12px;
+      border: 1px solid #394557;
+    }
+    .unit.ready { border-color: var(--ok); }
+    .unit.selected { outline: 2px solid var(--accent); }
+    .unit.enemy { border-color: #6b3b3b; }
+    .hand {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+    }
+    .card {
+      flex: 0 0 132px;
+      background: var(--card);
+      border: 1px solid #3b4759;
+      border-radius: 10px;
+      padding: 8px;
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .card.selected { border-color: var(--accent); }
+    .card.protocol { box-shadow: 0 0 0 2px var(--accent) inset; }
+    .row { display: flex; justify-content: space-between; gap: 4px; }
+    .pill { font-size: 10px; color: var(--muted); }
+    button {
+      background: #2c3747;
+      color: var(--text);
+      border: 1px solid #48566b;
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    button.primary { background: var(--accent); color: #111; border-color: var(--accent); font-weight: 700; }
+    .log {
+      background: var(--panel);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 11px;
+      color: var(--muted);
+      max-height: 96px;
+      overflow-y: auto;
+    }
+    dialog {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid #48566b;
+      border-radius: 12px;
+      max-width: 92vw;
+      width: 460px;
+    }
+  </style>
 </head>
 <body>
-  <h1>SCP ККИ — прототип запущен</h1>
+  <div class="topbar">
+    <strong id="turnInfo">Ход 1</strong>
+    <div class="row">
+      <button id="genBtn">Генератор: 3</button>
+      <button id="endTurnBtn" class="primary">Конец хода</button>
+      <button id="creditsBtn">Авторы</button>
+    </div>
+  </div>
+
+  <div class="bars">
+    <div class="bar" id="botBar">ИИ: 30 HP</div>
+    <div class="bar" id="playerBar">Вы: 30 HP</div>
+  </div>
+
+  <div class="lanes">
+    <div class="lane">
+      <h3>ИИ · Сектор сдерживания</h3>
+      <div class="slots" id="bot-containment"></div>
+    </div>
+    <div class="lane">
+      <h3>ИИ · Зона прорыва</h3>
+      <div class="slots" id="bot-breach"></div>
+    </div>
+  </div>
+
+  <div class="lanes">
+    <div class="lane">
+      <h3>Вы · Сектор сдерживания</h3>
+      <div class="slots" id="player-containment"></div>
+    </div>
+    <div class="lane">
+      <h3>Вы · Зона прорыва</h3>
+      <div class="slots" id="player-breach"></div>
+    </div>
+  </div>
+
+  <div class="bar" id="hintBar">Тапни карту в руке, затем линию для розыгрыша. Или выбери своё существо для атаки.</div>
+  <div class="hand" id="hand"></div>
+  <div class="log" id="log"></div>
+
+  <dialog id="creditsDialog">
+    <h3>Авторы и лицензия (CC BY-SA 3.0)</h3>
+    <p class="pill">Контент SCP распространяется под CC BY-SA 3.0. Код движка в /engine отделён от /content.</p>
+    <div id="creditsList" style="font-size:12px;max-height:55vh;overflow:auto;"></div>
+    <div style="margin-top:10px;text-align:right;">
+      <button onclick="document.getElementById('creditsDialog').close()">Закрыть</button>
+    </div>
+  </dialog>
+
+  <script type="module">
+    import { createGameState, endTurn, playCard, useGenerator, getAvailableEnergy, logEvent } from './engine/core/state.js';
+    import { canAttackTarget, resolveAttack, getEffectiveAttack } from './engine/core/combat.js';
+
+    const FALLBACK_CARDS = [
+      { id: 'scp_173', name: 'SCP-173', type: 'creature', rarity: 'unique', cost: 4, attack: 3, health: 4, keywords: ['lethal'], attribution: { originalAuthor: 'Moto42', sourceUrl: 'https://scp-wiki.wikidot.com/scp-173' } },
+      { id: 'scp_999', name: 'SCP-999', type: 'creature', rarity: 'common', cost: 2, attack: 0, health: 5, keywords: ['guard', 'drain'], attribution: { originalAuthor: 'ProfSnider', sourceUrl: 'https://scp-wiki.wikidot.com/scp-999' } },
+      { id: 'scp_3001', name: 'SCP-3001', type: 'action', rarity: 'common', cost: 4, attack: 0, health: 0, keywords: ['protocol'], attribution: { originalAuthor: 'OZ Ouroboros', sourceUrl: 'https://scp-wiki.wikidot.com/scp-3001' } }
+    ];
+
+    let catalog = FALLBACK_CARDS;
+    try {
+      const res = await fetch('./content/data/cards.json', { cache: 'no-store' });
+      if (res.ok) {
+        const loaded = await res.json();
+        if (Array.isArray(loaded) && loaded.length > 0) catalog = loaded;
+      }
+    } catch (_) {}
+
+    let state = createGameState(catalog);
+    let selectedHandUid = null;
+    let selectedAttacker = null;
+
+    function runBotTurn() {
+      while (state.activePlayer === 'bot' && !state.winner) {
+        const bot = state.players.bot;
+        const playable = bot.hand
+          .filter((c) => Number(c.cost || 0) <= getAvailableEnergy(bot))
+          .sort((a, b) => b.cost - a.cost);
+
+        let playedAny = false;
+        for (const card of playable) {
+          const lane = bot.lanes.containment.length <= bot.lanes.breach.length ? 'containment' : 'breach';
+          if (playCard(state, 'bot', card.uid, lane)) {
+            playedAny = true;
+            break;
+          }
+        }
+        if (playedAny) continue;
+
+        for (const lane of ['containment', 'breach']) {
+          for (const unit of [...bot.lanes[lane]]) {
+            if (canAttackTarget(state, 'bot', lane, unit.uid, 'site')) {
+              resolveAttack(state, 'bot', lane, unit.uid, 'site');
+            } else {
+              const target = state.players.player.lanes[lane].find((u) =>
+                canAttackTarget(state, 'bot', lane, unit.uid, 'unit', u.uid)
+              );
+              if (target) resolveAttack(state, 'bot', lane, unit.uid, 'unit', target.uid);
+            }
+          }
+        }
+        endTurn(state);
+      }
+    }
+
+    function renderUnit(unit, owner, lane) {
+      const el = document.createElement('div');
+      const ready = owner === 'player' && state.activePlayer === 'player' && !unit.exhausted && getEffectiveAttack(unit) > 0;
+      const isSel = selectedAttacker?.uid === unit.uid;
+      el.className = `unit ${owner === 'bot' ? 'enemy' : ''} ${ready ? 'ready' : ''} ${isSel ? 'selected' : ''}`;
+      const tags = [
+        unit.ward ? 'Якорь' : '',
+        unit.cover ? 'Укрытие' : '',
+        ...(unit.keywords || []).filter((k) => k === 'guard' || k === 'lethal' || k === 'drain' || k === 'breakthrough')
+      ].filter(Boolean).join(' · ');
+      el.innerHTML = `<div class="row"><strong>${unit.name}</strong><span>${getEffectiveAttack(unit)}/${unit.health}</span></div><div class="pill">${tags || '—'}</div>`;
+
+      el.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (state.winner || state.activePlayer !== 'player') return;
+
+        if (owner === 'player') {
+          selectedHandUid = null;
+          selectedAttacker = isSel ? null : { lane, uid: unit.uid };
+          render();
+        } else if (selectedAttacker && selectedAttacker.lane === lane) {
+          if (resolveAttack(state, 'player', lane, selectedAttacker.uid, 'unit', unit.uid)) {
+            selectedAttacker = null;
+            render();
+          }
+        }
+      });
+      return el;
+    }
+
+    function render() {
+      const p = state.players.player;
+      const b = state.players.bot;
+
+      document.getElementById('turnInfo').textContent =
+        state.winner ? `Победитель: ${state.players[state.winner].name}` : `Ход ${state.turn} · ${state.activePlayer === 'player' ? 'Ваш ход' : 'ИИ'}`;
+
+      document.getElementById('playerBar').textContent =
+        `Вы: ${p.hp} HP · Энергия ${getAvailableEnergy(p)}/${p.maxMagicka} · Рука ${p.hand.length}`;
+      document.getElementById('botBar').textContent =
+        `ИИ: ${b.hp} HP · Энергия ${getAvailableEnergy(b)}/${b.maxMagicka} · Рука ${b.hand.length}`;
+
+      const genBtn = document.getElementById('genBtn');
+      genBtn.textContent = `Генератор: ${p.generatorCharges}`;
+      genBtn.disabled = p.generatorCharges <= 0 || p.generatorUsedThisTurn || state.activePlayer !== 'player';
+
+      for (const [owner, obj] of [['player', p], ['bot', b]]) {
+        for (const lane of ['containment', 'breach']) {
+          const box = document.getElementById(`${owner}-${lane}`);
+          box.innerHTML = '';
+          obj.lanes[lane].forEach((u) => box.appendChild(renderUnit(u, owner, lane)));
+          box.parentElement.onclick = () => {
+            if (selectedHandUid && state.activePlayer === 'player' && !state.winner) {
+              const isFree = state.pendingProtocol?.cardUid === selectedHandUid;
+              if (playCard(state, 'player', selectedHandUid, lane, { free: isFree })) {
+                selectedHandUid = null;
+                render();
+              }
+            }
+          };
+        }
+      }
+
+      const handEl = document.getElementById('hand');
+      handEl.innerHTML = '';
+      p.hand.forEach((card) => {
+        const isProto = state.pendingProtocol?.cardUid === card.uid;
+        const el = document.createElement('div');
+        el.className = `card ${selectedHandUid === card.uid ? 'selected' : ''} ${isProto ? 'protocol' : ''}`;
+        el.innerHTML = `
+          <div class="row"><strong>${card.name}</strong><span>${isProto ? '0*' : card.cost}</span></div>
+          <div class="pill">${card.type === 'creature' ? `${card.attack}/${card.health}` : card.type}</div>
+          <div class="pill">${(card.keywords || []).join(', ') || 'без тегов'}</div>
+        `;
+        el.onclick = () => {
+          selectedAttacker = null;
+          selectedHandUid = selectedHandUid === card.uid ? null : card.uid;
+          render();
+        };
+        handEl.appendChild(el);
+      });
+
+      document.getElementById('botBar').onclick = () => {
+        if (selectedAttacker && resolveAttack(state, 'player', selectedAttacker.lane, selectedAttacker.uid, 'site')) {
+          selectedAttacker = null;
+          render();
+        }
+      };
+
+      document.getElementById('log').innerHTML = state.log.map((line) => `<div>• ${line}</div>`).join('');
+    }
+
+    document.getElementById('genBtn').onclick = () => {
+      if (useGenerator(state, 'player')) render();
+    };
+
+    document.getElementById('endTurnBtn').onclick = () => {
+      if (state.winner) {
+        state = createGameState(catalog);
+        selectedHandUid = null;
+        selectedAttacker = null;
+        render();
+        return;
+      }
+      selectedHandUid = null;
+      selectedAttacker = null;
+      endTurn(state);
+      render();
+      setTimeout(() => {
+        runBotTurn();
+        render();
+      }, 250);
+    };
+
+    document.getElementById('creditsBtn').onclick = () => {
+      const list = document.getElementById('creditsList');
+      list.innerHTML = catalog.map((c) => {
+        const a = c.attribution || {};
+        const authors = Array.isArray(a.allAuthors) && a.allAuthors.length ? a.allAuthors.join(', ') : (a.originalAuthor || '—');
+        return `<div style="margin-bottom:6px;"><strong>${c.name}</strong> — ${authors} · <a href="${a.sourceUrl || '#'}" target="_blank" style="color:#e0a82e;">вики</a></div>`;
+      }).join('');
+      document.getElementById('creditsDialog').showModal();
+    };
+
+    logEvent(state, 'Прототип загружен. Карт в базе: ' + catalog.length);
+    render();
+  </script>
 </body>
 </html>
