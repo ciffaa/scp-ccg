@@ -1,15 +1,13 @@
 {
-  "id": "./",
-  "name": "SCP ККИ — Протокол Сдерживания",
+  "name": "SCP ККИ — Сдерживание",
   "short_name": "SCP ККИ",
-  "description": "Коллекционная карточная игра по вселенной SCP на две линии с Уровнями тревоги и Протоколами.",
+  "description": "Карточная игра по вселенной SCP с двумя линиями и Уровнями тревоги.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#0f1216",
   "theme_color": "#0f1216",
-  "lang": "ru",
   "icons": [
     {
       "src": "./icon.svg",
