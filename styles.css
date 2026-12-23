@@ -202,6 +202,48 @@ body {
 .card.protocol { box-shadow: 0 0 0 2px var(--accent) inset; }
 .card-desc { font-size: 10px; color: #c4ced9; line-height: 1.25; }
 
+.mulligan-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.mulligan-card {
+  background: var(--card);
+  border: 1px solid #3b4759;
+  border-left: 4px solid var(--attr, #7f8c9a);
+  border-radius: 10px;
+  padding: 9px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.mulligan-card.replace {
+  border-color: var(--danger);
+  border-left-color: var(--danger);
+  background: rgba(217, 72, 72, 0.14);
+}
+
+.mulligan-badge {
+  font-size: 10px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid #48566b;
+  color: var(--muted);
+}
+
+.mulligan-card.replace .mulligan-badge {
+  border-color: var(--danger);
+  background: rgba(217, 72, 72, 0.22);
+  color: #ffb4b4;
+  font-weight: 600;
+}
+
 .inspector-art {
   width: 100%;
   max-height: 180px;
