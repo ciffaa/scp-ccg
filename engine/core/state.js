@@ -52,13 +52,14 @@ export function createCardInstance(base, prefix = 'c') {
 
 export function createUnitFromCard(card, laneName) {
   const hasCharge = !card.silenced && card.keywords.includes('charge');
+  const hasGuard = !card.silenced && card.keywords.includes('guard');
   const health = Math.max(1, Number(card.health || 1));
   return {
     ...card,
     health,
     maxHealth: health,
     exhausted: !hasCharge,
-    cover: (laneName === 'breach' || card.keywords.includes('cover')) && !card.silenced
+    cover: !hasGuard && (laneName === 'breach' || card.keywords.includes('cover')) && !card.silenced
   };
 }
 
