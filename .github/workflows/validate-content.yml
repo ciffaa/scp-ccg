@@ -1,0 +1,32 @@
+name: Validate SCP Content (CC BY-SA & Rules)
+
+on:
+  push:
+    paths:
+      - 'content/**'
+      - 'scripts/validate_content.mjs'
+      - '.github/workflows/validate-content.yml'
+  workflow_dispatch:
+    inputs:
+      strict_release:
+        description: 'Строгий режим перед релизом (запретить TBD-арты и unsafe SCP-173)'
+        required: false
+        default: false
+        type: boolean
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Скачать репозиторий
+        uses: actions/checkout@v7
+
+      - name: Настроить Node.js 26 LTS
+        uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+
+      - name: Проверить cards.json, decks.json и лицензию
+        env:
+          STRICT_RELEASE: ${{ inputs.strict_release || 'false' }}
+        run: node scripts/validate_content.mjs
