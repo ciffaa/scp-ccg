@@ -9,21 +9,15 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <style>
     :root {
-      --bg: #0d1014;
-      --panel: #141920;
-      --card: #1c232d;
-      --card-hover: #232c39;
+      --bg: #0f1216;
+      --panel: #181d24;
+      --card: #222934;
       --accent: #e0a82e;
       --danger: #d94848;
       --ok: #38a169;
       --info: #4b8fe2;
       --text: #eef2f6;
-      --muted: #8a99ad;
-      --keter: #e05252;
-      --science: #4b8fe2;
-      --foundation: #e0a82e;
-      --euclid: #38a169;
-      --safe: #9b6be8;
+      --muted: #9aa6b2;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
@@ -31,10 +25,10 @@
       font-family: system-ui, -apple-system, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding: 8px;
+      padding: 10px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 8px;
       min-height: 100dvh;
     }
     .topbar {
@@ -44,10 +38,9 @@
       flex-wrap: wrap;
       gap: 6px;
       background: var(--panel);
-      padding: 6px 10px;
+      padding: 8px 10px;
       border-radius: 10px;
       font-size: 13px;
-      border: 1px solid #1f2732;
     }
     .brand {
       display: inline-flex;
@@ -55,64 +48,64 @@
       gap: 7px;
     }
     .brand img {
-      width: 20px;
-      height: 20px;
-      border-radius: 4px;
+      width: 22px;
+      height: 22px;
+      border-radius: 5px;
       object-fit: contain;
     }
-    .bars { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .bars { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .bar {
       background: var(--panel);
       border-radius: 10px;
-      padding: 6px 8px;
+      padding: 8px 10px;
       font-size: 12px;
-      border: 1px solid #1f2732;
+      border: 1px solid #2b3442;
     }
     .player-bar {
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 4px;
     }
     .runes {
       display: flex;
-      gap: 3px;
+      gap: 4px;
       flex-wrap: wrap;
     }
     .rune {
-      font-size: 9px;
-      padding: 1px 4px;
-      border-radius: 4px;
+      font-size: 10px;
+      padding: 1px 5px;
+      border-radius: 5px;
       border: 1px solid var(--accent);
-      background: rgba(224, 168, 46, 0.12);
+      background: rgba(224, 168, 46, 0.16);
       color: #f6cf71;
       font-weight: 600;
     }
     .rune.broken {
-      border-color: #2b3442;
+      border-color: #343e4d;
       background: transparent;
-      color: #4a5666;
+      color: #556170;
       text-decoration: line-through;
     }
     .protocol-banner {
       display: none;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
-      background: rgba(224, 168, 46, 0.14);
+      gap: 8px;
+      background: rgba(224, 168, 46, 0.16);
       border: 1px solid var(--accent);
       border-radius: 10px;
-      padding: 6px 10px;
+      padding: 8px 10px;
       font-size: 12px;
     }
     .protocol-banner.active { display: flex; }
     .supports-bar {
       background: var(--panel);
       border-radius: 10px;
-      padding: 5px 8px;
-      border: 1px solid #1f2732;
+      padding: 6px 8px;
+      border: 1px solid #2b3442;
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
       flex-wrap: wrap;
       font-size: 11px;
     }
@@ -125,206 +118,103 @@
     }
     .support-chip {
       background: var(--card);
-      border: 1px solid #333f52;
+      border: 1px solid #48566b;
       border-left: 4px solid var(--attr, #7f8c9a);
-      border-radius: 6px;
-      padding: 3px 6px;
-      font-size: 10px;
+      border-radius: 8px;
+      padding: 4px 6px 4px 8px;
+      font-size: 11px;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
       user-select: none;
       -webkit-user-select: none;
+      -webkit-touch-callout: none;
     }
     .support-chip.ready { border-color: var(--info); border-left-color: var(--attr, #7f8c9a); }
-    .support-chip.selected { border-color: var(--accent); border-left-color: var(--attr, #7f8c9a); background: #23221b; }
-    .lanes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .support-chip.selected { border-color: var(--accent); border-left-color: var(--attr, #7f8c9a); background: #2d2a20; }
+    .lanes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .lane {
       background: var(--panel);
       border-radius: 10px;
-      padding: 6px;
-      border: 1px solid #1f2732;
-      min-height: 120px;
+      padding: 8px;
+      border: 1px solid #2b3442;
+      min-height: 112px;
     }
-    .lane h3 { margin: 0 0 5px; font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .lane h3 { margin: 0 0 6px; font-size: 11px; color: var(--muted); }
     .slots { display: flex; flex-direction: column; gap: 5px; }
-    
     .unit {
       background: var(--card);
       border-radius: 8px;
-      padding: 4px 6px;
-      border: 1px solid #283344;
+      padding: 6px 7px;
+      font-size: 12px;
+      border: 1px solid #394557;
       border-left: 4px solid var(--attr, #7f8c9a);
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
       user-select: none;
       -webkit-user-select: none;
+      -webkit-touch-callout: none;
     }
     .unit.ready { border-color: var(--ok); border-left-color: var(--attr, #7f8c9a); }
     .unit.selected { outline: 2px solid var(--accent); }
-    .unit.enemy { border-color: #592e2e; border-left-color: var(--attr, #7f8c9a); }
-    .unit-body { display: flex; gap: 6px; align-items: center; }
-    .unit-thumb {
-      width: 24px;
-      height: 24px;
-      border-radius: 4px;
-      object-fit: cover;
-      background: #0f1216;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      flex-shrink: 0;
-    }
-    .unit-info { flex: 1; min-width: 0; }
-    .unit-name {
-      font-size: 11px;
-      font-weight: 600;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .unit-stats {
-      display: flex;
-      gap: 4px;
-      font-size: 11px;
-      font-weight: 700;
-      align-items: center;
-      flex-shrink: 0;
-    }
-    .stat-badge {
-      padding: 1px 4px;
-      border-radius: 4px;
-      background: rgba(0, 0, 0, 0.3);
-      display: inline-flex;
-      align-items: center;
-      gap: 2px;
-    }
-    .stat-atk { color: #f6ad55; }
-    .stat-hp { color: #fc8181; }
-
+    .unit.enemy { border-color: #6b3b3b; border-left-color: var(--attr, #7f8c9a); }
     .hint-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 6px;
-      padding: 6px 10px;
+      gap: 8px;
     }
     .hand {
       display: flex;
-      gap: 6px;
+      gap: 8px;
       overflow-x: auto;
-      padding-bottom: 4px;
+      padding-bottom: 6px;
       touch-action: pan-x;
     }
-    
     .card {
-      flex: 0 0 135px;
-      background: #181f28;
-      border: 1px solid #2d3848;
+      flex: 0 0 150px;
+      background: var(--card);
+      border: 1px solid #3b4759;
       border-left: 4px solid var(--attr, #7f8c9a);
-      border-radius: 8px;
-      padding: 5px;
+      border-radius: 10px;
+      padding: 8px;
+      font-size: 12px;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      justify-content: space-between;
+      gap: 5px;
       user-select: none;
       -webkit-user-select: none;
-      position: relative;
+      -webkit-touch-callout: none;
     }
-    .card.selected { border-color: var(--accent); border-left-color: var(--attr, #7f8c9a); background: #1f2420; }
+    .card.selected { border-color: var(--accent); border-left-color: var(--attr, #7f8c9a); }
     .card.protocol { box-shadow: 0 0 0 2px var(--accent) inset; }
-    .card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 3px; }
-    .card-cost {
-      background: rgba(0, 0, 0, 0.4);
-      border: 1px solid var(--attr, #7f8c9a);
-      border-radius: 4px;
-      font-size: 11px;
-      font-weight: 800;
-      width: 18px;
-      height: 18px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #fff;
-    }
-    .card-title {
-      font-size: 10px;
-      font-weight: 700;
-      line-height: 1.1;
-      flex: 1;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .card-art-box {
+    .card-desc { font-size: 10px; color: #c4ced9; line-height: 1.25; }
+    .inspector-art {
       width: 100%;
-      height: 64px;
-      border-radius: 4px;
-      background: #0f131a;
-      overflow: hidden;
-      position: relative;
-      border: 1px solid rgba(255, 255, 255, 0.05);
-    }
-    .card-art {
-      width: 100%;
-      height: 100%;
+      max-height: 180px;
       object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid #334052;
+      background: #12161c;
     }
-    .card-art-placeholder {
-      width: 100%;
-      height: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      background: radial-gradient(circle, #1a2330 20%, #0d121a 90%);
-      color: rgba(255, 255, 255, 0.15);
-      font-size: 8px;
-      font-weight: 700;
-      text-transform: uppercase;
-    }
-    .card-art-placeholder svg {
-      width: 22px;
-      height: 22px;
-      opacity: 0.25;
-      margin-bottom: 2px;
-    }
-    .card-desc {
-      font-size: 9px;
-      color: #9eb1c9;
-      line-height: 1.2;
-      height: 32px;
-      overflow: hidden;
-      display: -webkit-box;
-      -webkit-line-clamp: 3;
-      -webkit-box-orient: vertical;
-    }
-    .card-footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 9px;
-      border-top: 1px solid rgba(255, 255, 255, 0.05);
-      padding-top: 3px;
-    }
-
-    .pill { font-size: 9px; color: var(--muted); }
+    .row { display: flex; justify-content: space-between; gap: 4px; align-items: center; }
+    .pill { font-size: 10px; color: var(--muted); }
     .info-btn {
       background: rgba(255, 255, 255, 0.06);
       color: var(--muted);
-      border: 1px solid #333f52;
+      border: 1px solid #435063;
       border-radius: 999px;
-      width: 17px;
-      height: 17px;
+      width: 20px;
+      height: 20px;
       padding: 0;
-      font-size: 10px;
-      line-height: 15px;
+      font-size: 11px;
+      line-height: 18px;
       text-align: center;
       flex: 0 0 auto;
     }
     .attr-badge {
       display: inline-block;
-      font-size: 10px;
-      padding: 2px 6px;
+      font-size: 11px;
+      padding: 2px 7px;
       border-radius: 999px;
       border: 1px solid var(--attr, #7f8c9a);
       color: var(--text);
@@ -332,14 +222,16 @@
     }
     .deck-option {
       background: var(--card);
-      border: 1px solid #2d3848;
+      border: 1px solid #3b4759;
       border-radius: 10px;
       padding: 10px;
       display: flex;
       flex-direction: column;
       gap: 6px;
     }
-    .deck-option.active { border-color: var(--accent); }
+    .deck-option.active {
+      border-color: var(--accent);
+    }
     .kw-box {
       background: var(--card);
       border-radius: 8px;
@@ -350,11 +242,11 @@
       gap: 4px;
     }
     button {
-      background: #202936;
+      background: #2c3747;
       color: var(--text);
-      border: 1px solid #333f52;
-      border-radius: 6px;
-      padding: 5px 8px;
+      border: 1px solid #48566b;
+      border-radius: 8px;
+      padding: 6px 9px;
       font-size: 12px;
       cursor: pointer;
     }
@@ -363,25 +255,25 @@
     .log {
       background: var(--panel);
       border-radius: 10px;
-      padding: 6px 8px;
-      font-size: 10px;
+      padding: 8px 10px;
+      font-size: 11px;
       color: var(--muted);
-      max-height: 100px;
+      max-height: 115px;
       overflow-y: auto;
-      border: 1px solid #1f2732;
     }
     dialog {
       background: var(--panel);
       color: var(--text);
-      border: 1px solid #333f52;
+      border: 1px solid #48566b;
       border-radius: 12px;
       max-width: 92vw;
-      width: 440px;
-      padding: 12px;
+      width: 460px;
+      padding: 14px;
     }
-    dialog::backdrop { background: rgba(0, 0, 0, 0.7); }
-    a { color: var(--accent); text-decoration: none; }
-    a:hover { text-decoration: underline; }
+    dialog::backdrop {
+      background: rgba(0, 0, 0, 0.65);
+    }
+    a { color: var(--accent); }
   </style>
 </head>
 <body>
@@ -560,23 +452,27 @@
       if (attribution.translationUrl) return attribution.translationUrl;
       const num = String(attribution.scpNumber || '').trim();
       if (/^SCP-\d+(?:-[A-Z0-9]+)*$/i.test(num)) {
-        return `https://scpfoundation.net/${num.toLowerCase()}`; } if (attribution.sourceUrl) return 'https://scpfoundation.net/'; return null; }  function collectKeywordCodes(unit, includeState = false) { const codes = []; if (includeState && unit.ward) codes.push('ward'); if (includeState && unit.cover) codes.push('cover'); if (includeState && unit.shroud) codes.push('shroud'); if (includeState && unit.silenced) codes.push('silence'); for (const kw of unit.keywords \vert{}\vert{} []) { if (!codes.includes(kw)) codes.push(kw); } return codes; }  function formatKeywords(unit, includeState = false) { const labels = collectKeywordCodes(unit, includeState).map((k) => KEYWORD_LABELS[k] \vert{}\vert{} k); return labels.join(' · ') \vert{}\vert{} 'без тегов'; }  function getArtBoxHtml(card, size = 'small') { const art = card.art \vert{}\vert{} {}; const artPath = art.file ? (art.file.startsWith('./') \vert{}\vert{} art.file.startsWith('http') ? art.file : `./${art.file}`) : '';
-      const scpId = esc(card.id || 'SCP');
-      const height = size === 'large' ? '160px' : '64px';
+        return `https://scpfoundation.net/${num.toLowerCase()}`;
+      }
+      if (attribution.sourceUrl) return 'https://scpfoundation.net/';
+      return null;
+    }
 
-      return `
-        <div class="card-art-box" style="height: ${height};">
-          ${artPath ? `<img class="card-art" src="${esc(artPath)}" alt="${esc(card.name)}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">` : ''}
-          <div class="card-art-placeholder" style="${artPath ? 'display: none;' : 'display: flex;'}">
-            <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="5">
-              <circle cx="50" cy="50" r="42" stroke-dasharray="6 4" />
-              <circle cx="50" cy="50" r="24" />
-              <path d="M 50 10 L 50 26 M 50 74 L 50 90 M 10 50 L 26 50 M 74 50 L 90 50" />
-            </svg>
-            <span>${scpId}</span>
-          </div>
-        </div>
-      `;
+    function collectKeywordCodes(unit, includeState = false) {
+      const codes = [];
+      if (includeState && unit.ward) codes.push('ward');
+      if (includeState && unit.cover) codes.push('cover');
+      if (includeState && unit.shroud) codes.push('shroud');
+      if (includeState && unit.silenced) codes.push('silence');
+      for (const kw of unit.keywords || []) {
+        if (!codes.includes(kw)) codes.push(kw);
+      }
+      return codes;
+    }
+
+    function formatKeywords(unit, includeState = false) {
+      const labels = collectKeywordCodes(unit, includeState).map((k) => KEYWORD_LABELS[k] || k);
+      return labels.join(' · ') || 'без тегов';
     }
 
     let catalog = [];
@@ -610,7 +506,30 @@
       const botDeckDef = decks.find((d) => d.id !== playerDeckDef?.id) || playerDeckDef || null;
       state = createGameState(catalog, { playerDeckDef, botDeckDef });
       clearSelection();
-      logEvent(state, `Матч: «${state.players.player.deckName}» против «${state.players.bot.deckName}».`); render(); }  function openInspector(item, isOnBoard = false) { const dialog = document.getElementById('cardDialog'); const body = document.getElementById('cardInspectorBody'); const attr = getAttrMeta(item); const base = catalog.find((c) => c.id === item.id) \vert{}\vert{} item; const a = item.attribution \vert{}\vert{} base.attribution \vert{}\vert{} {}; const authors = Array.isArray(a.allAuthors) && a.allAuthors.length ? a.allAuthors.join(', ') : (a.originalAuthor \vert{}\vert{} '—');  let statsLine = `${TYPE_LABELS[item.type] || item.type} · Стоимость: ${item.cost ?? 0}`; if (item.type === 'creature') { const atk = isOnBoard ? getEffectiveAttack(item) : Number(item.attack \vert{}\vert{} 0); const hp = isOnBoard ? `${Math.max(0, item.health)}/${item.maxHealth \vert{}\vert{} item.health}` : Number(item.health \vert{}\vert{} 0); statsLine += ` · Атака/HP: ${atk}/${hp}`; } else if (item.type === 'item') { statsLine += ` · Бонус: +${item.attack || 0}/+${item.health \vert{}\vert{} 0}`; } else if (item.type === 'support') { statsLine += ` · Заряды: ${item.charges ?? 0}`;
+      logEvent(state, `Матч: «${state.players.player.deckName}» против «${state.players.bot.deckName}».`);
+      render();
+    }
+
+    function openInspector(item, isOnBoard = false) {
+      const dialog = document.getElementById('cardDialog');
+      const body = document.getElementById('cardInspectorBody');
+      const attr = getAttrMeta(item);
+      const base = catalog.find((c) => c.id === item.id) || item;
+      const a = item.attribution || base.attribution || {};
+      const art = item.art || base.art || {};
+      const authors = Array.isArray(a.allAuthors) && a.allAuthors.length
+        ? a.allAuthors.join(', ')
+        : (a.originalAuthor || '—');
+
+      let statsLine = `${TYPE_LABELS[item.type] || item.type} · Стоимость: ${item.cost ?? 0}`;
+      if (item.type === 'creature') {
+        const atk = isOnBoard ? getEffectiveAttack(item) : Number(item.attack || 0);
+        const hp = isOnBoard ? `${Math.max(0, item.health)}/${item.maxHealth || item.health}` : Number(item.health || 0);
+        statsLine += ` · Атака/HP: ${atk}/${hp}`;
+      } else if (item.type === 'item') {
+        statsLine += ` · Бонус: +${item.attack || 0}/+${item.health || 0}`;
+      } else if (item.type === 'support') {
+        statsLine += ` · Заряды: ${item.charges ?? 0}`;
       }
 
       const kwCodes = collectKeywordCodes(item, isOnBoard);
@@ -627,12 +546,557 @@
       if (a.sourceUrl) links.push(`<a href="${esc(a.sourceUrl)}" target="_blank" rel="noopener">Оригинал (EN)</a>`);
       const linksHtml = links.length > 0 ? links.join(' · ') : '<span class="pill">Токен / базовый объект</span>';
 
+      const artPath = art.file ? (art.file.startsWith('./') || art.file.startsWith('http') ? art.file : `./${art.file}`) : '';
+      const artHtml = artPath
+        ? `<img class="inspector-art" src="${esc(artPath)}" alt="${esc(item.name)}" onerror="this.style.display='none'">`
+        : '';
+
       body.innerHTML = `
         <div class="row" style="align-items:flex-start;">
           <strong style="font-size:15px;">${esc(item.name)}</strong>
           <span class="attr-badge" style="--attr:${attr.color};">${esc(attr.label)}</span>
         </div>
-        ${getArtBoxHtml(item, 'large')}
-        <div class="pill">${esc(statsLine)} ·${esc(rarityLabel)}</div>
+        ${artHtml}
+        <div class="pill">${esc(statsLine)} · ${esc(rarityLabel)}</div>
         <div style="font-size:13px;line-height:1.4;">${esc(item.text || base.text || 'Нет описания.')}</div>
-        ${item.silenced ? '<div class="pill
+        ${item.silenced ? '<div class="pill" style="color:#ff9b9b;">На существо действует Амнезиак — способности отключены.</div>' : ''}
+        ${kwHtml}
+        <div class="pill" style="border-top:1px solid #2b3442;padding-top:8px;line-height:1.5;">
+          Автор(ы): ${esc(authors)} · Лицензия: ${esc(a.license || 'CC BY-SA 3.0')}<br>
+          ${linksHtml}
+        </div>
+      `;
+
+      if (!dialog.open) dialog.showModal();
+    }
+
+    function attachInspectorGestures(el, item, isOnBoard = false) {
+      let timer = null;
+      let startX = 0;
+      let startY = 0;
+      let longPressFired = false;
+
+      el.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('.info-btn')) return;
+        if (e.button !== undefined && e.button !== 0) return;
+        longPressFired = false;
+        startX = e.clientX;
+        startY = e.clientY;
+        timer = setTimeout(() => {
+          longPressFired = true;
+          openInspector(item, isOnBoard);
+        }, 450);
+      });
+
+      el.addEventListener('pointermove', (e) => {
+        if (!timer) return;
+        if (Math.abs(e.clientX - startX) > 10 || Math.abs(e.clientY - startY) > 10) {
+          clearTimeout(timer);
+          timer = null;
+        }
+      });
+
+      const cancelTimer = () => {
+        if (timer) {
+          clearTimeout(timer);
+          timer = null;
+        }
+      };
+      el.addEventListener('pointerup', cancelTimer);
+      el.addEventListener('pointercancel', cancelTimer);
+
+      el.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
+        cancelTimer();
+        openInspector(item, isOnBoard);
+      });
+
+      el.addEventListener('click', (e) => {
+        if (longPressFired) {
+          e.stopPropagation();
+          e.preventDefault();
+          longPressFired = false;
+        }
+      }, true);
+    }
+
+    function getSelectedHandCard() {
+      return state.players.player.hand.find((c) => c.uid === selectedHandUid) || null;
+    }
+
+    function getSelectedSupport() {
+      return state.players.player.supports.find((s) => s.uid === selectedSupportUid) || null;
+    }
+
+    function runBotTurn() {
+      while (state.activePlayer === 'bot' && !state.winner) {
+        const bot = state.players.bot;
+        const player = state.players.player;
+
+        for (const sup of [...bot.supports]) {
+          if (sup.passive || sup.usedThisTurn || sup.charges <= 0) continue;
+          const mode = getSupportTargetMode(sup);
+          if (mode === 'none') {
+            activateSupport(state, 'bot', sup.uid);
+          } else if (mode === 'friendly_lane') {
+            const lane = bot.lanes.containment.length <= bot.lanes.breach.length ? 'containment' : 'breach';
+            activateSupport(state, 'bot', sup.uid, { laneName: lane });
+          } else if (mode === 'friendly_creature') {
+            const myUnit = bot.lanes.containment[0] || bot.lanes.breach[0];
+            if (myUnit) activateSupport(state, 'bot', sup.uid, { targetUid: myUnit.uid });
+          } else if (mode === 'any_creature') {
+            const enemyUnit = player.lanes.containment[0] || player.lanes.breach[0];
+            if (enemyUnit) activateSupport(state, 'bot', sup.uid, { targetUid: enemyUnit.uid });
+          }
+        }
+
+        const playable = bot.hand
+          .filter((c) => Number(c.cost || 0) <= getAvailableEnergy(bot))
+          .sort((a, b) => b.cost - a.cost);
+
+        let playedAny = false;
+        for (const card of playable) {
+          if (card.type === 'creature') {
+            const lane = bot.lanes.containment.length <= bot.lanes.breach.length ? 'containment' : 'breach';
+            if (playCard(state, 'bot', card.uid, { laneName: lane })) {
+              playedAny = true;
+              break;
+            }
+          } else if (card.type === 'support') {
+            if (playCard(state, 'bot', card.uid)) {
+              playedAny = true;
+              break;
+            }
+          } else if (card.type === 'item') {
+            const myUnit = bot.lanes.containment[0] || bot.lanes.breach[0];
+            if (myUnit && playCard(state, 'bot', card.uid, { targetUid: myUnit.uid })) {
+              playedAny = true;
+              break;
+            }
+          } else if (card.type === 'action') {
+            const enemyUnit =
+              player.lanes.containment.find((u) => !u.shroud) ||
+              player.lanes.breach.find((u) => !u.shroud);
+            if (enemyUnit && playCard(state, 'bot', card.uid, { targetUid: enemyUnit.uid })) {
+              playedAny = true;
+              break;
+            }
+          }
+        }
+        if (playedAny) continue;
+
+        for (const lane of ['containment', 'breach']) {
+          for (const unit of [...bot.lanes[lane]]) {
+            if (state.winner) break;
+            if (!bot.lanes[lane].includes(unit)) continue;
+            if (canAttackTarget(state, 'bot', lane, unit.uid, 'site')) {
+              resolveAttack(state, 'bot', lane, unit.uid, 'site');
+            } else {
+              const target = player.lanes[lane].find((u) =>
+                canAttackTarget(state, 'bot', lane, unit.uid, 'unit', u.uid)
+              );
+              if (target) resolveAttack(state, 'bot', lane, unit.uid, 'unit', target.uid);
+            }
+          }
+        }
+
+        endTurn(state);
+      }
+    }
+
+    function isUnitTargetable(owner, lane, unit) {
+      const handCard = getSelectedHandCard();
+      const sup = getSelectedSupport();
+
+      if (handCard) {
+        if (handCard.type === 'item') return owner === 'player';
+        if (handCard.type === 'action') return !(owner === 'bot' && unit.shroud);
+      }
+      if (sup) {
+        const mode = getSupportTargetMode(sup);
+        if (mode === 'friendly_creature') return owner === 'player';
+        if (mode === 'any_creature') return true;
+      }
+      if (selectedAttacker && owner === 'bot' && selectedAttacker.lane === lane) {
+        return canAttackTarget(state, 'player', lane, selectedAttacker.uid, 'unit', unit.uid);
+      }
+      return false;
+    }
+
+    function renderPlayerBar(barId, player, isTargetable = false) {
+      const el = document.getElementById(barId);
+      el.className = `bar player-bar ${isTargetable ? 'targetable' : ''}`;
+      const runesHtml = RUNE_THRESHOLDS.map((t) => {
+        const intact = player.runesRemaining.includes(t);
+        return `<span class="rune ${intact ? '' : 'broken'}">${t}</span>`;
+      }).join('');
+
+      el.innerHTML = `
+        <div class="row">
+          <strong>${esc(player.name)}: ${player.hp} HP</strong>
+          <span>⚡ ${getAvailableEnergy(player)}/${player.maxMagicka}</span>
+        </div>
+        <div class="pill">${esc(player.deckName)}</div>
+        <div class="runes" title="Уровни тревоги">${runesHtml}</div>
+        <div class="pill">Рука ${player.hand.length} · Кол. ${player.deck.length} · Арх. ${player.discard.length}</div>
+      `;
+    }
+
+    function renderUnit(unit, owner, lane) {
+      const el = document.createElement('div');
+      const attr = getAttrMeta(unit);
+      const ready = owner === 'player' && state.activePlayer === 'player' && !unit.exhausted && getEffectiveAttack(unit) > 0;
+      const isSel = selectedAttacker?.uid === unit.uid;
+      const targetable = isUnitTargetable(owner, lane, unit);
+
+      el.style.setProperty('--attr', attr.color);
+      el.className = `unit ${owner === 'bot' ? 'enemy' : ''} ${ready ? 'ready' : ''} ${isSel ? 'selected' : ''} ${targetable ? 'targetable' : ''}`;
+      el.innerHTML = `
+        <div class="row">
+          <strong>${esc(unit.name)}</strong>
+          <div class="row" style="gap:5px;">
+            <span>${getEffectiveAttack(unit)}/${Math.max(0, unit.health)}</span>
+            <button type="button" class="info-btn" aria-label="Досье карты">i</button>
+          </div>
+        </div>
+        <div class="pill">${esc(formatKeywords(unit, true))}</div>
+      `;
+
+      el.querySelector('.info-btn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        openInspector(unit, true);
+      });
+      attachInspectorGestures(el, unit, true);
+
+      el.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (state.winner || state.activePlayer !== 'player') return;
+
+        const handCard = getSelectedHandCard();
+        const sup = getSelectedSupport();
+
+        if (handCard && (handCard.type === 'item' || handCard.type === 'action')) {
+          const isFree = state.pendingProtocol?.cardUid === handCard.uid;
+          if (playCard(state, 'player', handCard.uid, { targetUid: unit.uid }, { free: isFree })) {
+            clearSelection();
+            render();
+          }
+          return;
+        }
+
+        if (sup) {
+          const mode = getSupportTargetMode(sup);
+          if ((mode === 'friendly_creature' && owner === 'player') || mode === 'any_creature') {
+            if (activateSupport(state, 'player', sup.uid, { targetUid: unit.uid })) {
+              clearSelection();
+              render();
+            }
+          }
+          return;
+        }
+
+        if (owner === 'player') {
+          selectedHandUid = null;
+          selectedSupportUid = null;
+          selectedAttacker = isSel ? null : { lane, uid: unit.uid };
+          render();
+        } else if (selectedAttacker && selectedAttacker.lane === lane) {
+          if (resolveAttack(state, 'player', lane, selectedAttacker.uid, 'unit', unit.uid)) {
+            clearSelection();
+            render();
+          }
+        }
+      });
+      return el;
+    }
+
+    function renderSupports(ownerId, containerId) {
+      const box = document.getElementById(containerId);
+      const owner = state.players[ownerId];
+      const handCard = getSelectedHandCard();
+      const canDropSupport = ownerId === 'player' && handCard?.type === 'support';
+
+      box.className = `supports-bar ${canDropSupport ? 'targetable' : ''}`;
+      box.innerHTML = `<span class="pill">${ownerId === 'player' ? 'Ваши поддержки:' : 'Поддержки ИИ:'}</span>`;
+
+      if (owner.supports.length === 0) {
+        box.innerHTML += `<span class="pill">${canDropSupport ? 'тапни сюда, чтобы разместить' : 'нет'}</span>`;
+      }
+
+      owner.supports.forEach((sup) => {
+        const chip = document.createElement('div');
+        const attr = getAttrMeta(sup);
+        const ready = ownerId === 'player' && state.activePlayer === 'player' && !sup.passive && !sup.usedThisTurn && sup.charges > 0;
+        const isSel = selectedSupportUid === sup.uid;
+
+        chip.style.setProperty('--attr', attr.color);
+        chip.className = `support-chip ${ready ? 'ready' : ''} ${isSel ? 'selected' : ''}`;
+        chip.innerHTML = `
+          <span>${esc(sup.name)} · ${sup.passive ? 'авто ' : '⚡'}${sup.charges}</span>
+          <button type="button" class="info-btn" aria-label="Досье поддержки">i</button>
+        `;
+
+        chip.querySelector('.info-btn').addEventListener('click', (e) => {
+          e.stopPropagation();
+          openInspector(sup, true);
+        });
+        attachInspectorGestures(chip, sup, true);
+
+        if (ready) {
+          chip.onclick = (e) => {
+            e.stopPropagation();
+            selectedHandUid = null;
+            selectedAttacker = null;
+            const mode = getSupportTargetMode(sup);
+            if (mode === 'none') {
+              if (activateSupport(state, 'player', sup.uid)) {
+                clearSelection();
+                render();
+              }
+            } else {
+              selectedSupportUid = isSel ? null : sup.uid;
+              render();
+            }
+          };
+        }
+        box.appendChild(chip);
+      });
+
+      box.onclick = () => {
+        if (!canDropSupport || state.winner || state.activePlayer !== 'player') return;
+        const isFree = state.pendingProtocol?.cardUid === handCard.uid;
+        if (playCard(state, 'player', handCard.uid, {}, { free: isFree })) {
+          clearSelection();
+          render();
+        }
+      };
+    }
+
+    function updateHint() {
+      const hint = document.getElementById('hintBar');
+      const cancelBtn = document.getElementById('cancelBtn');
+      const handCard = getSelectedHandCard();
+      const sup = getSelectedSupport();
+
+      cancelBtn.style.display = (handCard || sup || selectedAttacker) ? 'inline-block' : 'none';
+
+      if (handCard) {
+        if (handCard.type === 'creature') hint.textContent = `Тапни свою линию, чтобы выставить ${handCard.name}.`;
+        else if (handCard.type === 'support') hint.textContent = `Тапни панель «Ваши поддержки», чтобы разместить ${handCard.name}.`;
+        else if (handCard.type === 'item') hint.textContent = `Тапни своё существо на столе, чтобы надеть ${handCard.name}.`;
+        else if (handCard.type === 'action') hint.textContent = `Тапни цель на столе для действия ${handCard.name}.`;
+      } else if (sup) {
+        const mode = getSupportTargetMode(sup);
+        if (mode === 'friendly_lane') hint.textContent = `Тапни свою линию для активации ${sup.name}.`;
+        else if (mode === 'friendly_creature') hint.textContent = `Тапни своё существо для активации ${sup.name}.`;
+        else if (mode === 'any_creature') hint.textContent = `Тапни любое существо на столе для активации ${sup.name}.`;
+      } else if (selectedAttacker) {
+        hint.textContent = 'Тапни врага на той же линии или панель «ИИ» для атаки Зоны.';
+      } else {
+        hint.textContent = 'Тапни карту, поддержку или зелёное существо. Долгий тап / «i» — досье.';
+      }
+    }
+
+    function render() {
+      cleanupDeadUnits(state);
+      const p = state.players.player;
+      const b = state.players.bot;
+
+      document.getElementById('turnInfo').textContent =
+        state.winner ? `Победитель: ${state.players[state.winner].name}` : `Ход ${state.turn} · ${state.activePlayer === 'player' ? 'Ваш ход' : 'ИИ'}`;
+
+      const canHitBotSite = Boolean(
+        selectedAttacker && canAttackTarget(state, 'player', selectedAttacker.lane, selectedAttacker.uid, 'site')
+      );
+      renderPlayerBar('botBar', b, canHitBotSite);
+      renderPlayerBar('playerBar', p, false);
+
+      const protoBanner = document.getElementById('protocolBanner');
+      const protoCard = state.pendingProtocol
+        ? p.hand.find((c) => c.uid === state.pendingProtocol.cardUid)
+        : null;
+      if (protoCard) {
+        protoBanner.classList.add('active');
+        document.getElementById('protocolText').textContent =
+          `Протокол готов: ${protoCard.name} можно разыграть за 0 Энергии.`;
+      } else {
+        state.pendingProtocol = null;
+        protoBanner.classList.remove('active');
+      }
+
+      const genBtn = document.getElementById('genBtn');
+      genBtn.textContent = `Генератор: ${p.generatorCharges}`;
+      genBtn.disabled = p.generatorCharges <= 0 || p.generatorUsedThisTurn || state.activePlayer !== 'player' || Boolean(state.winner);
+
+      document.getElementById('endTurnBtn').textContent = state.winner ? 'Новая партия' : 'Конец хода';
+
+      renderSupports('bot', 'botSupports');
+      renderSupports('player', 'playerSupports');
+
+      const handCard = getSelectedHandCard();
+      const sup = getSelectedSupport();
+      const wantPlayerLane =
+        (handCard?.type === 'creature') ||
+        (sup && getSupportTargetMode(sup) === 'friendly_lane');
+
+      for (const [owner, obj] of [['player', p], ['bot', b]]) {
+        for (const lane of ['containment', 'breach']) {
+          const box = document.getElementById(`${owner}-${lane}`);
+          const laneEl = document.getElementById(`lane-${owner}-${lane}`);
+          const laneTargetable = owner === 'player' && wantPlayerLane && obj.lanes[lane].length < LANE_LIMIT;
+          laneEl.className = `lane ${laneTargetable ? 'targetable' : ''}`;
+
+          box.innerHTML = '';
+          obj.lanes[lane].forEach((u) => box.appendChild(renderUnit(u, owner, lane)));
+          laneEl.onclick = () => {
+            if (owner !== 'player' || state.activePlayer !== 'player' || state.winner) return;
+            if (handCard?.type === 'creature') {
+              const isFree = state.pendingProtocol?.cardUid === handCard.uid;
+              if (playCard(state, 'player', handCard.uid, { laneName: lane }, { free: isFree })) {
+                clearSelection();
+                render();
+              }
+            } else if (sup && getSupportTargetMode(sup) === 'friendly_lane') {
+              if (activateSupport(state, 'player', sup.uid, { laneName: lane })) {
+                clearSelection();
+                render();
+              }
+            }
+          };
+        }
+      }
+
+      const handEl = document.getElementById('hand');
+      handEl.innerHTML = '';
+      p.hand.forEach((card) => {
+        const attr = getAttrMeta(card);
+        const isProto = state.pendingProtocol?.cardUid === card.uid;
+        const statText = card.type === 'creature'
+          ? `${card.attack}/${card.health} · ${attr.label}`
+          : card.type === 'item'
+            ? `+${card.attack}/+${card.health} · Снаряжение`
+            : `${TYPE_LABELS[card.type] || card.type}${card.type === 'support' ? ` · ${card.charges} зар.` : ''}`;
+
+        const shortText = String(card.text || '')
+          .replace(/^Поддержка\s*\([^)]+\)\.\s*/i, '')
+          .replace(/^Снаряжение\.\s*/i, '');
+
+        const el = document.createElement('div');
+        el.style.setProperty('--attr', attr.color);
+        el.className = `card ${selectedHandUid === card.uid ? 'selected' : ''} ${isProto ? 'protocol' : ''}`;
+        el.innerHTML = `
+          <div class="row" style="align-items:flex-start;">
+            <strong>${esc(card.name)}</strong>
+            <div class="row" style="gap:4px;">
+              <span>${isProto ? '0*' : card.cost}</span>
+              <button type="button" class="info-btn" aria-label="Досье карты">i</button>
+            </div>
+          </div>
+          <div class="pill">${esc(statText)}</div>
+          <div class="card-desc">${esc(shortText)}</div>
+        `;
+
+        el.querySelector('.info-btn').addEventListener('click', (e) => {
+          e.stopPropagation();
+          openInspector(card, false);
+        });
+        attachInspectorGestures(el, card, false);
+
+        el.onclick = () => {
+          selectedAttacker = null;
+          selectedSupportUid = null;
+          selectedHandUid = selectedHandUid === card.uid ? null : card.uid;
+          render();
+        };
+        handEl.appendChild(el);
+      });
+
+      document.getElementById('botBar').onclick = () => {
+        if (selectedAttacker && resolveAttack(state, 'player', selectedAttacker.lane, selectedAttacker.uid, 'site')) {
+          clearSelection();
+          render();
+        }
+      };
+
+      updateHint();
+      document.getElementById('log').innerHTML = state.log.map((line) => `<div>• ${esc(line)}</div>`).join('');
+    }
+
+    document.getElementById('decksBtn').onclick = () => {
+      const list = document.getElementById('deckList');
+      list.innerHTML = '';
+      decks.forEach((d) => {
+        const total = (d.cards || []).reduce((sum, item) => sum + Number(item.count || 0), 0);
+        const badges = (d.attributes || []).map((code) => {
+          const meta = ATTRIBUTE_META[code] || { label: code, color: '#7f8c9a' };
+          return `<span class="attr-badge" style="--attr:${meta.color};">${esc(meta.label)}</span>`;
+        }).join(' ');
+        const isCurrent = d.id === selectedDeckId;
+        const box = document.createElement('div');
+        box.className = `deck-option ${isCurrent ? 'active' : ''}`;
+        box.innerHTML = `
+          <div class="row">
+            <strong>${esc(d.name)}</strong>
+            <span class="pill">${total} карт</span>
+          </div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;">${badges}</div>
+          <div class="pill">${esc(d.description || '')}</div>
+          <div style="text-align:right;">
+            <button class="${isCurrent ? '' : 'primary'}">${isCurrent ? 'Перезапустить этой колодой' : 'Играть этой колодой'}</button>
+          </div>
+        `;
+        box.querySelector('button').onclick = () => {
+          document.getElementById('deckDialog').close();
+          startNewMatch(d.id);
+        };
+        list.appendChild(box);
+      });
+      document.getElementById('deckDialog').showModal();
+    };
+
+    document.getElementById('cancelBtn').onclick = () => {
+      clearSelection();
+      render();
+    };
+
+    document.getElementById('selectProtocolBtn').onclick = () => {
+      if (!state.pendingProtocol) return;
+      clearSelection();
+      selectedHandUid = state.pendingProtocol.cardUid;
+      render();
+    };
+
+    document.getElementById('genBtn').onclick = () => {
+      if (useGenerator(state, 'player')) render();
+    };
+
+    document.getElementById('endTurnBtn').onclick = () => {
+      if (state.winner) {
+        startNewMatch(selectedDeckId);
+        return;
+      }
+      clearSelection();
+      endTurn(state);
+      render();
+      setTimeout(() => {
+        runBotTurn();
+        render();
+      }, 250);
+    };
+
+    document.getElementById('creditsBtn').onclick = () => {
+      const list = document.getElementById('creditsList');
+      list.innerHTML = catalog.map((c) => {
+        const a = c.attribution || {};
+        const authors = Array.isArray(a.allAuthors) && a.allAuthors.length ? a.allAuthors.join(', ') : (a.originalAuthor || '—');
+        const ruUrl = getRuWikiUrl(a);
+        const ruLink = ruUrl ? `<a href="${esc(ruUrl)}" target="_blank" rel="noopener">RU</a> · ` : '';
+        return `<div style="margin-bottom:6px;"><strong>${esc(c.name)}</strong> — ${esc(authors)} · ${ruLink}<a href="${esc(a.sourceUrl || '#')}" target="_blank" rel="noopener">EN</a></div>`;
+      }).join('');
+      document.getElementById('creditsDialog').showModal();
+    };
+
+    startNewMatch(selectedDeckId);
+  </script>
+</body>
+</html>
