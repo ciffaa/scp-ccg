@@ -14,6 +14,7 @@ import {
 } from './engine/core/state.js';
 import { canAttackTarget, resolveAttack, getEffectiveAttack } from './engine/core/combat.js';
 import { activateSupport, getSupportTargetMode } from './engine/core/effects.js';
+import { runBotTurn } from './engine/core/ai.js';
 import { loadCustomDecks, deleteCustomDeck, createDeckBuilder } from './deckbuilder.js';
 
 if ('serviceWorker' in navigator) {
@@ -347,82 +348,6 @@ function attachInspectorGestures(el, item, isOnBoard = false) {
       longPressFired = false;
     }
   }, true);
-}
-
-function runBotTurn() {
-  while (state.activePlayer === 'bot' && !state.winner) {
-    const bot = state.players.bot;
-    const player = state.players.player;
-
-    for (const sup of [...bot.supports]) {
-      if (sup.passive || sup.usedThisTurn || sup.charges <= 0) continue;
-      const mode = getSupportTargetMode(sup);
-      if (mode === 'none') {
-        activateSupport(state, 'bot', sup.uid);
-      } else if (mode === 'friendly_lane') {
-        const lane = bot.lanes.containment.length <= bot.lanes.breach.length ? 'containment' : 'breach';
-        activateSupport(state, 'bot', sup.uid, { laneName: lane });
-      } else if (mode === 'friendly_creature') {
-        const myUnit = bot.lanes.containment[0] || bot.lanes.breach[0];
-        if (myUnit) activateSupport(state, 'bot', sup.uid, { targetUid: myUnit.uid });
-      } else if (mode === 'any_creature') {
-        const enemyUnit = player.lanes.containment[0] || player.lanes.breach[0];
-        if (enemyUnit) activateSupport(state, 'bot', sup.uid, { targetUid: enemyUnit.uid });
-      }
-    }
-
-    const playable = bot.hand
-      .filter((c) => Number(c.cost || 0) <= getAvailableEnergy(bot))
-      .sort((a, b) => b.cost - a.cost);
-
-    let playedAny = false;
-    for (const card of playable) {
-      if (card.type === 'creature') {
-        const lane = bot.lanes.containment.length <= bot.lanes.breach.length ? 'containment' : 'breach';
-        if (playCard(state, 'bot', card.uid, { laneName: lane })) {
-          playedAny = true;
-          break;
-        }
-      } else if (card.type === 'support') {
-        if (playCard(state, 'bot', card.uid)) {
-          playedAny = true;
-          break;
-        }
-      } else if (card.type === 'item') {
-        const myUnit = bot.lanes.containment[0] || bot.lanes.breach[0];
-        if (myUnit && playCard(state, 'bot', card.uid, { targetUid: myUnit.uid })) {
-          playedAny = true;
-          break;
-        }
-      } else if (card.type === 'action') {
-        const enemyUnit =
-          player.lanes.containment.find((u) => !u.shroud) ||
-          player.lanes.breach.find((u) => !u.shroud);
-        if (enemyUnit && playCard(state, 'bot', card.uid, { targetUid: enemyUnit.uid })) {
-          playedAny = true;
-          break;
-        }
-      }
-    }
-    if (playedAny) continue;
-
-    for (const lane of ['containment', 'breach']) {
-      for (const unit of [...bot.lanes[lane]]) {
-        if (state.winner) break;
-        if (!bot.lanes[lane].includes(unit)) continue;
-        if (canAttackTarget(state, 'bot', lane, unit.uid, 'site')) {
-          resolveAttack(state, 'bot', lane, unit.uid, 'site');
-        } else {
-          const target = player.lanes[lane].find((u) =>
-            canAttackTarget(state, 'bot', lane, unit.uid, 'unit', u.uid)
-          );
-          if (target) resolveAttack(state, 'bot', lane, unit.uid, 'unit', target.uid);
-        }
-      }
-    }
-
-    endTurn(state);
-  }
 }
 
 function isUnitTargetable(owner, lane, unit) {
@@ -859,7 +784,7 @@ function bindUI() {
     endTurn(state);
     render();
     setTimeout(() => {
-      runBotTurn();
+      runBotTurn(state);
       render();
     }, 250);
   };
