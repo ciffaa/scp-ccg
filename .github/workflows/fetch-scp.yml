@@ -1,0 +1,91 @@
+name: Fetch SCP Raw Data (Crom API)
+
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: 'Сколько объектов сохранить (1–500)'
+        required: true
+        default: '50'
+        type: string
+      min_rating:
+        description: 'Минимальный рейтинг'
+        required: true
+        default: '200'
+        type: string
+      tag:
+        description: 'Тег для отбора (например: scp, keter, euclid, safe)'
+        required: true
+        default: 'scp'
+        type: string
+      wiki_url:
+        description: 'Базовый URL вики (для Crom используйте http://)'
+        required: true
+        default: 'http://scp-wiki.wikidot.com'
+        type: string
+      exclude_jokes:
+        description: 'Исключить шуточные объекты (-J / joke)'
+        required: false
+        default: true
+        type: boolean
+      only_scp_numbers:
+        description: 'Оставить только статьи формата SCP-XXXX'
+        required: false
+        default: true
+        type: boolean
+      commit_to_repo:
+        description: 'Сразу сохранить content/data/scp_raw.json в репозиторий'
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fetch-scp
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Скачать репозиторий
+        uses: actions/checkout@v7
+
+      - name: Настроить Node.js 26 LTS
+        uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+
+      - name: Запустить парсер Crom API
+        env:
+          LIMIT: ${{ inputs.limit }}
+          MIN_RATING: ${{ inputs.min_rating }}
+          TAG: ${{ inputs.tag }}
+          WIKI_URL: ${{ inputs.wiki_url }}
+          EXCLUDE_JOKES: ${{ inputs.exclude_jokes }}
+          ONLY_SCP_NUMBERS: ${{ inputs.only_scp_numbers }}
+          OUT_PATH: content/data/scp_raw.json
+        run: node scripts/fetch_scp.mjs
+
+      - name: Сохранить scp_raw.json в репозиторий
+        if: ${{ inputs.commit_to_repo }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add content/data/scp_raw.json
+          if git diff --cached --quiet; then
+            echo "Изменений в scp_raw.json нет — коммит пропущен."
+          else
+            git commit -m "chore(content): update scp_raw.json from Crom API"
+            git push
+          fi
+
+      - name: Выгрузить scp_raw.json как артефакт (без ZIP)
+        uses: actions/upload-artifact@v7
+        with:
+          path: content/data/scp_raw.json
+          archive: false
+          if-no-files-found: error
+          retention-days: 30
