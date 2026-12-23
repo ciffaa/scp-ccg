@@ -72,13 +72,33 @@ function makeDeckFromCatalog(catalog, seedOffset = 0) {
       deck.push(createCardInstance(base, `d${seedOffset}`));
     }
   }
-  return shuffle(deck).slice(0, Math.min(24, deck.length));
+  return shuffle(deck).slice(0, Math.min(30, deck.length));
 }
 
-export function createPlayer(id, name, deck, hasGenerator) {
+export function buildDeckFromDefinition(catalog, deckDef, prefix = 'dk') {
+  if (!deckDef || !Array.isArray(deckDef.cards) || deckDef.cards.length === 0) {
+    return makeDeckFromCatalog(catalog, prefix === 'bot' ? 7 : 0);
+  }
+  const byId = new Map(catalog.map((c) => [c.id, c]));
+  const deck = [];
+
+  for (const entry of deckDef.cards) {
+    const base = byId.get(entry.id);
+    if (!base) continue;
+    const maxAllowed = base.rarity === 'unique' ? 1 : 3;
+    const count = Math.max(0, Math.min(maxAllowed, Number(entry.count || 1)));
+    for (let i = 0; i < count; i++) {
+      deck.push(createCardInstance(base, prefix));
+    }
+  }
+  return shuffle(deck);
+}
+
+export function createPlayer(id, name, deck, hasGenerator, deckName = 'Свободная колода') {
   return {
     id,
     name,
+    deckName,
     hp: 30,
     maxHp: 30,
     runesRemaining: [...RUNE_THRESHOLDS],
@@ -92,15 +112,15 @@ export function createPlayer(id, name, deck, hasGenerator) {
     discard: [],
     supports: [],
     lanes: {
-      containment: [], // Сектор сдерживания
-      breach: []       // Зона прорыва (Укрытие на 1 ход)
+      containment: [],
+      breach: []
     }
   };
 }
 
-export function createGameState(catalog) {
-  const playerDeck = makeDeckFromCatalog(catalog, 0);
-  const botDeck = makeDeckFromCatalog(catalog, 7);
+export function createGameState(catalog, { playerDeckDef = null, botDeckDef = null } = {}) {
+  const playerDeck = buildDeckFromDefinition(catalog, playerDeckDef, 'p');
+  const botDeck = buildDeckFromDefinition(catalog, botDeckDef, 'bot');
 
   const state = {
     catalog: structuredClone(catalog),
@@ -109,8 +129,8 @@ export function createGameState(catalog) {
     winner: null,
     pendingProtocol: null,
     players: {
-      player: createPlayer('player', 'Вы', playerDeck, true),
-      bot: createPlayer('bot', 'ИИ Фонда', botDeck, false)
+      player: createPlayer('player', 'Вы', playerDeck, true, playerDeckDef?.name || 'Свободная колода'),
+      bot: createPlayer('bot', 'ИИ Фонда', botDeck, false, botDeckDef?.name || 'Свободная колода')
     },
     log: []
   };
