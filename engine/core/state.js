@@ -24,15 +24,17 @@ function makeDeckFromCatalog(catalog, seedOffset = 0) {
     const base = pool[(idx + seedOffset) % pool.length];
     const copies = base.rarity === 'unique' ? 1 : 2;
     for (let c = 0; c < copies && deck.length < 24; c++) {
+      const keywords = Array.isArray(base.keywords) ? [...base.keywords] : [];
+      const health = Number(base.health || 0);
       deck.push({
         ...structuredClone(base),
         uid: `${base.id}_${seedOffset}_${deck.length}_${Math.random().toString(36).slice(2, 6)}`,
-        keywords: Array.isArray(base.keywords) ? [...base.keywords] : [],
+        keywords,
         attack: Number(base.attack || 0),
-        health: Number(base.health || 0),
-        maxHealth: Number(base.health || 0),
-        ward: Array.isArray(base.keywords) && base.keywords.includes('ward'),
-        cover: Array.isArray(base.keywords) && base.keywords.includes('cover'),
+        health,
+        maxHealth: health,
+        ward: keywords.includes('ward'),
+        cover: keywords.includes('cover'),
         silenced: false,
         exhausted: true,
         tempAttack: 0,
@@ -90,7 +92,28 @@ export function createGameState(catalog) {
 
 export function logEvent(state, text) {
   state.log.unshift(text);
-  if (state.log.length > 40) state.log.length = 40;
+  if (state.log.length > 50) state.log.length = 50;
+}
+
+export function cleanupDeadUnits(state) {
+  let removed = 0;
+  for (const playerId of ['player', 'bot']) {
+    const player = state.players[playerId];
+    for (const laneName of ['containment', 'breach']) {
+      const alive = [];
+      for (const unit of player.lanes[laneName]) {
+        if (unit.type === 'creature' && Number(unit.health) <= 0) {
+          player.discard.push(unit);
+          logEvent(state, `${unit.name} уничтожен и отправлен в Архив.`);
+          removed++;
+        } else {
+          alive.push(unit);
+        }
+      }
+      player.lanes[laneName] = alive;
+    }
+  }
+  return removed;
 }
 
 export function drawCards(state, playerId, count, { fromRune = false, emit = true } = {}) {
@@ -104,13 +127,13 @@ export function drawCards(state, playerId, count, { fromRune = false, emit = tru
       if (player.runesRemaining.length > 0) {
         const threshold = player.runesRemaining.shift();
         player.hp = Math.min(player.hp, threshold);
-        logEvent(state, `Истощение колоды: сорван Уровень тревоги (${threshold} HP) у ${player.name}.`);
+        logEvent(state, `Истощение колоды: сорван Уровень тревоги (${threshold} HP) у «${player.name}».`);
         triggerRuneDraw(state, playerId);
         continue;
       } else {
         player.hp = 0;
         state.winner = playerId === 'player' ? 'bot' : 'player';
-        logEvent(state, `${player.name} теряет целостность Зоны из-за истощения.`);
+        logEvent(state, `«${player.name}» теряет целостность Зоны из-за истощения.`);
         break;
       }
     }
@@ -125,8 +148,9 @@ export function drawCards(state, playerId, count, { fromRune = false, emit = tru
     player.hand.push(card);
     drawn.push(card);
 
-    if (fromRune && !emit && card.keywords.includes('protocol') && playerId === 'player') {
-      state.pendingProtocol = { playerId, cardUid: card.uid };
+    if (fromRune && card.keywords.includes('protocol') && playerId === 'player' && !state.pendingProtocol) {
+      state.pendingProtocol = { playerId, cardUid: card.uid, cardName: card.name };
+      if (emit) logEvent(state, `ПРОТОКОЛ: ${card.name} доступен для бесплатного розыгрыша.`);
     }
   }
 
@@ -134,14 +158,13 @@ export function drawCards(state, playerId, count, { fromRune = false, emit = tru
 }
 
 function triggerRuneDraw(state, playerId) {
-  const player = state.players[playerId];
   const drawn = drawCards(state, playerId, 1, { fromRune: true, emit: false });
   const card = drawn[0];
   if (!card) return;
 
   if (card.keywords.includes('protocol')) {
     if (playerId === 'player') {
-      state.pendingProtocol = { playerId, cardUid: card.uid };
+      state.pendingProtocol = { playerId, cardUid: card.uid, cardName: card.name };
       logEvent(state, `ПРОТОКОЛ! Вы можете бесплатно разыграть ${card.name}.`);
     } else {
       playCard(state, 'bot', card.uid, 'containment', { free: true });
@@ -222,6 +245,7 @@ export function startTurn(state, playerId) {
   if (state.turn > 1 || playerId === 'bot') {
     drawCards(state, playerId, 1);
   }
+  cleanupDeadUnits(state);
 }
 
 export function endTurn(state) {
@@ -241,44 +265,53 @@ export function playCard(state, playerId, cardUid, laneName = 'containment', { f
   if (idx === -1) return false;
 
   const card = player.hand[idx];
-  const cost = free ? 0 : Number(card.cost || 0);
-  if (!free && getAvailableEnergy(player) < cost) return false;
+  const isProtocolFree = free || state.pendingProtocol?.cardUid === cardUid;
+  const cost = isProtocolFree ? 0 : Number(card.cost || 0);
+  if (!isProtocolFree && getAvailableEnergy(player) < cost) return false;
 
   if (card.type === 'creature' && player.lanes[laneName].length >= LANE_LIMIT) {
     return false;
   }
 
   player.hand.splice(idx, 1);
-  if (!free) spendEnergy(player, cost);
+  if (!isProtocolFree) spendEnergy(player, cost);
+
+  const actorLabel = playerId === 'player' ? 'Вы' : player.name;
 
   if (card.type === 'action') {
-    const targetUnit = enemy.lanes.containment[0] || enemy.lanes.breach[0];
+    const targetLane = enemy.lanes.containment.length > 0 ? 'containment' : 'breach';
+    const targetUnit = enemy.lanes[targetLane][0];
     if (targetUnit) {
-      targetUnit.health -= 2;
-      logEvent(state, `${player.name} разыгрывает ${card.name} (-2 HP по ${targetUnit.name}).`);
-      if (targetUnit.health <= 0) {
-        const lane = enemy.lanes.containment.includes(targetUnit) ? 'containment' : 'breach';
-        enemy.lanes[lane] = enemy.lanes[lane].filter((u) => u.uid !== targetUnit.uid);
-        enemy.discard.push(targetUnit);
+      if (targetUnit.ward) {
+        targetUnit.ward = false;
+        logEvent(state, `${actorLabel} разыгрываете ${card.name} — Якорь реальности блокирует урон по ${targetUnit.name}.`);
+      } else {
+        targetUnit.health -= 2;
+        logEvent(state, `${actorLabel} разыгрываете ${card.name} (-2 HP по ${targetUnit.name}).`);
       }
     } else {
+      logEvent(state, `${actorLabel} разыгрываете ${card.name} (2 урона Зоне).`);
       damageSite(state, enemy.id, 2);
-      logEvent(state, `${player.name} разыгрывает ${card.name} (2 урона Зоне).`);
     }
     player.discard.push(card);
   } else {
     const hasCharge = !card.silenced && card.keywords.includes('charge');
+    const health = Math.max(1, Number(card.health || 1));
     const unit = {
       ...card,
+      health,
+      maxHealth: health,
       exhausted: !hasCharge,
       cover: laneName === 'breach' && !card.silenced
     };
     player.lanes[laneName].push(unit);
-    logEvent(state, `${player.name} выставляет ${unit.name} в ${laneName === 'breach' ? 'Зону прорыва' : 'Сектор сдерживания'}.`);
+    const laneLabel = laneName === 'breach' ? 'Зону прорыва' : 'Сектор сдерживания';
+    logEvent(state, `${actorLabel} выставляете ${unit.name} в ${laneLabel}.`);
   }
 
   if (state.pendingProtocol?.cardUid === cardUid) {
     state.pendingProtocol = null;
   }
+  cleanupDeadUnits(state);
   return true;
 }
