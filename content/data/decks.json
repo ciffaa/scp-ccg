@@ -1,0 +1,58 @@
+[
+  {
+    "id": "protocol_containment",
+    "name": "Протокол Сдерживания",
+    "attributes": ["foundation", "science"],
+    "description": "Оборона и контроль: Охрана МОГ, Якорь реальности, Амнезиак и Протоколы.",
+    "cards": [
+      { "id": "foundation_guard", "count": 3 },
+      { "id": "scp_085", "count": 1 },
+      { "id": "amnestics_a", "count": 2 },
+      { "id": "containment_drone", "count": 2 },
+      { "id": "mtf_epsilon_11", "count": 3 },
+      { "id": "field_medic", "count": 2 },
+      { "id": "scp_1762", "count": 1 },
+      { "id": "scp_1733", "count": 2 },
+      { "id": "mtf_captain", "count": 3 },
+      { "id": "scp_055", "count": 1 },
+      { "id": "scp_914", "count": 1 },
+      { "id": "scp_048", "count": 1 },
+      { "id": "scp_5000", "count": 1 },
+      { "id": "scp_3008", "count": 2 },
+      { "id": "scp_3001", "count": 2 },
+      { "id": "scp_2000", "count": 1 },
+      { "id": "scp_1730", "count": 1 },
+      { "id": "scp_3000", "count": 1 }
+    ]
+  },
+  {
+    "id": "containment_breach",
+    "name": "Прорыв содержания",
+    "attributes": ["keter", "euclid"],
+    "description": "Агрессия и хаос: Укрытие, Мем-угроза, Рывок и мощные аномалии класса Кетер.",
+    "cards": [
+      { "id": "chaos_infiltrator", "count": 3 },
+      { "id": "scp_1171", "count": 2 },
+      { "id": "scp_2006", "count": 1 },
+      { "id": "scp_426", "count": 2 },
+      { "id": "scp_2316", "count": 2 },
+      { "id": "scp_4205", "count": 2 },
+      { "id": "scp_5031", "count": 1 },
+      { "id": "scp_507", "count": 1 },
+      { "id": "scp_4999", "count": 1 },
+      { "id": "scp_701", "count": 2 },
+      { "id": "scp_610", "count": 2 },
+      { "id": "scp_087", "count": 1 },
+      { "id": "scp_140", "count": 1 },
+      { "id": "scp_895", "count": 1 },
+      { "id": "scp_173", "count": 1 },
+      { "id": "scp_035", "count": 1 },
+      { "id": "scp_076", "count": 1 },
+      { "id": "scp_2521", "count": 1 },
+      { "id": "scp_096", "count": 1 },
+      { "id": "scp_049", "count": 1 },
+      { "id": "scp_106", "count": 1 },
+      { "id": "scp_682", "count": 1 }
+    ]
+  }
+]
