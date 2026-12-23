@@ -2,6 +2,7 @@
 
 import {
   createGameState,
+  applyMulligan,
   endTurn,
   playCard,
   useGenerator,
@@ -102,6 +103,19 @@ function formatKeywords(unit, includeState = false) {
   return labels.join(' · ') || 'без тегов';
 }
 
+function formatCardStatLine(card) {
+  const attr = getAttrMeta(card);
+  if (card.type === 'creature') return `${card.attack}/${card.health} · ${attr.label}`;
+  if (card.type === 'item') return `+${card.attack}/+${card.health} · Снаряжение`;
+  return `${TYPE_LABELS[card.type] || card.type}${card.type === 'support' ? ` · ${card.charges} зар.` : ''}`;
+}
+
+function formatShortDesc(card) {
+  return String(card.text || '')
+    .replace(/^Поддержка\s*\([^)]+\)\.\s*/i, '')
+    .replace(/^Снаряжение\.\s*/i, '');
+}
+
 let catalog = [];
 let decks = [];
 let selectedDeckId = null;
@@ -109,6 +123,7 @@ let state = null;
 let selectedHandUid = null;
 let selectedAttacker = null;
 let selectedSupportUid = null;
+let mulliganReplaceUids = new Set();
 
 function clearSelection() {
   selectedHandUid = null;
@@ -124,6 +139,74 @@ function getSelectedSupport() {
   return state.players.player.supports.find((s) => s.uid === selectedSupportUid) || null;
 }
 
+function renderMulliganDialog() {
+  const container = document.getElementById('mulliganCards');
+  const subtitle = document.getElementById('mulliganSubtitle');
+  const confirmBtn = document.getElementById('confirmMulliganBtn');
+
+  subtitle.textContent = `Колода «${state.players.player.deckName}» против «${state.players.bot.deckName}». Тапни по картам для замены.`;
+  container.innerHTML = '';
+
+  state.players.player.hand.forEach((card) => {
+    const attr = getAttrMeta(card);
+    const marked = mulliganReplaceUids.has(card.uid);
+
+    const el = document.createElement('div');
+    el.style.setProperty('--attr', attr.color);
+    el.className = `mulligan-card ${marked ? 'replace' : ''}`;
+    el.innerHTML = `
+      <div class="row">
+        <strong>${esc(card.name)}</strong>
+        <div class="row" style="gap:6px;">
+          <span>⚡ ${card.cost}</span>
+          <span class="mulligan-badge">${marked ? 'Заменить' : 'Оставить'}</span>
+          <button type="button" class="info-btn" aria-label="Досье карты">i</button>
+        </div>
+      </div>
+      <div class="pill">${esc(formatCardStatLine(card))}</div>
+      <div class="card-desc">${esc(formatShortDesc(card))}</div>
+    `;
+
+    el.querySelector('.info-btn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      openInspector(card, false);
+    });
+
+    el.onclick = () => {
+      if (mulliganReplaceUids.has(card.uid)) {
+        mulliganReplaceUids.delete(card.uid);
+      } else {
+        mulliganReplaceUids.add(card.uid);
+      }
+      renderMulliganDialog();
+    };
+
+    container.appendChild(el);
+  });
+
+  const count = mulliganReplaceUids.size;
+  confirmBtn.textContent = count === 0
+    ? 'Оставить все и начать'
+    : `Заменить (${count}) и начать`;
+}
+
+function openMulliganDialog() {
+  mulliganReplaceUids = new Set();
+  renderMulliganDialog();
+  const dialog = document.getElementById('mulliganDialog');
+  if (!dialog.open) dialog.showModal();
+}
+
+function finishMulligan() {
+  const dialog = document.getElementById('mulliganDialog');
+  if (state && state.phase === 'mulligan') {
+    applyMulligan(state, [...mulliganReplaceUids]);
+  }
+  mulliganReplaceUids.clear();
+  if (dialog.open) dialog.close();
+  render();
+}
+
 function startNewMatch(deckId = selectedDeckId) {
   selectedDeckId = deckId;
   const playerDeckDef = decks.find((d) => d.id === deckId) || decks[0] || null;
@@ -132,6 +215,9 @@ function startNewMatch(deckId = selectedDeckId) {
   clearSelection();
   logEvent(state, `Матч: «${state.players.player.deckName}» против «${state.players.bot.deckName}».`);
   render();
+  if (state.phase === 'mulligan') {
+    openMulliganDialog();
+  }
 }
 
 function openInspector(item, isOnBoard = false) {
@@ -363,7 +449,7 @@ function renderPlayerBar(barId, player, isTargetable = false) {
 function renderUnit(unit, owner, lane) {
   const el = document.createElement('div');
   const attr = getAttrMeta(unit);
-  const ready = owner === 'player' && state.activePlayer === 'player' && !unit.exhausted && getEffectiveAttack(unit) > 0;
+  const ready = owner === 'player' && state.phase === 'playing' && state.activePlayer === 'player' && !unit.exhausted && getEffectiveAttack(unit) > 0;
   const isSel = selectedAttacker?.uid === unit.uid;
   const targetable = isUnitTargetable(owner, lane, unit);
 
@@ -388,7 +474,7 @@ function renderUnit(unit, owner, lane) {
 
   el.addEventListener('click', (e) => {
     e.stopPropagation();
-    if (state.winner || state.activePlayer !== 'player') return;
+    if (state.phase !== 'playing' || state.winner || state.activePlayer !== 'player') return;
 
     const handCard = getSelectedHandCard();
     const sup = getSelectedSupport();
@@ -432,7 +518,7 @@ function renderSupports(ownerId, containerId) {
   const box = document.getElementById(containerId);
   const owner = state.players[ownerId];
   const handCard = getSelectedHandCard();
-  const canDropSupport = ownerId === 'player' && handCard?.type === 'support';
+  const canDropSupport = ownerId === 'player' && state.phase === 'playing' && handCard?.type === 'support';
 
   box.className = `supports-bar ${canDropSupport ? 'targetable' : ''}`;
   box.innerHTML = `<span class="pill">${ownerId === 'player' ? 'Ваши поддержки:' : 'Поддержки ИИ:'}</span>`;
@@ -444,7 +530,7 @@ function renderSupports(ownerId, containerId) {
   owner.supports.forEach((sup) => {
     const chip = document.createElement('div');
     const attr = getAttrMeta(sup);
-    const ready = ownerId === 'player' && state.activePlayer === 'player' && !sup.passive && !sup.usedThisTurn && sup.charges > 0;
+    const ready = ownerId === 'player' && state.phase === 'playing' && state.activePlayer === 'player' && !sup.passive && !sup.usedThisTurn && sup.charges > 0;
     const isSel = selectedSupportUid === sup.uid;
 
     chip.style.setProperty('--attr', attr.color);
@@ -498,7 +584,9 @@ function updateHint() {
 
   cancelBtn.style.display = (handCard || sup || selectedAttacker) ? 'inline-block' : 'none';
 
-  if (handCard) {
+  if (state.phase === 'mulligan') {
+    hint.textContent = 'Выберите стартовые карты для замены.';
+  } else if (handCard) {
     if (handCard.type === 'creature') hint.textContent = `Тапни свою линию, чтобы выставить ${handCard.name}.`;
     else if (handCard.type === 'support') hint.textContent = `Тапни панель «Ваши поддержки», чтобы разместить ${handCard.name}.`;
     else if (handCard.type === 'item') hint.textContent = `Тапни своё существо на столе, чтобы надеть ${handCard.name}.`;
@@ -520,8 +608,11 @@ function render() {
   const p = state.players.player;
   const b = state.players.bot;
 
-  document.getElementById('turnInfo').textContent =
-    state.winner ? `Победитель: ${state.players[state.winner].name}` : `Ход ${state.turn} · ${state.activePlayer === 'player' ? 'Ваш ход' : 'ИИ'}`;
+  document.getElementById('turnInfo').textContent = state.winner
+    ? `Победитель: ${state.players[state.winner].name}`
+    : state.phase === 'mulligan'
+      ? 'Пересдача руки'
+      : `Ход ${state.turn} · ${state.activePlayer === 'player' ? 'Ваш ход' : 'ИИ'}`;
 
   const canHitBotSite = Boolean(
     selectedAttacker && canAttackTarget(state, 'player', selectedAttacker.lane, selectedAttacker.uid, 'site')
@@ -544,9 +635,11 @@ function render() {
 
   const genBtn = document.getElementById('genBtn');
   genBtn.textContent = `Генератор: ${p.generatorCharges}`;
-  genBtn.disabled = p.generatorCharges <= 0 || p.generatorUsedThisTurn || state.activePlayer !== 'player' || Boolean(state.winner);
+  genBtn.disabled = state.phase !== 'playing' || p.generatorCharges <= 0 || p.generatorUsedThisTurn || state.activePlayer !== 'player' || Boolean(state.winner);
 
-  document.getElementById('endTurnBtn').textContent = state.winner ? 'Новая партия' : 'Конец хода';
+  const endTurnBtn = document.getElementById('endTurnBtn');
+  endTurnBtn.textContent = state.winner ? 'Новая партия' : 'Конец хода';
+  endTurnBtn.disabled = state.phase !== 'playing';
 
   renderSupports('bot', 'botSupports');
   renderSupports('player', 'playerSupports');
@@ -554,8 +647,10 @@ function render() {
   const handCard = getSelectedHandCard();
   const sup = getSelectedSupport();
   const wantPlayerLane =
-    (handCard?.type === 'creature') ||
-    (sup && getSupportTargetMode(sup) === 'friendly_lane');
+    state.phase === 'playing' && (
+      (handCard?.type === 'creature') ||
+      (sup && getSupportTargetMode(sup) === 'friendly_lane')
+    );
 
   for (const [owner, obj] of [['player', p], ['bot', b]]) {
     for (const lane of ['containment', 'breach']) {
@@ -567,7 +662,7 @@ function render() {
       box.innerHTML = '';
       obj.lanes[lane].forEach((u) => box.appendChild(renderUnit(u, owner, lane)));
       laneEl.onclick = () => {
-        if (owner !== 'player' || state.activePlayer !== 'player' || state.winner) return;
+        if (owner !== 'player' || state.phase !== 'playing' || state.activePlayer !== 'player' || state.winner) return;
         if (handCard?.type === 'creature') {
           const isFree = state.pendingProtocol?.cardUid === handCard.uid;
           if (playCard(state, 'player', handCard.uid, { laneName: lane }, { free: isFree })) {
@@ -589,15 +684,6 @@ function render() {
   p.hand.forEach((card) => {
     const attr = getAttrMeta(card);
     const isProto = state.pendingProtocol?.cardUid === card.uid;
-    const statText = card.type === 'creature'
-      ? `${card.attack}/${card.health} · ${attr.label}`
-      : card.type === 'item'
-        ? `+${card.attack}/+${card.health} · Снаряжение`
-        : `${TYPE_LABELS[card.type] || card.type}${card.type === 'support' ? ` · ${card.charges} зар.` : ''}`;
-
-    const shortText = String(card.text || '')
-      .replace(/^Поддержка\s*\([^)]+\)\.\s*/i, '')
-      .replace(/^Снаряжение\.\s*/i, '');
 
     const el = document.createElement('div');
     el.style.setProperty('--attr', attr.color);
@@ -610,8 +696,8 @@ function render() {
           <button type="button" class="info-btn" aria-label="Досье карты">i</button>
         </div>
       </div>
-      <div class="pill">${esc(statText)}</div>
-      <div class="card-desc">${esc(shortText)}</div>
+      <div class="pill">${esc(formatCardStatLine(card))}</div>
+      <div class="card-desc">${esc(formatShortDesc(card))}</div>
     `;
 
     el.querySelector('.info-btn').addEventListener('click', (e) => {
@@ -621,6 +707,7 @@ function render() {
     attachInspectorGestures(el, card, false);
 
     el.onclick = () => {
+      if (state.phase !== 'playing') return;
       selectedAttacker = null;
       selectedSupportUid = null;
       selectedHandUid = selectedHandUid === card.uid ? null : card.uid;
@@ -641,6 +728,14 @@ function render() {
 }
 
 function bindUI() {
+  document.getElementById('confirmMulliganBtn').onclick = () => finishMulligan();
+
+  document.getElementById('mulliganDialog').addEventListener('cancel', (e) => {
+    e.preventDefault();
+    mulliganReplaceUids.clear();
+    finishMulligan();
+  });
+
   document.getElementById('decksBtn').onclick = () => {
     const list = document.getElementById('deckList');
     list.innerHTML = '';
