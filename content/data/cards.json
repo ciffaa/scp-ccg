@@ -361,7 +361,7 @@
     "attack": 6,
     "health": 5,
     "keywords": ["drain", "lethal"],
-    "text": "Поглощение. Мем-угроза. При атаке может переместиться на другую линию.",
+    "text": "Поглощение. Мем-угроза. При атаке перемещается на другую линию.",
     "effects": [
       {
         "trigger": "on_attack",
@@ -773,6 +773,830 @@
       "originalAuthor": "AssertiveRoland",
       "allAuthors": ["AssertiveRoland"],
       "sourceUrl": "https://scp-wiki.wikidot.com/scp-140",
+      "translator": null,
+      "translationUrl": null,
+      "license": "CC BY-SA 3.0",
+      "verified": true
+    }
+  },
+  {
+    "id": "foundation_guard",
+    "schemaVersion": 1,
+    "name": "Охранник Зоны",
+    "type": "creature",
+    "attributes": ["foundation"],
+    "rarity": "common",
+    "cost": 1,
+    "attack": 1,
+    "health": 3,
+    "keywords": ["guard"],
+    "text": "Охрана. Базовый сотрудник службы безопасности Фонда.",
+    "effects": [],
+    "art": {
+      "file": "content/assets/art/foundation_guard.webp",
+      "author": "TBD",
+      "license": "CC BY-SA 3.0",
+      "originalDesignSafe": true
+    },
+    "attribution": {
+      "scpNumber": "Фонд SCP",
+      "originalTitle": "SCP Foundation Universe",
+      "originalAuthor": "SCP Wiki Community",
+      "allAuthors": ["SCP Wiki Community"],
+      "sourceUrl": "https://scp-wiki.wikidot.com/",
+      "translator": null,
+      "translationUrl": null,
+      "license": "CC BY-SA 3.0",
+      "verified": true
+    }
+  },
+  {
+    "id": "containment_drone",
+    "schemaVersion": 1,
+    "name": "Дрон сдерживания",
+    "type": "creature",
+    "attributes": ["science"],
+    "rarity": "common",
+    "cost": 1,
+    "attack": 1,
+    "health": 2,
+    "keywords": ["ward"],
+    "text": "Якорь реальности. Автоматический патруль научного отдела.",
+    "effects": [],
+    "art": {
+      "file": "content/assets/art/containment_drone.webp",
+      "author": "TBD",
+      "license": "CC BY-SA 3.0",
+      "originalDesignSafe": true
+    },
+    "attribution": {
+      "scpNumber": "Фонд SCP",
+      "originalTitle": "SCP Foundation Universe",
+      "originalAuthor": "SCP Wiki Community",
+      "allAuthors": ["SCP Wiki Community"],
+      "sourceUrl": "https://scp-wiki.wikidot.com/",
+      "translator": null,
+      "translationUrl": null,
+      "license": "CC BY-SA 3.0",
+      "verified": true
+    }
+  },
+  {
+    "id": "amnestics_a",
+    "schemaVersion": 1,
+    "name": "Амнезиак класса A",
+    "type": "action",
+    "attributes": ["science"],
+    "rarity": "common",
+    "cost": 1,
+    "attack": 0,
+    "health": 0,
+    "keywords": [],
+    "text": "Накладывает Амнезиак на выбранное существо. Вы берёте 1 карту.",
+    "effects": [
+      {
+        "trigger": "on_play",
+        "condition": "target_creature_exists",
+        "target": "target_creature",
+        "action": "silence",
+        "value": 1
+      },
+      {
+        "trigger": "on_play",
+        "condition": "none",
+        "target": "self_player",
+        "action": "draw",
+        "value": 1
+      }
+    ],
+    "art": {
+      "file": "content/assets/art/amnestics_a.webp",
+      "author": "TBD",
+      "license": "CC BY-SA 3.0",
+      "originalDesignSafe": true
+    },
+    "attribution": {
+      "scpNumber": "Фонд SCP",
+      "originalTitle": "SCP Foundation Universe",
+      "originalAuthor": "SCP Wiki Community",
+      "allAuthors": ["SCP Wiki Community"],
+      "sourceUrl": "https://scp-wiki.wikidot.com/",
+      "translator": null,
+      "translationUrl": null,
+      "license": "CC BY-SA 3.0",
+      "verified": true
+    }
+  },
+  {
+    "id": "mtf_epsilon_11",
+    "schemaVersion": 1,
+    "name": "Боец МОГ «Девятихвостая лиса»",
+    "type": "creature",
+    "attributes": ["foundation"],
+    "rarity": "common",
+    "cost": 2,
+    "attack": 2,
+    "health": 2,
+    "keywords": ["guard", "protocol"],
+    "text": "Протокол. Охрана. Мгновенно перекрывает прорыв при тревоге.",
+    "effects": [],
+    "art": {
+      "file": "content/assets/art/mtf_epsilon_11.webp",
+      "author": "TBD",
+      "license": "CC BY-SA 3.0",
+      "originalDesignSafe": true
+    },
+    "attribution": {
+      "scpNumber": "МОГ Эпсилон-11",
+      "originalTitle": "Mobile Task Forces",
+      "originalAuthor": "SCP Wiki Community",
+      "allAuthors": ["SCP Wiki Community"],
+      "sourceUrl": "https://scp-wiki.wikidot.com/task-forces",
+      "translator": null,
+      "translationUrl": null,
+      "license": "CC BY-SA 3.0",
+      "verified": true
+    }
+  },
+  {
+    "id": "field_medic",
+    "schemaVersion": 1,
+    "name": "Полевой медик Фонда",
+    "type": "creature",
+    "attributes": ["foundation"],
+    "rarity": "common",
+    "cost": 2,
+    "attack": 2,
+    "health": 2,
+    "keywords": [],
+    "text": "При выходе восстанавливает вашей Зоне 2 HP.",
+    "effects": [
+      {
+        "trigger": "on_summon",
+        "condition": "none",
+        "target": "friendly_site",
+        "action": "heal",
+        "value": 2
+      }
+    ],
+    "art": {
+      "file": "content/assets/art/field_medic.webp",
+      "author": "TBD",
+      "license": "CC BY-SA 3.0",
+      "originalDesignSafe": true
+    },
+    "attribution": {
+      "scpNumber": "Фонд SCP",
+      "originalTitle": "SCP Foundation Universe",
+      "originalAuthor": "SCP Wiki Community",
+      "allAuthors": ["SCP Wiki Community"],
+      "sourceUrl": "https://scp-wiki.wikidot.com/",
+      "translator": null,
+      "translationUrl": null,
+      "license": "CC BY-SA 3.0",
+      "verified": true
+    }
+  },
+  {
+    "id": "mtf_captain",
+    "schemaVersion": 1,
+    "name": "Командир штурмгруппы МОГ",
+    "type": "creature",
+    "attributes": ["foundation"],
+    "rarity": "common",
+    "cost": 3,
+    "attack": 3,
+    "health": 3,
+    "keywords": ["guard"],
+    "text": "Охрана. Удерживает ключевую линию обороны Зоны.",
+    "effects": [],
+    "art": {
+      "file": "content/assets/art/mtf_captain.webp",
+      "author": "TBD",
+      "license": "CC BY-SA 3.0",
+      "originalDesignSafe": true
+    },
+    "attribution": {
+      "scpNumber": "МОГ",
+      "originalTitle": "Mobile Task Forces",
+      "originalAuthor": "SCP Wiki Community",
+      "allAuthors": ["SCP Wiki Community"],
+      "sourceUrl": "https://scp-wiki.wikidot.com/task-forces",
+      "translator": null,
+      "translationUrl": null,
+      "license": "CC BY-SA 3.0",
+      "verified": true
+    }
+  },
+  {
+    "id": "chaos_infiltrator",
+    "schemaVersion": 1,
+    "name": "Диверсант Повстанцев Хаоса",
+    "type": "creature",
+    "attributes": ["euclid"],
+    "rarity": "common",
+    "cost": 1,
+    "attack": 2,
+    "health": 1,
+    "keywords": ["cover"],
+    "text": "Укрытие. Быстрый агент прорыва с первого хода.",
+    "effects": [],
+    "art": {
+      "file": "content/assets/art/chaos_infiltrator.webp",
+      "author": "TBD",
+      "license": "CC BY-SA 3.0",
+      "originalDesignSafe": true
+    },
+    "attribution": {
+      "scpNumber": "Повстанцы Хаоса",
+      "originalTitle": "Chaos Insurgency Hub",
+      "originalAuthor": "SCP Wiki Community",
+      "allAuthors": ["SCP Wiki Community"],
+      "sourceUrl": "https://scp-wiki.wikidot.com/chaos-insurgency-hub",
+      "translator": null,
+      "translationUrl": null,
+      "license": "CC BY-SA 3.0",
+      "verified": true
+    }
+  },
+  {
+    "id": "scp_085",
+    "schemaVersion": 1,
+    "name": "SCP-085 «Нарисованная Кэсси»",
+    "type": "creature",
+    "attributes": ["science"],
+    "rarity": "unique",
+    "cost": 1,
+    "attack": 1,
+    "health": 2,
+    "keywords": [],
+    "text": "При выходе вы берёте 1 карту.",
+    "effects": [
+      {
+        "trigger": "on_summon",
+        "condition": "none",
+        "target": "self_player",
+        "action": "draw",
+        "value": 1
+      }
+    ],
+    "art": {
+      "file": "content/assets/art/scp_085.webp",
+      "author": "TBD",
+      "license": "CC BY-SA 3.0",
+      "originalDesignSafe": true
+    },
+    "attribution": {
+      "scpNumber": "SCP-085",
+      "originalTitle": "SCP-085",
+      "originalAuthor": "FritzWillie",
+      "allAuthors": ["FritzWillie"],
+      "sourceUrl": "https://scp-wiki.wikidot.com/scp-085",
+      "translator": null,
+      "translationUrl": null,
+      "license": "CC BY-SA 3.0",
+      "verified": true
+    }
+  },
+  {
+    "id": "scp_1762",
+    "schemaVersion": 1,
+    "name": "SCP-1762 «Здесь были драконы»",
+    "type": "creature",
+    "attributes": ["science"],
+    "rarity": "unique",
+    "cost": 2,
+    "attack": 2,
+    "health": 2,
+    "keywords": ["ward", "last_gasp"],
+    "text": "Якорь реальности. Нарушение: вы берёте 1 карту.",
+    "effects": [
+      {
+        "trigger": "on_destroy",
+        "condition": "none",
+        "target": "self_player",
+        "action": "draw",
+        "value": 1
+      }
+    ],
+    "art": {
+      "file": "content/assets/art/scp_1762.webp",
+      "author": "TBD",
+      "license": "CC BY-SA 3.0",
+      "originalDesignSafe": true
+    },
+    "attribution": {
+      "scpNumber": "SCP-1762",
+      "originalTitle": "SCP-1762",
+      "originalAuthor": "OZ Ouroboros",
+      "allAuthors": ["OZ Ouroboros"],
+      "sourceUrl": "https://scp-wiki.wikidot.com/scp-1762",
+      "translator": null,
+      "translationUrl": null,
+      "license": "CC BY-SA 3.0",
+      "verified": true
+    }
+  },
+  {
+    "id": "scp_1733",
+    "schemaVersion": 1,
+    "name": "SCP-1733 «Открытие сезона»",
+    "type": "action",
+    "attributes": ["science"],
+    "rarity": "common",
+    "cost": 2,
+    "attack": 0,
+    "health": 0,
+    "keywords": ["protocol"],
+    "text": "Протокол. Наносит 2 урона выбранному существу.",
+    "effects": [
+      {
+        "trigger": "on_play",
+        "condition": "target_creature_exists",
+        "target": "target_creature",
+        "action": "damage",
+        "value": 2
+      }
+    ],
+    "art": {
+      "file": "content/assets/art/scp_1733.webp",
+      "author": "TBD",
+      "license": "CC BY-SA 3.0",
+      "originalDesignSafe": true
+    },
+    "attribution": {
+      "scpNumber": "SCP-1733",
+      "originalTitle": "SCP-1733",
+      "originalAuthor": "bbaztek",
+      "allAuthors": ["bbaztek"],
+      "sourceUrl": "https://scp-wiki.wikidot.com/scp-1733",
+      "translator": null,
+      "translationUrl": null,
+      "license": "CC BY-SA 3.0",
+      "verified": true
+    }
+  },
+  {
+    "id": "scp_048",
+    "schemaVersion": 1,
+    "name": "SCP-048 «Проклятый номер»",
+    "type": "action",
+    "attributes": ["science"],
+    "rarity": "unique",
+    "cost": 3,
+    "attack": 0,
+    "health": 0,
+    "keywords": ["protocol"],
+    "text": "Протокол. Наносит 3 урона выбранному существу.",
+    "effects": [
+      {
+        "trigger": "on_play",
+        "condition": "target_creature_exists",
+        "target": "target_creature",
+        "action": "damage",
+        "value": 3
+      }
+    ],
+    "art": {
+      "file": "content/assets/art/scp_048.webp",
+      "author": "TBD",
+      "license": "CC BY-SA 3.0",
+      "originalDesignSafe": true
+    },
+    "attribution": {
+      "scpNumber": "SCP-048",
+      "originalTitle": "SCP-048",
+      "originalAuthor": "DrClef",
+      "allAuthors": ["DrClef"],
+      "sourceUrl": "https://scp-wiki.wikidot.com/scp-048",
+      "translator": null,
+      "translationUrl": null,
+      "license": "CC BY-SA 3.0",
+      "verified": true
+    }
+  },
+  {
+    "id": "scp_1730",
+    "schemaVersion": 1,
+    "name": "SCP-1730 «Зона 13»",
+    "type": "creature",
+    "attributes": ["foundation"],
+    "rarity": "unique",
+    "cost": 5,
+    "attack": 4,
+    "health": 5,
+    "keywords": ["guard"],
+    "text": "Охрана. При выходе восстанавливает вашей Зоне 3 HP.",
+    "effects": [
+      {
+        "trigger": "on_summon",
+        "condition": "none",
+        "target": "friendly_site",
+        "action": "heal",
+        "value": 3
+      }
+    ],
+    "art": {
+      "file": "content/assets/art/scp_1730.webp",
+      "author": "TBD",
+      "license": "CC BY-SA 3.0",
+      "originalDesignSafe": true
+    },
+    "attribution": {
+      "scpNumber": "SCP-1730",
+      "originalTitle": "SCP-1730",
+      "originalAuthor": "djkaktus",
+      "allAuthors": ["djkaktus"],
+      "sourceUrl": "https://scp-wiki.wikidot.com/scp-1730",
+      "translator": null,
+      "translationUrl": null,
+      "license": "CC BY-SA 3.0",
+      "verified": true
+    }
+  },
+  {
+    "id": "scp_1171",
+    "schemaVersion": 1,
+    "name": "SCP-1171 «Люди, убирайтесь»",
+    "type": "creature",
+    "attributes": ["euclid"],
+    "rarity": "common",
+    "cost": 1,
+    "attack": 2,
+    "health": 1,
+    "keywords": [],
+    "text": "При выходе наносит 1 урон Зоне противника.",
+    "effects": [
+      {
+        "trigger": "on_summon",
+        "condition": "none",
+        "target": "enemy_site",
+        "action": "damage",
+        "value": 1
+      }
+    ],
+    "art": {
+      "file": "content/assets/art/scp_1171.webp",
+      "author": "TBD",
+      "license": "CC BY-SA 3.0",
+      "originalDesignSafe": true
+    },
+    "attribution": {
+      "scpNumber": "SCP-1171",
+      "originalTitle": "SCP-1171",
+      "originalAuthor": "DrEverettMann",
+      "allAuthors": ["DrEverettMann"],
+      "sourceUrl": "https://scp-wiki.wikidot.com/scp-1171",
+      "translator": null,
+      "translationUrl": null,
+      "license": "CC BY-SA 3.0",
+      "verified": true
+    }
+  },
+  {
+    "id": "scp_2006",
+    "schemaVersion": 1,
+    "name": "SCP-2006 «Слишком страшно»",
+    "type": "creature",
+    "attributes": ["keter"],
+    "rarity": "unique",
+    "cost": 1,
+    "attack": 1,
+    "health": 2,
+    "keywords": [],
+    "text": "При получении урона получает +2 к атаке до конца хода.",
+    "effects": [
+      {
+        "trigger": "on_damage_taken",
+        "condition": "none",
+        "target": "self",
+        "action": "buff_attack_temp",
+        "value": 2
+      }
+    ],
+    "art": {
+      "file": "content/assets/art/scp_2006.webp",
+      "author": "TBD",
+      "license": "CC BY-SA 3.0",
+      "originalDesignSafe": true
+    },
+    "attribution": {
+      "scpNumber": "SCP-2006",
+      "originalTitle": "SCP-2006",
+      "originalAuthor": "weizhong",
+      "allAuthors": ["weizhong"],
+      "sourceUrl": "https://scp-wiki.wikidot.com/scp-2006",
+      "translator": null,
+      "translationUrl": null,
+      "license": "CC BY-SA 3.0",
+      "verified": true
+    }
+  },
+  {
+    "id": "scp_5031",
+    "schemaVersion": 1,
+    "name": "SCP-5031 «Ещё один монстр»",
+    "type": "creature",
+    "attributes": ["keter"],
+    "rarity": "unique",
+    "cost": 2,
+    "attack": 2,
+    "health": 3,
+    "keywords": ["cover"],
+    "text": "Укрытие. Скрывается от прямого взгляда в первый ход.",
+    "effects": [],
+    "art": {
+      "file": "content/assets/art/scp_5031.webp",
+      "author": "TBD",
+      "license": "CC BY-SA 3.0",
+      "originalDesignSafe": true
+    },
+    "attribution": {
+      "scpNumber": "SCP-5031",
+      "originalTitle": "SCP-5031",
+      "originalAuthor": "PeppersGhost",
+      "allAuthors": ["PeppersGhost"],
+      "sourceUrl": "https://scp-wiki.wikidot.com/scp-5031",
+      "translator": null,
+      "translationUrl": null,
+      "license": "CC BY-SA 3.0",
+      "verified": true
+    }
+  },
+  {
+    "id": "scp_507",
+    "schemaVersion": 1,
+    "name": "SCP-507 «Прыгун по мирам»",
+    "type": "creature",
+    "attributes": ["euclid"],
+    "rarity": "unique",
+    "cost": 2,
+    "attack": 2,
+    "health": 3,
+    "keywords": [],
+    "text": "После атаки непроизвольно перемещается на другую линию.",
+    "effects": [
+      {
+        "trigger": "on_attack",
+        "condition": "other_lane_has_space",
+        "target": "self",
+        "action": "move_lane",
+        "value": 1
+      }
+    ],
+    "art": {
+      "file": "content/assets/art/scp_507.webp",
+      "author": "TBD",
+      "license": "CC BY-SA 3.0",
+      "originalDesignSafe": true
+    },
+    "attribution": {
+      "scpNumber": "SCP-507",
+      "originalTitle": "SCP-507",
+      "originalAuthor": "PennywiseTheClown",
+      "allAuthors": ["PennywiseTheClown"],
+      "sourceUrl": "https://scp-wiki.wikidot.com/scp-507",
+      "translator": null,
+      "translationUrl": null,
+      "license": "CC BY-SA 3.0",
+      "verified": true
+    }
+  },
+  {
+    "id": "scp_4999",
+    "schemaVersion": 1,
+    "name": "SCP-4999 «Кто-то присмотрит»",
+    "type": "creature",
+    "attributes": ["keter"],
+    "rarity": "unique",
+    "cost": 2,
+    "attack": 1,
+    "health": 3,
+    "keywords": ["drain", "last_gasp"],
+    "text": "Поглощение. Нарушение: восстанавливает вашей Зоне 2 HP.",
+    "effects": [
+      {
+        "trigger": "on_destroy",
+        "condition": "none",
+        "target": "friendly_site",
+        "action": "heal",
+        "value": 2
+      }
+    ],
+    "art": {
+      "file": "content/assets/art/scp_4999.webp",
+      "author": "TBD",
+      "license": "CC BY-SA 3.0",
+      "originalDesignSafe": true
+    },
+    "attribution": {
+      "scpNumber": "SCP-4999",
+      "originalTitle": "SCP-4999",
+      "originalAuthor": "CadaverCommander",
+      "allAuthors": ["CadaverCommander"],
+      "sourceUrl": "https://scp-wiki.wikidot.com/scp-4999",
+      "translator": null,
+      "translationUrl": null,
+      "license": "CC BY-SA 3.0",
+      "verified": true
+    }
+  },
+  {
+    "id": "scp_2316",
+    "schemaVersion": 1,
+    "name": "SCP-2316 «Тела в воде»",
+    "type": "action",
+    "attributes": ["keter"],
+    "rarity": "common",
+    "cost": 2,
+    "attack": 0,
+    "health": 0,
+    "keywords": ["protocol"],
+    "text": "Протокол. Наносит 2 урона выбранному существу.",
+    "effects": [
+      {
+        "trigger": "on_play",
+        "condition": "target_creature_exists",
+        "target": "target_creature",
+        "action": "damage",
+        "value": 2
+      }
+    ],
+    "art": {
+      "file": "content/assets/art/scp_2316.webp",
+      "author": "TBD",
+      "license": "CC BY-SA 3.0",
+      "originalDesignSafe": true
+    },
+    "attribution": {
+      "scpNumber": "SCP-2316",
+      "originalTitle": "SCP-2316",
+      "originalAuthor": "djkaktus",
+      "allAuthors": ["djkaktus"],
+      "sourceUrl": "https://scp-wiki.wikidot.com/scp-2316",
+      "translator": null,
+      "translationUrl": null,
+      "license": "CC BY-SA 3.0",
+      "verified": true
+    }
+  },
+  {
+    "id": "scp_4205",
+    "schemaVersion": 1,
+    "name": "SCP-4205 «В глазах смотрящего»",
+    "type": "creature",
+    "attributes": ["keter"],
+    "rarity": "common",
+    "cost": 2,
+    "attack": 1,
+    "health": 2,
+    "keywords": ["lethal"],
+    "text": "Мем-угроза. Опасен даже для тяжёлой охраны.",
+    "effects": [],
+    "art": {
+      "file": "content/assets/art/scp_4205.webp",
+      "author": "TBD",
+      "license": "CC BY-SA 3.0",
+      "originalDesignSafe": true
+    },
+    "attribution": {
+      "scpNumber": "SCP-4205",
+      "originalTitle": "SCP-4205",
+      "originalAuthor": "Woedenaz",
+      "allAuthors": ["Woedenaz"],
+      "sourceUrl": "https://scp-wiki.wikidot.com/scp-4205",
+      "translator": null,
+      "translationUrl": null,
+      "license": "CC BY-SA 3.0",
+      "verified": true
+    }
+  },
+  {
+    "id": "scp_701",
+    "schemaVersion": 1,
+    "name": "SCP-701 «Трагедия Повешенного»",
+    "type": "creature",
+    "attributes": ["euclid"],
+    "rarity": "common",
+    "cost": 3,
+    "attack": 3,
+    "health": 2,
+    "keywords": ["lethal", "protocol"],
+    "text": "Протокол. Мем-угроза. Выходит бесплатно при срыве тревоги.",
+    "effects": [],
+    "art": {
+      "file": "content/assets/art/scp_701.webp",
+      "author": "TBD",
+      "license": "CC BY-SA 3.0",
+      "originalDesignSafe": true
+    },
+    "attribution": {
+      "scpNumber": "SCP-701",
+      "originalTitle": "SCP-701",
+      "originalAuthor": "tinwatchman",
+      "allAuthors": ["tinwatchman"],
+      "sourceUrl": "https://scp-wiki.wikidot.com/scp-701",
+      "translator": null,
+      "translationUrl": null,
+      "license": "CC BY-SA 3.0",
+      "verified": true
+    }
+  },
+  {
+    "id": "scp_610",
+    "schemaVersion": 1,
+    "name": "SCP-610 «Ненавидящая плоть»",
+    "type": "creature",
+    "attributes": ["keter"],
+    "rarity": "common",
+    "cost": 3,
+    "attack": 3,
+    "health": 3,
+    "keywords": ["breakthrough", "last_gasp"],
+    "text": "Прорыв. Нарушение: призывает заражённый организм 1/1 на эту линию.",
+    "effects": [
+      {
+        "trigger": "on_destroy",
+        "condition": "lane_has_space",
+        "target": "self_lane",
+        "action": "summon_token",
+        "value": 1
+      }
+    ],
+    "art": {
+      "file": "content/assets/art/scp_610.webp",
+      "author": "TBD",
+      "license": "CC BY-SA 3.0",
+      "originalDesignSafe": true
+    },
+    "attribution": {
+      "scpNumber": "SCP-610",
+      "originalTitle": "SCP-610",
+      "originalAuthor": "NekoChris",
+      "allAuthors": ["NekoChris"],
+      "sourceUrl": "https://scp-wiki.wikidot.com/scp-610",
+      "translator": null,
+      "translationUrl": null,
+      "license": "CC BY-SA 3.0",
+      "verified": true
+    }
+  },
+  {
+    "id": "scp_895",
+    "schemaVersion": 1,
+    "name": "SCP-895 «Искажение камер»",
+    "type": "creature",
+    "attributes": ["euclid"],
+    "rarity": "unique",
+    "cost": 3,
+    "attack": 2,
+    "health": 4,
+    "keywords": ["guard"],
+    "text": "Охрана. Когнитивная помеха, прикрывающая ударные аномалии.",
+    "effects": [],
+    "art": {
+      "file": "content/assets/art/scp_895.webp",
+      "author": "TBD",
+      "license": "CC BY-SA 3.0",
+      "originalDesignSafe": true
+    },
+    "attribution": {
+      "scpNumber": "SCP-895",
+      "originalTitle": "SCP-895",
+      "originalAuthor": "Aelanna",
+      "allAuthors": ["Aelanna"],
+      "sourceUrl": "https://scp-wiki.wikidot.com/scp-895",
+      "translator": null,
+      "translationUrl": null,
+      "license": "CC BY-SA 3.0",
+      "verified": true
+    }
+  },
+  {
+    "id": "scp_076",
+    "schemaVersion": 1,
+    "name": "SCP-076 «Авель»",
+    "type": "creature",
+    "attributes": ["keter"],
+    "rarity": "unique",
+    "cost": 4,
+    "attack": 4,
+    "health": 3,
+    "keywords": ["charge", "breakthrough"],
+    "text": "Рывок. Прорыв. Атакует немедленно в ход выхода.",
+    "effects": [],
+    "art": {
+      "file": "content/assets/art/scp_076.webp",
+      "author": "TBD",
+      "license": "CC BY-SA 3.0",
+      "originalDesignSafe": true
+    },
+    "attribution": {
+      "scpNumber": "SCP-076",
+      "originalTitle": "SCP-076",
+      "originalAuthor": "Kain Pathos Crow",
+      "allAuthors": ["Kain Pathos Crow", "DrClef"],
+      "sourceUrl": "https://scp-wiki.wikidot.com/scp-076",
       "translator": null,
       "translationUrl": null,
       "license": "CC BY-SA 3.0",
