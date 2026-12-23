@@ -14,6 +14,7 @@ import {
 } from './engine/core/state.js';
 import { canAttackTarget, resolveAttack, getEffectiveAttack } from './engine/core/combat.js';
 import { activateSupport, getSupportTargetMode } from './engine/core/effects.js';
+import { loadCustomDecks, deleteCustomDeck, createDeckBuilder } from './deckbuilder.js';
 
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').catch(() => {});
@@ -107,7 +108,7 @@ function formatCardStatLine(card) {
   const attr = getAttrMeta(card);
   if (card.type === 'creature') return `${card.attack}/${card.health} · ${attr.label}`;
   if (card.type === 'item') return `+${card.attack}/+${card.health} · Снаряжение`;
-  return `${TYPE_LABELS[card.type] || card.type}${card.type === 'support' ? ` · ${card.charges} зар.` : ''}`;
+  return `${TYPE_LABELS[card.type] || card.type}${card.type === 'support' ? ` · ${card.charges || 3} зар.` : ''}`;
 }
 
 function formatShortDesc(card) {
@@ -117,13 +118,19 @@ function formatShortDesc(card) {
 }
 
 let catalog = [];
-let decks = [];
+let builtInDecks = [];
+let customDecks = [];
 let selectedDeckId = null;
 let state = null;
 let selectedHandUid = null;
 let selectedAttacker = null;
 let selectedSupportUid = null;
 let mulliganReplaceUids = new Set();
+let deckBuilder = null;
+
+function getAllDecks() {
+  return [...builtInDecks, ...customDecks];
+}
 
 function clearSelection() {
   selectedHandUid = null;
@@ -157,8 +164,8 @@ function renderMulliganDialog() {
     el.innerHTML = `
       <div class="row">
         <strong>${esc(card.name)}</strong>
-        <div class="row" style="gap:6px;">
-          <span>⚡ ${card.cost}</span>
+        <div class="row" style="gap:6px;flex-shrink:0;">
+          <span class="nowrap">⚡ ${card.cost}</span>
           <span class="mulligan-badge">${marked ? 'Заменить' : 'Оставить'}</span>
           <button type="button" class="info-btn" aria-label="Досье карты">i</button>
         </div>
@@ -207,10 +214,20 @@ function finishMulligan() {
   render();
 }
 
+function pickBotDeck(playerDeckDef) {
+  const candidates = builtInDecks.filter((d) => d.id !== playerDeckDef?.id);
+  if (candidates.length > 0) {
+    return candidates[Math.floor(Math.random() * candidates.length)];
+  }
+  return builtInDecks[0] || playerDeckDef || null;
+}
+
 function startNewMatch(deckId = selectedDeckId) {
-  selectedDeckId = deckId;
-  const playerDeckDef = decks.find((d) => d.id === deckId) || decks[0] || null;
-  const botDeckDef = decks.find((d) => d.id !== playerDeckDef?.id) || playerDeckDef || null;
+  const all = getAllDecks();
+  const playerDeckDef = all.find((d) => d.id === deckId) || all[0] || null;
+  selectedDeckId = playerDeckDef?.id || null;
+  const botDeckDef = pickBotDeck(playerDeckDef);
+
   state = createGameState(catalog, { playerDeckDef, botDeckDef });
   clearSelection();
   logEvent(state, `Матч: «${state.players.player.deckName}» против «${state.players.bot.deckName}».`);
@@ -239,7 +256,7 @@ function openInspector(item, isOnBoard = false) {
   } else if (item.type === 'item') {
     statsLine += ` · Бонус: +${item.attack || 0}/+${item.health || 0}`;
   } else if (item.type === 'support') {
-    statsLine += ` · Заряды: ${item.charges ?? 0}`;
+    statsLine += ` · Заряды: ${item.charges ?? 3}`;
   }
 
   const kwCodes = collectKeywordCodes(item, isOnBoard);
@@ -438,7 +455,7 @@ function renderPlayerBar(barId, player, isTargetable = false) {
   el.innerHTML = `
     <div class="row">
       <strong>${esc(player.name)}: ${player.hp} HP</strong>
-      <span>⚡ ${getAvailableEnergy(player)}/${player.maxMagicka}</span>
+      <span class="nowrap">⚡ ${getAvailableEnergy(player)}/${player.maxMagicka}</span>
     </div>
     <div class="pill">${esc(player.deckName)}</div>
     <div class="runes" title="Уровни тревоги">${runesHtml}</div>
@@ -458,8 +475,8 @@ function renderUnit(unit, owner, lane) {
   el.innerHTML = `
     <div class="row">
       <strong>${esc(unit.name)}</strong>
-      <div class="row" style="gap:5px;">
-        <span>${getEffectiveAttack(unit)}/${Math.max(0, unit.health)}</span>
+      <div class="row" style="gap:5px;flex-shrink:0;">
+        <span class="nowrap">${getEffectiveAttack(unit)}/${Math.max(0, unit.health)}</span>
         <button type="button" class="info-btn" aria-label="Досье карты">i</button>
       </div>
     </div>
@@ -691,8 +708,8 @@ function render() {
     el.innerHTML = `
       <div class="row" style="align-items:flex-start;">
         <strong>${esc(card.name)}</strong>
-        <div class="row" style="gap:4px;">
-          <span>${isProto ? '0*' : card.cost}</span>
+        <div class="row" style="gap:4px;flex-shrink:0;">
+          <span class="nowrap">${isProto ? '0*' : card.cost}</span>
           <button type="button" class="info-btn" aria-label="Досье карты">i</button>
         </div>
       </div>
@@ -727,7 +744,78 @@ function render() {
   document.getElementById('log').innerHTML = state.log.map((line) => `<div>• ${esc(line)}</div>`).join('');
 }
 
+function renderDeckDialog() {
+  const list = document.getElementById('deckList');
+  list.innerHTML = '';
+
+  getAllDecks().forEach((d) => {
+    const total = (d.cards || []).reduce((sum, item) => sum + Number(item.count || 0), 0);
+    const badges = (d.attributes || []).map((code) => {
+      const meta = ATTRIBUTE_META[code] || { label: code, color: '#7f8c9a' };
+      return `<span class="attr-badge" style="--attr:${meta.color};">${esc(meta.label)}</span>`;
+    }).join(' ');
+    const customBadge = d.custom
+      ? '<span class="attr-badge" style="--attr:#e0a82e;">Своя</span>'
+      : '';
+    const isCurrent = d.id === selectedDeckId;
+
+    const box = document.createElement('div');
+    box.className = `deck-option ${isCurrent ? 'active' : ''}`;
+    box.innerHTML = `
+      <div class="row">
+        <strong>${esc(d.name)}</strong>
+        <span class="pill">${total} карт</span>
+      </div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;">${customBadge}${badges}</div>
+      <div class="pill">${esc(d.description || '')}</div>
+      <div class="row" style="justify-content:flex-end;gap:6px;flex-wrap:wrap;">
+        ${d.custom ? '<button type="button" class="edit-btn">Изменить</button><button type="button" class="del-btn danger">Удалить</button>' : ''}
+        <button type="button" class="play-btn ${isCurrent ? '' : 'primary'}">${isCurrent ? 'Перезапустить' : 'Играть'}</button>
+      </div>
+    `;
+
+    box.querySelector('.play-btn').onclick = () => {
+      document.getElementById('deckDialog').close();
+      startNewMatch(d.id);
+    };
+
+    if (d.custom) {
+      box.querySelector('.edit-btn').onclick = () => {
+        document.getElementById('deckDialog').close();
+        deckBuilder.open(d);
+      };
+      box.querySelector('.del-btn').onclick = () => {
+        customDecks = deleteCustomDeck(d.id);
+        if (selectedDeckId === d.id) {
+          selectedDeckId = builtInDecks[0]?.id || customDecks[0]?.id || null;
+        }
+        renderDeckDialog();
+      };
+    }
+
+    list.appendChild(box);
+  });
+}
+
 function bindUI() {
+  deckBuilder = createDeckBuilder({
+    getCatalog: () => catalog,
+    attributeMeta: ATTRIBUTE_META,
+    formatCardStatLine,
+    openInspector,
+    esc,
+    onSave: (savedDeck, startImmediately) => {
+      customDecks = loadCustomDecks();
+      if (startImmediately) {
+        startNewMatch(savedDeck.id);
+      } else {
+        renderDeckDialog();
+        const dd = document.getElementById('deckDialog');
+        if (!dd.open) dd.showModal();
+      }
+    }
+  });
+
   document.getElementById('confirmMulliganBtn').onclick = () => finishMulligan();
 
   document.getElementById('mulliganDialog').addEventListener('cancel', (e) => {
@@ -737,35 +825,13 @@ function bindUI() {
   });
 
   document.getElementById('decksBtn').onclick = () => {
-    const list = document.getElementById('deckList');
-    list.innerHTML = '';
-    decks.forEach((d) => {
-      const total = (d.cards || []).reduce((sum, item) => sum + Number(item.count || 0), 0);
-      const badges = (d.attributes || []).map((code) => {
-        const meta = ATTRIBUTE_META[code] || { label: code, color: '#7f8c9a' };
-        return `<span class="attr-badge" style="--attr:${meta.color};">${esc(meta.label)}</span>`;
-      }).join(' ');
-      const isCurrent = d.id === selectedDeckId;
-      const box = document.createElement('div');
-      box.className = `deck-option ${isCurrent ? 'active' : ''}`;
-      box.innerHTML = `
-        <div class="row">
-          <strong>${esc(d.name)}</strong>
-          <span class="pill">${total} карт</span>
-        </div>
-        <div style="display:flex;gap:5px;flex-wrap:wrap;">${badges}</div>
-        <div class="pill">${esc(d.description || '')}</div>
-        <div style="text-align:right;">
-          <button class="${isCurrent ? '' : 'primary'}">${isCurrent ? 'Перезапустить этой колодой' : 'Играть этой колодой'}</button>
-        </div>
-      `;
-      box.querySelector('button').onclick = () => {
-        document.getElementById('deckDialog').close();
-        startNewMatch(d.id);
-      };
-      list.appendChild(box);
-    });
+    renderDeckDialog();
     document.getElementById('deckDialog').showModal();
+  };
+
+  document.getElementById('newDeckBtn').onclick = () => {
+    document.getElementById('deckDialog').close();
+    deckBuilder.open(null);
   };
 
   document.getElementById('cancelBtn').onclick = () => {
@@ -826,10 +892,11 @@ async function boot() {
   catalog = await cardsRes.json();
   if (decksRes && decksRes.ok) {
     const loadedDecks = await decksRes.json();
-    if (Array.isArray(loadedDecks)) decks = loadedDecks;
+    if (Array.isArray(loadedDecks)) builtInDecks = loadedDecks;
   }
 
-  selectedDeckId = decks[0]?.id || null;
+  customDecks = loadCustomDecks();
+  selectedDeckId = builtInDecks[0]?.id || customDecks[0]?.id || null;
   bindUI();
   startNewMatch(selectedDeckId);
 }
