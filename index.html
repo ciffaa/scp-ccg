@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-  <title>SCP ККИ — Мобильный прототип</title>
+  <title>SCP ККИ — Этап 1</title>
   <style>
     :root {
       --bg: #0f1216;
@@ -12,6 +12,7 @@
       --accent: #e0a82e;
       --danger: #d94848;
       --ok: #38a169;
+      --info: #4b8fe2;
       --text: #eef2f6;
       --muted: #9aa6b2;
     }
@@ -24,14 +25,15 @@
       padding: 10px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
       min-height: 100dvh;
     }
     .topbar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      flex-wrap: wrap;
+      gap: 6px;
       background: var(--panel);
       padding: 8px 10px;
       border-radius: 10px;
@@ -42,7 +44,7 @@
       background: var(--panel);
       border-radius: 10px;
       padding: 8px 10px;
-      font-size: 13px;
+      font-size: 12px;
       border: 1px solid #2b3442;
     }
     .protocol-banner {
@@ -57,15 +59,41 @@
       font-size: 12px;
     }
     .protocol-banner.active { display: flex; }
+    .supports-bar {
+      background: var(--panel);
+      border-radius: 10px;
+      padding: 6px 8px;
+      border: 1px solid #2b3442;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 11px;
+    }
+    .supports-bar.targetable,
+    .lane.targetable,
+    .unit.targetable {
+      outline: 2px dashed var(--accent);
+      outline-offset: -2px;
+    }
+    .support-chip {
+      background: var(--card);
+      border: 1px solid #48566b;
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 11px;
+    }
+    .support-chip.ready { border-color: var(--info); }
+    .support-chip.selected { border-color: var(--accent); background: #2d2a20; }
     .lanes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .lane {
       background: var(--panel);
       border-radius: 10px;
       padding: 8px;
       border: 1px solid #2b3442;
-      min-height: 120px;
+      min-height: 112px;
     }
-    .lane h3 { margin: 0 0 6px; font-size: 12px; color: var(--muted); }
+    .lane h3 { margin: 0 0 6px; font-size: 11px; color: var(--muted); }
     .slots { display: flex; flex-direction: column; gap: 5px; }
     .unit {
       background: var(--card);
@@ -77,6 +105,12 @@
     .unit.ready { border-color: var(--ok); }
     .unit.selected { outline: 2px solid var(--accent); }
     .unit.enemy { border-color: #6b3b3b; }
+    .hint-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
     .hand {
       display: flex;
       gap: 8px;
@@ -84,7 +118,7 @@
       padding-bottom: 6px;
     }
     .card {
-      flex: 0 0 138px;
+      flex: 0 0 144px;
       background: var(--card);
       border: 1px solid #3b4759;
       border-radius: 10px;
@@ -93,18 +127,19 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 6px;
+      gap: 5px;
     }
     .card.selected { border-color: var(--accent); }
     .card.protocol { box-shadow: 0 0 0 2px var(--accent) inset; }
-    .row { display: flex; justify-content: space-between; gap: 4px; }
+    .card-desc { font-size: 10px; color: #c4ced9; line-height: 1.25; }
+    .row { display: flex; justify-content: space-between; gap: 4px; align-items: center; }
     .pill { font-size: 10px; color: var(--muted); }
     button {
       background: #2c3747;
       color: var(--text);
       border: 1px solid #48566b;
       border-radius: 8px;
-      padding: 7px 10px;
+      padding: 6px 9px;
       font-size: 12px;
       cursor: pointer;
     }
@@ -116,7 +151,7 @@
       padding: 8px 10px;
       font-size: 11px;
       color: var(--muted);
-      max-height: 110px;
+      max-height: 115px;
       overflow-y: auto;
     }
     dialog {
@@ -145,33 +180,41 @@
   </div>
 
   <div class="protocol-banner" id="protocolBanner">
-    <span id="protocolText">Сработал Протокол: выберите карту для бесплатного розыгрыша.</span>
+    <span id="protocolText">Сработал Протокол.</span>
     <button id="selectProtocolBtn" class="primary">Выбрать</button>
   </div>
 
+  <div class="supports-bar" id="botSupports"></div>
+
   <div class="lanes">
-    <div class="lane">
+    <div class="lane" id="lane-bot-containment">
       <h3>ИИ · Сектор сдерживания</h3>
       <div class="slots" id="bot-containment"></div>
     </div>
-    <div class="lane">
+    <div class="lane" id="lane-bot-breach">
       <h3>ИИ · Зона прорыва</h3>
       <div class="slots" id="bot-breach"></div>
     </div>
   </div>
 
   <div class="lanes">
-    <div class="lane">
+    <div class="lane" id="lane-player-containment">
       <h3>Вы · Сектор сдерживания</h3>
       <div class="slots" id="player-containment"></div>
     </div>
-    <div class="lane">
+    <div class="lane" id="lane-player-breach">
       <h3>Вы · Зона прорыва</h3>
       <div class="slots" id="player-breach"></div>
     </div>
   </div>
 
-  <div class="bar" id="hintBar">Тапни карту в руке, затем линию для розыгрыша. Или выбери своё существо для атаки.</div>
+  <div class="supports-bar" id="playerSupports"></div>
+
+  <div class="bar hint-row">
+    <span id="hintBar">Тапни карту в руке, затем цель или линию.</span>
+    <button id="cancelBtn" style="display:none;">Отмена</button>
+  </div>
+
   <div class="hand" id="hand"></div>
   <div class="log" id="log"></div>
 
@@ -192,9 +235,11 @@
       useGenerator,
       getAvailableEnergy,
       logEvent,
-      cleanupDeadUnits
+      cleanupDeadUnits,
+      LANE_LIMIT
     } from './engine/core/state.js';
     import { canAttackTarget, resolveAttack, getEffectiveAttack } from './engine/core/combat.js';
+    import { activateSupport, getSupportTargetMode } from './engine/core/effects.js';
 
     const KEYWORD_LABELS = {
       guard: 'Охрана',
@@ -220,6 +265,8 @@
       const list = [];
       if (includeState && unit.ward) list.push(KEYWORD_LABELS.ward);
       if (includeState && unit.cover) list.push(KEYWORD_LABELS.cover);
+      if (includeState && unit.shroud) list.push('Скрыт от действий');
+      if (includeState && unit.silenced) list.push('Амнезиак');
       for (const kw of unit.keywords || []) {
         const label = KEYWORD_LABELS[kw] || kw;
         if (!list.includes(label)) list.push(label);
@@ -227,64 +274,136 @@
       return list.join(' · ') || 'без тегов';
     }
 
-    const FALLBACK_CARDS = [
-      { id: 'scp_173', name: 'SCP-173', type: 'creature', rarity: 'unique', cost: 4, attack: 3, health: 4, keywords: ['lethal'], attribution: { originalAuthor: 'Moto42', sourceUrl: 'https://scp-wiki.wikidot.com/scp-173' } },
-      { id: 'scp_999', name: 'SCP-999', type: 'creature', rarity: 'common', cost: 2, attack: 0, health: 5, keywords: ['guard', 'drain'], attribution: { originalAuthor: 'ProfSnider', sourceUrl: 'https://scp-wiki.wikidot.com/scp-999' } },
-      { id: 'scp_3001', name: 'SCP-3001', type: 'action', rarity: 'common', cost: 4, attack: 0, health: 0, keywords: ['protocol'], attribution: { originalAuthor: 'OZ Ouroboros', sourceUrl: 'https://scp-wiki.wikidot.com/scp-3001' } }
-    ];
-
-    let catalog = FALLBACK_CARDS;
-    try {
-      const res = await fetch('./content/data/cards.json', { cache: 'no-store' });
-      if (res.ok) {
-        const loaded = await res.json();
-        if (Array.isArray(loaded) && loaded.length > 0) catalog = loaded;
-      }
-    } catch (_) {}
+    let catalog = [];
+    const res = await fetch('./content/data/cards.json', { cache: 'no-store' });
+    if (res.ok) {
+      catalog = await res.json();
+    }
 
     let state = createGameState(catalog);
     let selectedHandUid = null;
     let selectedAttacker = null;
+    let selectedSupportUid = null;
+
+    function clearSelection() {
+      selectedHandUid = null;
+      selectedAttacker = null;
+      selectedSupportUid = null;
+    }
+
+    function getSelectedHandCard() {
+      return state.players.player.hand.find((c) => c.uid === selectedHandUid) || null;
+    }
+
+    function getSelectedSupport() {
+      return state.players.player.supports.find((s) => s.uid === selectedSupportUid) || null;
+    }
 
     function runBotTurn() {
       while (state.activePlayer === 'bot' && !state.winner) {
         const bot = state.players.bot;
+        const player = state.players.player;
+
+        // 1. Активация поддержек бота
+        for (const sup of [...bot.supports]) {
+          if (sup.passive || sup.usedThisTurn || sup.charges <= 0) continue;
+          const mode = getSupportTargetMode(sup);
+          if (mode === 'none') {
+            activateSupport(state, 'bot', sup.uid);
+          } else if (mode === 'friendly_lane') {
+            const lane = bot.lanes.containment.length <= bot.lanes.breach.length ? 'containment' : 'breach';
+            activateSupport(state, 'bot', sup.uid, { laneName: lane });
+          } else if (mode === 'friendly_creature') {
+            const myUnit = bot.lanes.containment[0] || bot.lanes.breach[0];
+            if (myUnit) activateSupport(state, 'bot', sup.uid, { targetUid: myUnit.uid });
+          } else if (mode === 'any_creature') {
+            const enemyUnit = player.lanes.containment[0] || player.lanes.breach[0];
+            if (enemyUnit) activateSupport(state, 'bot', sup.uid, { targetUid: enemyUnit.uid });
+          }
+        }
+
+        // 2. Розыгрыш карт с руки
         const playable = bot.hand
           .filter((c) => Number(c.cost || 0) <= getAvailableEnergy(bot))
           .sort((a, b) => b.cost - a.cost);
 
         let playedAny = false;
         for (const card of playable) {
-          const lane = bot.lanes.containment.length <= bot.lanes.breach.length ? 'containment' : 'breach';
-          if (playCard(state, 'bot', card.uid, lane)) {
-            playedAny = true;
-            break;
+          if (card.type === 'creature') {
+            const lane = bot.lanes.containment.length <= bot.lanes.breach.length ? 'containment' : 'breach';
+            if (playCard(state, 'bot', card.uid, { laneName: lane })) {
+              playedAny = true;
+              break;
+            }
+          } else if (card.type === 'support') {
+            if (playCard(state, 'bot', card.uid)) {
+              playedAny = true;
+              break;
+            }
+          } else if (card.type === 'item') {
+            const myUnit = bot.lanes.containment[0] || bot.lanes.breach[0];
+            if (myUnit && playCard(state, 'bot', card.uid, { targetUid: myUnit.uid })) {
+              playedAny = true;
+              break;
+            }
+          } else if (card.type === 'action') {
+            const enemyUnit =
+              player.lanes.containment.find((u) => !u.shroud) ||
+              player.lanes.breach.find((u) => !u.shroud);
+            if (enemyUnit && playCard(state, 'bot', card.uid, { targetUid: enemyUnit.uid })) {
+              playedAny = true;
+              break;
+            }
           }
         }
         if (playedAny) continue;
 
+        // 3. Атаки
         for (const lane of ['containment', 'breach']) {
           for (const unit of [...bot.lanes[lane]]) {
+            if (state.winner) break;
+            if (!bot.lanes[lane].includes(unit)) continue;
             if (canAttackTarget(state, 'bot', lane, unit.uid, 'site')) {
               resolveAttack(state, 'bot', lane, unit.uid, 'site');
             } else {
-              const target = state.players.player.lanes[lane].find((u) =>
+              const target = player.lanes[lane].find((u) =>
                 canAttackTarget(state, 'bot', lane, unit.uid, 'unit', u.uid)
               );
               if (target) resolveAttack(state, 'bot', lane, unit.uid, 'unit', target.uid);
             }
           }
         }
-        cleanupDeadUnits(state);
+
         endTurn(state);
       }
+    }
+
+    function isUnitTargetable(owner, lane, unit) {
+      const handCard = getSelectedHandCard();
+      const sup = getSelectedSupport();
+
+      if (handCard) {
+        if (handCard.type === 'item') return owner === 'player';
+        if (handCard.type === 'action') return !(owner === 'bot' && unit.shroud);
+      }
+      if (sup) {
+        const mode = getSupportTargetMode(sup);
+        if (mode === 'friendly_creature') return owner === 'player';
+        if (mode === 'any_creature') return true;
+      }
+      if (selectedAttacker && owner === 'bot' && selectedAttacker.lane === lane) {
+        return canAttackTarget(state, 'player', lane, selectedAttacker.uid, 'unit', unit.uid);
+      }
+      return false;
     }
 
     function renderUnit(unit, owner, lane) {
       const el = document.createElement('div');
       const ready = owner === 'player' && state.activePlayer === 'player' && !unit.exhausted && getEffectiveAttack(unit) > 0;
       const isSel = selectedAttacker?.uid === unit.uid;
-      el.className = `unit ${owner === 'bot' ? 'enemy' : ''} ${ready ? 'ready' : ''} ${isSel ? 'selected' : ''}`;
+      const targetable = isUnitTargetable(owner, lane, unit);
+
+      el.className = `unit ${owner === 'bot' ? 'enemy' : ''} ${ready ? 'ready' : ''} ${isSel ? 'selected' : ''} ${targetable ? 'targetable' : ''}`;
       el.innerHTML = `
         <div class="row"><strong>${unit.name}</strong><span>${getEffectiveAttack(unit)}/${Math.max(0, unit.health)}</span></div>
         <div class="pill">${formatKeywords(unit, true)}</div>
@@ -294,18 +413,116 @@
         e.stopPropagation();
         if (state.winner || state.activePlayer !== 'player') return;
 
+        const handCard = getSelectedHandCard();
+        const sup = getSelectedSupport();
+
+        if (handCard && (handCard.type === 'item' || handCard.type === 'action')) {
+          const isFree = state.pendingProtocol?.cardUid === handCard.uid;
+          if (playCard(state, 'player', handCard.uid, { targetUid: unit.uid }, { free: isFree })) {
+            clearSelection();
+            render();
+          }
+          return;
+        }
+
+        if (sup) {
+          const mode = getSupportTargetMode(sup);
+          if ((mode === 'friendly_creature' && owner === 'player') || mode === 'any_creature') {
+            if (activateSupport(state, 'player', sup.uid, { targetUid: unit.uid })) {
+              clearSelection();
+              render();
+            }
+          }
+          return;
+        }
+
         if (owner === 'player') {
           selectedHandUid = null;
+          selectedSupportUid = null;
           selectedAttacker = isSel ? null : { lane, uid: unit.uid };
           render();
         } else if (selectedAttacker && selectedAttacker.lane === lane) {
           if (resolveAttack(state, 'player', lane, selectedAttacker.uid, 'unit', unit.uid)) {
-            selectedAttacker = null;
+            clearSelection();
             render();
           }
         }
       });
       return el;
+    }
+
+    function renderSupports(ownerId, containerId) {
+      const box = document.getElementById(containerId);
+      const owner = state.players[ownerId];
+      const handCard = getSelectedHandCard();
+      const canDropSupport = ownerId === 'player' && handCard?.type === 'support';
+
+      box.className = `supports-bar ${canDropSupport ? 'targetable' : ''}`;
+      box.innerHTML = `<span class="pill">${ownerId === 'player' ? 'Ваши поддержки:' : 'Поддержки ИИ:'}</span>`;
+
+      if (owner.supports.length === 0) {
+        box.innerHTML += `<span class="pill">${canDropSupport ? 'тапни сюда, чтобы разместить' : 'нет'}</span>`;
+      }
+
+      owner.supports.forEach((sup) => {
+        const chip = document.createElement('div');
+        const ready = ownerId === 'player' && state.activePlayer === 'player' && !sup.passive && !sup.usedThisTurn && sup.charges > 0;
+        const isSel = selectedSupportUid === sup.uid;
+        chip.className = `support-chip ${ready ? 'ready' : ''} ${isSel ? 'selected' : ''}`;
+        chip.textContent = `${sup.name} · ${sup.passive ? 'авто' : '⚡'}${sup.charges}`;
+        if (ready) {
+          chip.onclick = (e) => {
+            e.stopPropagation();
+            selectedHandUid = null;
+            selectedAttacker = null;
+            const mode = getSupportTargetMode(sup);
+            if (mode === 'none') {
+              if (activateSupport(state, 'player', sup.uid)) {
+                clearSelection();
+                render();
+              }
+            } else {
+              selectedSupportUid = isSel ? null : sup.uid;
+              render();
+            }
+          };
+        }
+        box.appendChild(chip);
+      });
+
+      box.onclick = () => {
+        if (!canDropSupport || state.winner || state.activePlayer !== 'player') return;
+        const isFree = state.pendingProtocol?.cardUid === handCard.uid;
+        if (playCard(state, 'player', handCard.uid, {}, { free: isFree })) {
+          clearSelection();
+          render();
+        }
+      };
+    }
+
+    function updateHint() {
+      const hint = document.getElementById('hintBar');
+      const cancelBtn = document.getElementById('cancelBtn');
+      const handCard = getSelectedHandCard();
+      const sup = getSelectedSupport();
+
+      cancelBtn.style.display = (handCard || sup || selectedAttacker) ? 'inline-block' : 'none';
+
+      if (handCard) {
+        if (handCard.type === 'creature') hint.textContent = `Тапни свою линию, чтобы выставить ${handCard.name}.`;
+        else if (handCard.type === 'support') hint.textContent = `Тапни панель «Ваши поддержки», чтобы разместить ${handCard.name}.`;
+        else if (handCard.type === 'item') hint.textContent = `Тапни своё существо на столе, чтобы надеть ${handCard.name}.`;
+        else if (handCard.type === 'action') hint.textContent = `Тапни цель на столе для действия ${handCard.name}.`;
+      } else if (sup) {
+        const mode = getSupportTargetMode(sup);
+        if (mode === 'friendly_lane') hint.textContent = `Тапни свою линию для активации ${sup.name}.`;
+        else if (mode === 'friendly_creature') hint.textContent = `Тапни своё существо для активации ${sup.name}.`;
+        else if (mode === 'any_creature') hint.textContent = `Тапни любое существо на столе для активации ${sup.name}.`;
+      } else if (selectedAttacker) {
+        hint.textContent = 'Тапни врага на той же линии или панель «ИИ» для атаки Зоны.';
+      } else {
+        hint.textContent = 'Тапни карту в руке, свою поддержку или готовое (зелёное) существо.';
+      }
     }
 
     function render() {
@@ -328,7 +545,7 @@
       if (protoCard) {
         protoBanner.classList.add('active');
         document.getElementById('protocolText').textContent =
-          `Протокол готов: ${protoCard.name} можно разыграть бесплатно (0 Энергии).`;
+          `Протокол готов: ${protoCard.name} можно разыграть за 0 Энергии.`;
       } else {
         state.pendingProtocol = null;
         protoBanner.classList.remove('active');
@@ -338,19 +555,37 @@
       genBtn.textContent = `Генератор: ${p.generatorCharges}`;
       genBtn.disabled = p.generatorCharges <= 0 || p.generatorUsedThisTurn || state.activePlayer !== 'player' || Boolean(state.winner);
 
-      const endBtn = document.getElementById('endTurnBtn');
-      endBtn.textContent = state.winner ? 'Новая партия' : 'Конец хода';
+      document.getElementById('endTurnBtn').textContent = state.winner ? 'Новая партия' : 'Конец хода';
+
+      renderSupports('bot', 'botSupports');
+      renderSupports('player', 'playerSupports');
+
+      const handCard = getSelectedHandCard();
+      const sup = getSelectedSupport();
+      const wantPlayerLane =
+        (handCard?.type === 'creature') ||
+        (sup && getSupportTargetMode(sup) === 'friendly_lane');
 
       for (const [owner, obj] of [['player', p], ['bot', b]]) {
         for (const lane of ['containment', 'breach']) {
           const box = document.getElementById(`${owner}-${lane}`);
+          const laneEl = document.getElementById(`lane-${owner}-${lane}`);
+          const laneTargetable = owner === 'player' && wantPlayerLane && obj.lanes[lane].length < LANE_LIMIT;
+          laneEl.className = `lane ${laneTargetable ? 'targetable' : ''}`;
+
           box.innerHTML = '';
           obj.lanes[lane].forEach((u) => box.appendChild(renderUnit(u, owner, lane)));
-          box.parentElement.onclick = () => {
-            if (selectedHandUid && state.activePlayer === 'player' && !state.winner) {
-              const isFree = state.pendingProtocol?.cardUid === selectedHandUid;
-              if (playCard(state, 'player', selectedHandUid, lane, { free: isFree })) {
-                selectedHandUid = null;
+          laneEl.onclick = () => {
+            if (owner !== 'player' || state.activePlayer !== 'player' || state.winner) return;
+            if (handCard?.type === 'creature') {
+              const isFree = state.pendingProtocol?.cardUid === handCard.uid;
+              if (playCard(state, 'player', handCard.uid, { laneName: lane }, { free: isFree })) {
+                clearSelection();
+                render();
+              }
+            } else if (sup && getSupportTargetMode(sup) === 'friendly_lane') {
+              if (activateSupport(state, 'player', sup.uid, { laneName: lane })) {
+                clearSelection();
                 render();
               }
             }
@@ -362,16 +597,22 @@
       handEl.innerHTML = '';
       p.hand.forEach((card) => {
         const isProto = state.pendingProtocol?.cardUid === card.uid;
-        const displayHealth = card.type === 'creature' ? Math.max(1, Number(card.health || 1)) : 0;
+        const statText = card.type === 'creature'
+          ? `${card.attack}/${card.health}`
+          : card.type === 'item'
+            ? `+${card.attack}/+${card.health} · Снаряжение`
+            : `${TYPE_LABELS[card.type] || card.type}${card.type === 'support' ? ` (${card.charges} зар.)` : ''}`;
+
         const el = document.createElement('div');
         el.className = `card ${selectedHandUid === card.uid ? 'selected' : ''} ${isProto ? 'protocol' : ''}`;
         el.innerHTML = `
           <div class="row"><strong>${card.name}</strong><span>${isProto ? '0*' : card.cost}</span></div>
-          <div class="pill">${card.type === 'creature' ? `${card.attack}/${displayHealth}` : (TYPE_LABELS[card.type] || card.type)}</div>
-          <div class="pill">${formatKeywords(card, false)}</div>
+          <div class="pill">${statText}</div>
+          <div class="card-desc">${card.text || ''}</div>
         `;
         el.onclick = () => {
           selectedAttacker = null;
+          selectedSupportUid = null;
           selectedHandUid = selectedHandUid === card.uid ? null : card.uid;
           render();
         };
@@ -380,17 +621,23 @@
 
       document.getElementById('botBar').onclick = () => {
         if (selectedAttacker && resolveAttack(state, 'player', selectedAttacker.lane, selectedAttacker.uid, 'site')) {
-          selectedAttacker = null;
+          clearSelection();
           render();
         }
       };
 
+      updateHint();
       document.getElementById('log').innerHTML = state.log.map((line) => `<div>• ${line}</div>`).join('');
     }
 
+    document.getElementById('cancelBtn').onclick = () => {
+      clearSelection();
+      render();
+    };
+
     document.getElementById('selectProtocolBtn').onclick = () => {
       if (!state.pendingProtocol) return;
-      selectedAttacker = null;
+      clearSelection();
       selectedHandUid = state.pendingProtocol.cardUid;
       render();
     };
@@ -402,13 +649,11 @@
     document.getElementById('endTurnBtn').onclick = () => {
       if (state.winner) {
         state = createGameState(catalog);
-        selectedHandUid = null;
-        selectedAttacker = null;
+        clearSelection();
         render();
         return;
       }
-      selectedHandUid = null;
-      selectedAttacker = null;
+      clearSelection();
       endTurn(state);
       render();
       setTimeout(() => {
@@ -427,7 +672,7 @@
       document.getElementById('creditsDialog').showModal();
     };
 
-    logEvent(state, 'Прототип загружен. Карт в базе: ' + catalog.length);
+    logEvent(state, 'Этап 1 загружен: движок эффектов, Поддержки и Снаряжение активны.');
     render();
   </script>
 </body>
