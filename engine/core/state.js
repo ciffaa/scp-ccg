@@ -1,9 +1,21 @@
 // engine/core/state.js
 // Чистое состояние игры и базовые переходы ходов (без DOM).
 
+import {
+  parseSupportCharges,
+  isPassiveSupport,
+  executeEffect,
+  runUnitTriggers,
+  runSupportTurnEndTriggers,
+  findUnitByUid
+} from './effects.js';
+
 export const RUNE_THRESHOLDS = [25, 20, 15, 10, 5];
 export const LANE_LIMIT = 4;
+export const SUPPORT_LIMIT = 4;
 export const HAND_LIMIT = 10;
+
+let uidCounter = 1;
 
 function shuffle(list) {
   const arr = list.slice();
@@ -14,36 +26,53 @@ function shuffle(list) {
   return arr;
 }
 
-function makeDeckFromCatalog(catalog, seedOffset = 0) {
-  const creaturesAndActions = catalog.filter((c) => c.type === 'creature' || c.type === 'action');
-  const pool = creaturesAndActions.length > 0 ? creaturesAndActions : catalog;
-  const deck = [];
-  let idx = 0;
+export function createCardInstance(base, prefix = 'c') {
+  const keywords = Array.isArray(base.keywords) ? [...base.keywords] : [];
+  const health = Number(base.health || 0);
+  const effects = Array.isArray(base.effects) ? structuredClone(base.effects) : [];
+  return {
+    ...structuredClone(base),
+    uid: `${base.id}_${prefix}_${uidCounter++}`,
+    keywords,
+    effects,
+    attack: Number(base.attack || 0),
+    health,
+    maxHealth: health,
+    ward: keywords.includes('ward'),
+    cover: keywords.includes('cover'),
+    shroud: false,
+    silenced: false,
+    exhausted: true,
+    tempAttack: 0,
+    charges: base.type === 'support' ? parseSupportCharges(base) : 0,
+    usedThisTurn: false,
+    passive: base.type === 'support' ? isPassiveSupport(base) : false
+  };
+}
 
-  while (deck.length < 24 && pool.length > 0) {
-    const base = pool[(idx + seedOffset) % pool.length];
+export function createUnitFromCard(card, laneName) {
+  const hasCharge = !card.silenced && card.keywords.includes('charge');
+  const health = Math.max(1, Number(card.health || 1));
+  return {
+    ...card,
+    health,
+    maxHealth: health,
+    exhausted: !hasCharge,
+    cover: (laneName === 'breach' || card.keywords.includes('cover')) && !card.silenced
+  };
+}
+
+function makeDeckFromCatalog(catalog, seedOffset = 0) {
+  const ordered = catalog.map((_, i) => catalog[(i + seedOffset) % catalog.length]);
+  const deck = [];
+
+  for (const base of ordered) {
     const copies = base.rarity === 'unique' ? 1 : 2;
-    for (let c = 0; c < copies && deck.length < 24; c++) {
-      const keywords = Array.isArray(base.keywords) ? [...base.keywords] : [];
-      const health = Number(base.health || 0);
-      deck.push({
-        ...structuredClone(base),
-        uid: `${base.id}_${seedOffset}_${deck.length}_${Math.random().toString(36).slice(2, 6)}`,
-        keywords,
-        attack: Number(base.attack || 0),
-        health,
-        maxHealth: health,
-        ward: keywords.includes('ward'),
-        cover: keywords.includes('cover'),
-        silenced: false,
-        exhausted: true,
-        tempAttack: 0,
-        charges: base.type === 'support' ? 3 : 0
-      });
+    for (let c = 0; c < copies; c++) {
+      deck.push(createCardInstance(base, `d${seedOffset}`));
     }
-    idx++;
   }
-  return shuffle(deck);
+  return shuffle(deck).slice(0, Math.min(24, deck.length));
 }
 
 export function createPlayer(id, name, deck, hasGenerator) {
@@ -61,6 +90,7 @@ export function createPlayer(id, name, deck, hasGenerator) {
     deck,
     hand: [],
     discard: [],
+    supports: [],
     lanes: {
       containment: [], // Сектор сдерживания
       breach: []       // Зона прорыва (Укрытие на 1 ход)
@@ -73,6 +103,7 @@ export function createGameState(catalog) {
   const botDeck = makeDeckFromCatalog(catalog, 7);
 
   const state = {
+    catalog: structuredClone(catalog),
     turn: 1,
     activePlayer: 'player',
     winner: null,
@@ -92,28 +123,51 @@ export function createGameState(catalog) {
 
 export function logEvent(state, text) {
   state.log.unshift(text);
-  if (state.log.length > 50) state.log.length = 50;
+  if (state.log.length > 60) state.log.length = 60;
+}
+
+function actorPhrase(player, playerId, secondPersonVerb, thirdPersonVerb) {
+  return playerId === 'player'
+    ? `Вы ${secondPersonVerb}`
+    : `${player.name} ${thirdPersonVerb}`;
 }
 
 export function cleanupDeadUnits(state) {
-  let removed = 0;
-  for (const playerId of ['player', 'bot']) {
-    const player = state.players[playerId];
-    for (const laneName of ['containment', 'breach']) {
-      const alive = [];
-      for (const unit of player.lanes[laneName]) {
-        if (unit.type === 'creature' && Number(unit.health) <= 0) {
-          player.discard.push(unit);
-          logEvent(state, `${unit.name} уничтожен и отправлен в Архив.`);
-          removed++;
-        } else {
-          alive.push(unit);
+  let totalRemoved = 0;
+  let guardLoops = 0;
+
+  while (guardLoops < 6) {
+    guardLoops++;
+    const newlyDead = [];
+
+    for (const playerId of ['player', 'bot']) {
+      const player = state.players[playerId];
+      for (const laneName of ['containment', 'breach']) {
+        const alive = [];
+        for (const unit of player.lanes[laneName]) {
+          if (unit.type === 'creature' && Number(unit.health) <= 0) {
+            player.discard.push(unit);
+            newlyDead.push({ ownerId: playerId, laneName, unit });
+            logEvent(state, `${unit.name} уничтожен и отправлен в Архив.`);
+            totalRemoved++;
+          } else {
+            alive.push(unit);
+          }
         }
+        player.lanes[laneName] = alive;
       }
-      player.lanes[laneName] = alive;
+    }
+
+    if (newlyDead.length === 0) break;
+
+    for (const dead of newlyDead) {
+      if (!dead.unit.silenced) {
+        runUnitTriggers(state, dead.ownerId, dead.laneName, dead.unit, 'on_destroy');
+      }
     }
   }
-  return removed;
+
+  return totalRemoved;
 }
 
 export function drawCards(state, playerId, count, { fromRune = false, emit = true } = {}) {
@@ -167,7 +221,18 @@ function triggerRuneDraw(state, playerId) {
       state.pendingProtocol = { playerId, cardUid: card.uid, cardName: card.name };
       logEvent(state, `ПРОТОКОЛ! Вы можете бесплатно разыграть ${card.name}.`);
     } else {
-      playCard(state, 'bot', card.uid, 'containment', { free: true });
+      const bot = state.players.bot;
+      if (card.type === 'creature') {
+        const lane = bot.lanes.containment.length <= bot.lanes.breach.length ? 'containment' : 'breach';
+        playCard(state, 'bot', card.uid, { laneName: lane }, { free: true });
+      } else if (card.type === 'action') {
+        const enemyTarget =
+          state.players.player.lanes.containment.find((u) => !u.shroud) ||
+          state.players.player.lanes.breach.find((u) => !u.shroud);
+        if (enemyTarget) {
+          playCard(state, 'bot', card.uid, { targetUid: enemyTarget.uid }, { free: true });
+        }
+      }
     }
   }
 }
@@ -210,7 +275,7 @@ export function useGenerator(state, playerId) {
   player.generatorCharges -= 1;
   player.generatorUsedThisTurn = true;
   player.tempMagicka += 1;
-  logEvent(state, `${player.name} активирует Резервный генератор (+1 Энергии).`);
+  logEvent(state, `${actorPhrase(player, playerId, 'активируете', 'активирует')} Резервный генератор (+1 Энергии).`);
   return true;
 }
 
@@ -218,27 +283,28 @@ export function startTurn(state, playerId) {
   if (state.winner) return;
   state.activePlayer = playerId;
   const player = state.players[playerId];
-  const enemy = state.players[playerId === 'player' ? 'bot' : 'player'];
+  const enemyId = playerId === 'player' ? 'bot' : 'player';
+  const enemy = state.players[enemyId];
 
   player.maxMagicka = Math.min(12, player.maxMagicka + 1);
   player.magicka = player.maxMagicka;
   player.tempMagicka = 0;
   player.generatorUsedThisTurn = false;
 
+  for (const sup of player.supports) {
+    sup.usedThisTurn = false;
+  }
+
   for (const laneName of ['containment', 'breach']) {
-    for (const unit of player.lanes[laneName]) {
+    for (const unit of [...player.lanes[laneName]]) {
       unit.exhausted = false;
       unit.tempAttack = 0;
-      if (laneName === 'breach') {
-        unit.cover = false;
-      }
+      unit.cover = false;
+      runUnitTriggers(state, playerId, laneName, unit, 'on_turn_start');
     }
-    // Эффект SCP-173: если напротив пусто, бьёт по Зоне активного игрока
-    for (const unit of enemy.lanes[laneName]) {
-      if (unit.id === 'scp_173' && !unit.silenced && player.lanes[laneName].length === 0) {
-        logEvent(state, `SCP-173 атакует из тени: -3 HP по Зоне «${player.name}».`);
-        damageSite(state, playerId, 3);
-      }
+    for (const unit of [...enemy.lanes[laneName]]) {
+      unit.tempAttack = 0;
+      runUnitTriggers(state, enemyId, laneName, unit, 'on_opponent_turn_start');
     }
   }
 
@@ -251,16 +317,35 @@ export function startTurn(state, playerId) {
 export function endTurn(state) {
   if (state.winner) return;
   const current = state.activePlayer;
+  const player = state.players[current];
+
+  for (const laneName of ['containment', 'breach']) {
+    for (const unit of [...player.lanes[laneName]]) {
+      runUnitTriggers(state, current, laneName, unit, 'on_turn_end');
+    }
+  }
+  runSupportTurnEndTriggers(state, current);
+  cleanupDeadUnits(state);
+
+  if (state.winner) return;
+
+  for (const pid of ['player', 'bot']) {
+    for (const laneName of ['containment', 'breach']) {
+      for (const unit of state.players[pid].lanes[laneName]) {
+        unit.tempAttack = 0;
+      }
+    }
+  }
+
   const next = current === 'player' ? 'bot' : 'player';
   if (next === 'player') state.turn += 1;
   logEvent(state, `Ход передан: ${state.players[next].name}.`);
   startTurn(state, next);
 }
 
-export function playCard(state, playerId, cardUid, laneName = 'containment', { free = false } = {}) {
+export function playCard(state, playerId, cardUid, target = 'containment', { free = false } = {}) {
   if (state.winner) return false;
   const player = state.players[playerId];
-  const enemy = state.players[playerId === 'player' ? 'bot' : 'player'];
   const idx = player.hand.findIndex((c) => c.uid === cardUid);
   if (idx === -1) return false;
 
@@ -269,44 +354,78 @@ export function playCard(state, playerId, cardUid, laneName = 'containment', { f
   const cost = isProtocolFree ? 0 : Number(card.cost || 0);
   if (!isProtocolFree && getAvailableEnergy(player) < cost) return false;
 
-  if (card.type === 'creature' && player.lanes[laneName].length >= LANE_LIMIT) {
-    return false;
-  }
+  const ctx = typeof target === 'string' ? { laneName: target } : { ...(target || {}) };
+  const laneName = ctx.laneName || 'containment';
 
-  player.hand.splice(idx, 1);
-  if (!isProtocolFree) spendEnergy(player, cost);
+  if (card.type === 'creature') {
+    if (player.lanes[laneName].length >= LANE_LIMIT) return false;
+    player.hand.splice(idx, 1);
+    if (!isProtocolFree) spendEnergy(player, cost);
 
-  const actorLabel = playerId === 'player' ? 'Вы' : player.name;
+    const unit = createUnitFromCard(card, laneName);
+    player.lanes[laneName].push(unit);
+    const laneLabel = laneName === 'breach' ? 'Зону прорыва' : 'Сектор сдерживания';
+    logEvent(state, `${actorPhrase(player, playerId, 'выставляете', 'выставляет')} ${unit.name} в ${laneLabel}.`);
+    runUnitTriggers(state, playerId, laneName, unit, 'on_summon');
+  } else if (card.type === 'support') {
+    if (player.supports.length >= SUPPORT_LIMIT) return false;
+    player.hand.splice(idx, 1);
+    if (!isProtocolFree) spendEnergy(player, cost);
 
-  if (card.type === 'action') {
-    const targetLane = enemy.lanes.containment.length > 0 ? 'containment' : 'breach';
-    const targetUnit = enemy.lanes[targetLane][0];
-    if (targetUnit) {
-      if (targetUnit.ward) {
-        targetUnit.ward = false;
-        logEvent(state, `${actorLabel} разыгрываете ${card.name} — Якорь реальности блокирует урон по ${targetUnit.name}.`);
+    card.charges = parseSupportCharges(card);
+    card.usedThisTurn = false;
+    card.passive = isPassiveSupport(card);
+    player.supports.push(card);
+    logEvent(state, `${actorPhrase(player, playerId, 'размещаете', 'размещает')} поддержку ${card.name} (${card.charges} зар.).`);
+  } else if (card.type === 'item') {
+    const found = ctx.targetUid ? findUnitByUid(state, ctx.targetUid) : null;
+    if (!found || found.ownerId !== playerId) return false;
+
+    player.hand.splice(idx, 1);
+    if (!isProtocolFree) spendEnergy(player, cost);
+
+    const targetUnit = found.unit;
+    targetUnit.attack += Number(card.attack || 0);
+    targetUnit.health += Number(card.health || 0);
+    targetUnit.maxHealth += Number(card.health || 0);
+
+    for (const kw of card.keywords || []) {
+      if (!targetUnit.keywords.includes(kw)) targetUnit.keywords.push(kw);
+      if (kw === 'ward') targetUnit.ward = true;
+    }
+
+    logEvent(
+      state,
+      `${actorPhrase(player, playerId, 'надеваете', 'надевает')} ${card.name} на ${targetUnit.name} (+${card.attack}/+${card.health}).`
+    );
+
+    for (const eff of card.effects || []) {
+      if (eff.trigger === 'on_equip') {
+        executeEffect(state, playerId, card, eff, { laneName: found.laneName, unit: targetUnit });
       } else {
-        targetUnit.health -= 2;
-        logEvent(state, `${actorLabel} разыгрываете ${card.name} (-2 HP по ${targetUnit.name}).`);
+        targetUnit.effects.push(structuredClone(eff));
       }
-    } else {
-      logEvent(state, `${actorLabel} разыгрываете ${card.name} (2 урона Зоне).`);
-      damageSite(state, enemy.id, 2);
+    }
+  } else if (card.type === 'action') {
+    const playEffects = (card.effects || []).filter((e) => e.trigger === 'on_play');
+    if (playEffects.length > 0) {
+      const found = ctx.targetUid ? findUnitByUid(state, ctx.targetUid) : null;
+      if (playEffects.some((e) => e.target === 'target_creature')) {
+        if (!found) return false;
+        if (found.ownerId !== playerId && found.unit.shroud) return false;
+      }
+    }
+
+    player.hand.splice(idx, 1);
+    if (!isProtocolFree) spendEnergy(player, cost);
+    logEvent(state, `${actorPhrase(player, playerId, 'разыгрываете', 'разыгрывает')} действие ${card.name}.`);
+
+    for (const eff of playEffects) {
+      executeEffect(state, playerId, card, eff, { ...ctx, sourceIsAction: true });
     }
     player.discard.push(card);
   } else {
-    const hasCharge = !card.silenced && card.keywords.includes('charge');
-    const health = Math.max(1, Number(card.health || 1));
-    const unit = {
-      ...card,
-      health,
-      maxHealth: health,
-      exhausted: !hasCharge,
-      cover: laneName === 'breach' && !card.silenced
-    };
-    player.lanes[laneName].push(unit);
-    const laneLabel = laneName === 'breach' ? 'Зону прорыва' : 'Сектор сдерживания';
-    logEvent(state, `${actorLabel} выставляете ${unit.name} в ${laneLabel}.`);
+    return false;
   }
 
   if (state.pendingProtocol?.cardUid === cardUid) {
