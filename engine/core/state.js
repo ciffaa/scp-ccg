@@ -1,5 +1,5 @@
 // engine/core/state.js
-// Чистое состояние игры и базовые переходы ходов (без DOM).
+// Чистое состояние игры, маллиган и базовые переходы ходов (без DOM).
 
 import {
   parseSupportCharges,
@@ -119,13 +119,14 @@ export function createPlayer(id, name, deck, hasGenerator, deckName = 'Своб�
   };
 }
 
-export function createGameState(catalog, { playerDeckDef = null, botDeckDef = null } = {}) {
+export function createGameState(catalog, { playerDeckDef = null, botDeckDef = null, skipMulligan = false } = {}) {
   const playerDeck = buildDeckFromDefinition(catalog, playerDeckDef, 'p');
   const botDeck = buildDeckFromDefinition(catalog, botDeckDef, 'bot');
 
   const state = {
     catalog: structuredClone(catalog),
     turn: 1,
+    phase: skipMulligan ? 'playing' : 'mulligan',
     activePlayer: 'player',
     winner: null,
     pendingProtocol: null,
@@ -138,8 +139,58 @@ export function createGameState(catalog, { playerDeckDef = null, botDeckDef = nu
 
   drawCards(state, 'player', 3, { emit: false });
   drawCards(state, 'bot', 4, { emit: false });
-  startTurn(state, 'player');
+
+  if (skipMulligan) {
+    startTurn(state, 'player');
+  }
   return state;
+}
+
+function mulliganHand(state, playerId, replaceUids) {
+  const player = state.players[playerId];
+  const targetHandSize = player.hand.length;
+  const toReplace = new Set(replaceUids);
+  const kept = [];
+  const returned = [];
+
+  for (const card of player.hand) {
+    if (toReplace.has(card.uid)) returned.push(card);
+    else kept.push(card);
+  }
+
+  if (returned.length === 0) return 0;
+
+  player.hand = kept;
+  for (let i = 0; i < returned.length && player.deck.length > 0; i++) {
+    player.hand.push(player.deck.pop());
+  }
+
+  player.deck.push(...returned);
+  player.deck = shuffle(player.deck);
+
+  while (player.hand.length < targetHandSize && player.deck.length > 0) {
+    player.hand.push(player.deck.pop());
+  }
+
+  return returned.length;
+}
+
+export function applyMulligan(state, playerReplaceUids = []) {
+  if (state.phase !== 'mulligan' || state.winner) return false;
+
+  const playerSwapped = mulliganHand(state, 'player', playerReplaceUids);
+  const botReplaceUids = state.players.bot.hand
+    .filter((c) => Number(c.cost || 0) >= 4)
+    .map((c) => c.uid);
+  const botSwapped = mulliganHand(state, 'bot', botReplaceUids);
+
+  state.phase = 'playing';
+  logEvent(
+    state,
+    `Пересдача руки: вы заменили ${playerSwapped} из 3, ИИ — ${botSwapped}.`
+  );
+  startTurn(state, 'player');
+  return true;
 }
 
 export function logEvent(state, text) {
@@ -290,7 +341,7 @@ export function spendEnergy(player, cost) {
 
 export function useGenerator(state, playerId) {
   const player = state.players[playerId];
-  if (state.activePlayer !== playerId || state.winner) return false;
+  if (state.phase !== 'playing' || state.activePlayer !== playerId || state.winner) return false;
   if (player.generatorCharges <= 0 || player.generatorUsedThisTurn) return false;
 
   player.generatorCharges -= 1;
@@ -336,7 +387,7 @@ export function startTurn(state, playerId) {
 }
 
 export function endTurn(state) {
-  if (state.winner) return;
+  if (state.phase !== 'playing' || state.winner) return;
   const current = state.activePlayer;
   const player = state.players[current];
 
@@ -365,7 +416,7 @@ export function endTurn(state) {
 }
 
 export function playCard(state, playerId, cardUid, target = 'containment', { free = false } = {}) {
-  if (state.winner) return false;
+  if (state.phase !== 'playing' || state.winner) return false;
   const player = state.players[playerId];
   const idx = player.hand.findIndex((c) => c.uid === cardUid);
   if (idx === -1) return false;
