@@ -1,8 +1,10 @@
-// sw.js — офлайн-кэш с приоритетом сети (network-first), чтобы обновления с GitHub Pages подтягивались сразу.
-const CACHE_NAME = 'scp-ccg-v4';
+// sw.js — офлайн-кэш с приоритетом сети (network-first).
+const CACHE_NAME = 'scp-ccg-v5';
 const PRECACHE_URLS = [
   './',
   './index.html',
+  './styles.css',
+  './app.js',
   './manifest.webmanifest',
   './icon.svg',
   './content/data/cards.json',
