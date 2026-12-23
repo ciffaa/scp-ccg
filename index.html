@@ -3,7 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-  <title>SCP ККИ — Этап 2</title>
+  <meta name="theme-color" content="#0f1216">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <title>SCP ККИ — Протокол Сдерживания</title>
   <style>
     :root {
       --bg: #0f1216;
@@ -50,7 +56,7 @@
     .player-bar {
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 4px;
     }
     .runes {
       display: flex;
@@ -198,6 +204,18 @@
       color: var(--text);
       background: rgba(255, 255, 255, 0.05);
     }
+    .deck-option {
+      background: var(--card);
+      border: 1px solid #3b4759;
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .deck-option.active {
+      border-color: var(--accent);
+    }
     .kw-box {
       background: var(--card);
       border-radius: 8px;
@@ -245,10 +263,12 @@
 <body>
   <div class="topbar">
     <strong id="turnInfo">Ход 1</strong>
-    <div class="row">
+    <div class="row" style="flex-wrap:wrap;">
       <button id="genBtn">Генератор: 3</button>
       <button id="endTurnBtn" class="primary">Конец хода</button>
+      <button id="decksBtn">Колоды</button>
       <button id="creditsBtn">Авторы</button>
+      <button id="installBtn" style="display:none;">Установить</button>
     </div>
   </div>
 
@@ -289,12 +309,21 @@
   <div class="supports-bar" id="playerSupports"></div>
 
   <div class="bar hint-row">
-    <span id="hintBar">Тапни карту в руке, поддержку или зелёное существо. Долгий тап или «i» — досье.</span>
+    <span id="hintBar">Тапни карту, поддержку или зелёное существо. Долгий тап / «i» — досье.</span>
     <button id="cancelBtn" style="display:none;">Отмена</button>
   </div>
 
   <div class="hand" id="hand"></div>
   <div class="log" id="log"></div>
+
+  <dialog id="deckDialog">
+    <h3 style="margin-top:0;">Выбор колоды (30 карт)</h3>
+    <p class="pill">ИИ автоматически возьмёт противоположную колоду.</p>
+    <div id="deckList" style="display:flex;flex-direction:column;gap:8px;margin-top:8px;"></div>
+    <div style="margin-top:12px;text-align:right;">
+      <button onclick="document.getElementById('deckDialog').close()">Закрыть</button>
+    </div>
+  </dialog>
 
   <dialog id="cardDialog">
     <div id="cardInspectorBody" style="display:flex;flex-direction:column;gap:10px;"></div>
@@ -305,7 +334,11 @@
 
   <dialog id="creditsDialog">
     <h3>Авторы и лицензия (CC BY-SA 3.0)</h3>
-    <p class="pill">Контент SCP распространяется под CC BY-SA 3.0. Код движка в /engine отделён от /content.</p>
+    <p class="pill">
+      Контент SCP (/content) распространяется под
+      <a href="./content/LICENSE-CONTENT.txt" target="_blank" rel="noopener">CC BY-SA 3.0</a>.
+      Код движка в /engine отделён от /content.
+    </p>
     <div id="creditsList" style="font-size:12px;max-height:55vh;overflow:auto;"></div>
     <div style="margin-top:10px;text-align:right;">
       <button onclick="document.getElementById('creditsDialog').close()">Закрыть</button>
@@ -320,6 +353,25 @@
     };
     window.addEventListener('error', (e) => showBootError(e.error || e.message));
     window.addEventListener('unhandledrejection', (e) => showBootError(e.reason));
+
+    // Регистрация Service Worker и кнопки установки PWA
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+    let deferredInstallPrompt = null;
+    const installBtn = document.getElementById('installBtn');
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      installBtn.style.display = 'inline-block';
+    });
+    installBtn.addEventListener('click', async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      installBtn.style.display = 'none';
+    });
 
     let createGameState, endTurn, playCard, useGenerator, getAvailableEnergy, logEvent, cleanupDeadUnits, LANE_LIMIT, RUNE_THRESHOLDS;
     let canAttackTarget, resolveAttack, getEffectiveAttack;
@@ -339,9 +391,9 @@
 
     const ATTRIBUTE_META = {
       keter: { label: 'Кетер', color: '#e05252' },
-      science: { label: 'Таумиэль / Наука', color: '#4b8fe2' },
+      science: { label: 'Наука', color: '#4b8fe2' },
       foundation: { label: 'Фонд и МОГ', color: '#e0a82e' },
-      euclid: { label: 'Евклид / Повстанцы', color: '#38a169' },
+      euclid: { label: 'Евклид', color: '#38a169' },
       safe: { label: 'Сдерживание', color: '#9b6be8' }
     };
 
@@ -408,6 +460,41 @@
     function formatKeywords(unit, includeState = false) {
       const labels = collectKeywordCodes(unit, includeState).map((k) => KEYWORD_LABELS[k] || k);
       return labels.join(' · ') || 'без тегов';
+    }
+
+    let catalog = [];
+    let decks = [];
+
+    const [cardsRes, decksRes] = await Promise.all([
+      fetch('./content/data/cards.json', { cache: 'no-store' }),
+      fetch('./content/data/decks.json', { cache: 'no-store' }).catch(() => null)
+    ]);
+    if (cardsRes.ok) catalog = await cardsRes.json();
+    if (decksRes && decksRes.ok) {
+      const loadedDecks = await decksRes.json();
+      if (Array.isArray(loadedDecks)) decks = loadedDecks;
+    }
+
+    let selectedDeckId = decks[0]?.id || null;
+    let state = null;
+    let selectedHandUid = null;
+    let selectedAttacker = null;
+    let selectedSupportUid = null;
+
+    function clearSelection() {
+      selectedHandUid = null;
+      selectedAttacker = null;
+      selectedSupportUid = null;
+    }
+
+    function startNewMatch(deckId = selectedDeckId) {
+      selectedDeckId = deckId;
+      const playerDeckDef = decks.find((d) => d.id === deckId) || decks[0] || null;
+      const botDeckDef = decks.find((d) => d.id !== playerDeckDef?.id) || playerDeckDef || null;
+      state = createGameState(catalog, { playerDeckDef, botDeckDef });
+      clearSelection();
+      logEvent(state, `Матч: «${state.players.player.deckName}» против «${state.players.bot.deckName}».`);
+      render();
     }
 
     function openInspector(item, isOnBoard = false) {
@@ -509,23 +596,6 @@
           longPressFired = false;
         }
       }, true);
-    }
-
-    let catalog = [];
-    const res = await fetch('./content/data/cards.json', { cache: 'no-store' });
-    if (res.ok) {
-      catalog = await res.json();
-    }
-
-    let state = createGameState(catalog);
-    let selectedHandUid = null;
-    let selectedAttacker = null;
-    let selectedSupportUid = null;
-
-    function clearSelection() {
-      selectedHandUid = null;
-      selectedAttacker = null;
-      selectedSupportUid = null;
     }
 
     function getSelectedHandCard() {
@@ -644,6 +714,7 @@
           <strong>${esc(player.name)}: ${player.hp} HP</strong>
           <span>⚡ ${getAvailableEnergy(player)}/${player.maxMagicka}</span>
         </div>
+        <div class="pill">${esc(player.deckName)}</div>
         <div class="runes" title="Уровни тревоги">${runesHtml}</div>
         <div class="pill">Рука ${player.hand.length} · Кол. ${player.deck.length} · Арх. ${player.discard.length}</div>
       `;
@@ -929,6 +1000,38 @@
       document.getElementById('log').innerHTML = state.log.map((line) => `<div>• ${esc(line)}</div>`).join('');
     }
 
+    document.getElementById('decksBtn').onclick = () => {
+      const list = document.getElementById('deckList');
+      list.innerHTML = '';
+      decks.forEach((d) => {
+        const total = (d.cards || []).reduce((sum, item) => sum + Number(item.count || 0), 0);
+        const badges = (d.attributes || []).map((code) => {
+          const meta = ATTRIBUTE_META[code] || { label: code, color: '#7f8c9a' };
+          return `<span class="attr-badge" style="--attr:${meta.color};">${esc(meta.label)}</span>`;
+        }).join(' ');
+        const isCurrent = d.id === selectedDeckId;
+        const box = document.createElement('div');
+        box.className = `deck-option ${isCurrent ? 'active' : ''}`;
+        box.innerHTML = `
+          <div class="row">
+            <strong>${esc(d.name)}</strong>
+            <span class="pill">${total} карт</span>
+          </div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;">${badges}</div>
+          <div class="pill">${esc(d.description || '')}</div>
+          <div style="text-align:right;">
+            <button class="${isCurrent ? '' : 'primary'}">${isCurrent ? 'Перезапустить этой колодой' : 'Играть этой колодой'}</button>
+          </div>
+        `;
+        box.querySelector('button').onclick = () => {
+          document.getElementById('deckDialog').close();
+          startNewMatch(d.id);
+        };
+        list.appendChild(box);
+      });
+      document.getElementById('deckDialog').showModal();
+    };
+
     document.getElementById('cancelBtn').onclick = () => {
       clearSelection();
       render();
@@ -947,9 +1050,7 @@
 
     document.getElementById('endTurnBtn').onclick = () => {
       if (state.winner) {
-        state = createGameState(catalog);
-        clearSelection();
-        render();
+        startNewMatch(selectedDeckId);
         return;
       }
       clearSelection();
@@ -971,8 +1072,7 @@
       document.getElementById('creditsDialog').showModal();
     };
 
-    logEvent(state, 'Этап 2 загружен: инспектор карт, цвета 5 атрибутов и шкала Уровней тревоги активны.');
-    render();
+    startNewMatch(selectedDeckId);
   </script>
 </body>
 </html>
