@@ -51,6 +51,19 @@ const TOKEN_TEMPLATES = {
     keywords: ['charge'],
     text: 'Рывок.',
     effects: []
+  },
+  scp_610: {
+    id: 'token_scp_610_spawn',
+    name: 'Заражённый SCP-610',
+    type: 'creature',
+    attributes: ['keter'],
+    rarity: 'common',
+    cost: 1,
+    attack: 1,
+    health: 1,
+    keywords: [],
+    text: 'Порождение Ненавидящей плоти.',
+    effects: []
   }
 };
 
@@ -223,6 +236,16 @@ export function executeEffect(state, ownerId, source, effect, ctx = {}) {
     }
 
     case 'silence': {
+      if (effect.target === 'target_creature') {
+        const found = ctx.targetUid ? findUnitByUid(state, ctx.targetUid) : null;
+        if (!found) return false;
+        if (ctx.sourceIsAction && found.ownerId !== ownerId && found.unit.shroud) {
+          logEvent(state, `${found.unit.name} защищён от вражеских действий.`);
+          return false;
+        }
+        silenceUnit(state, found.unit);
+        return true;
+      }
       if (effect.target === 'random_enemy_creature') {
         const allEnemies = [...enemy.lanes.containment, ...enemy.lanes.breach];
         if (!allEnemies.length) return false;
@@ -239,6 +262,12 @@ export function executeEffect(state, ownerId, source, effect, ctx = {}) {
         return true;
       }
       return false;
+    }
+
+    case 'draw': {
+      drawCards(state, ownerId, value);
+      logEvent(state, `${source.name}: добор карт (+${value}) для «${owner.name}».`);
+      return true;
     }
 
     case 'buff_stats_and_ward': {
