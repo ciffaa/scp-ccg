@@ -45,6 +45,18 @@
       font-size: 13px;
       border: 1px solid #2b3442;
     }
+    .protocol-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(224, 168, 46, 0.16);
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12px;
+    }
+    .protocol-banner.active { display: flex; }
     .lanes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .lane {
       background: var(--panel);
@@ -72,7 +84,7 @@
       padding-bottom: 6px;
     }
     .card {
-      flex: 0 0 132px;
+      flex: 0 0 138px;
       background: var(--card);
       border: 1px solid #3b4759;
       border-radius: 10px;
@@ -96,6 +108,7 @@
       font-size: 12px;
       cursor: pointer;
     }
+    button:disabled { opacity: 0.45; cursor: default; }
     button.primary { background: var(--accent); color: #111; border-color: var(--accent); font-weight: 700; }
     .log {
       background: var(--panel);
@@ -103,7 +116,7 @@
       padding: 8px 10px;
       font-size: 11px;
       color: var(--muted);
-      max-height: 96px;
+      max-height: 110px;
       overflow-y: auto;
     }
     dialog {
@@ -129,6 +142,11 @@
   <div class="bars">
     <div class="bar" id="botBar">ИИ: 30 HP</div>
     <div class="bar" id="playerBar">Вы: 30 HP</div>
+  </div>
+
+  <div class="protocol-banner" id="protocolBanner">
+    <span id="protocolText">Сработал Протокол: выберите карту для бесплатного розыгрыша.</span>
+    <button id="selectProtocolBtn" class="primary">Выбрать</button>
   </div>
 
   <div class="lanes">
@@ -167,8 +185,47 @@
   </dialog>
 
   <script type="module">
-    import { createGameState, endTurn, playCard, useGenerator, getAvailableEnergy, logEvent } from './engine/core/state.js';
+    import {
+      createGameState,
+      endTurn,
+      playCard,
+      useGenerator,
+      getAvailableEnergy,
+      logEvent,
+      cleanupDeadUnits
+    } from './engine/core/state.js';
     import { canAttackTarget, resolveAttack, getEffectiveAttack } from './engine/core/combat.js';
+
+    const KEYWORD_LABELS = {
+      guard: 'Охрана',
+      lethal: 'Мем-угроза',
+      ward: 'Якорь реальности',
+      silence: 'Амнезиак',
+      breakthrough: 'Прорыв',
+      drain: 'Поглощение',
+      protocol: 'Протокол',
+      charge: 'Рывок',
+      last_gasp: 'Нарушение',
+      cover: 'Укрытие'
+    };
+
+    const TYPE_LABELS = {
+      creature: 'Существо',
+      action: 'Действие',
+      item: 'Снаряжение',
+      support: 'Поддержка'
+    };
+
+    function formatKeywords(unit, includeState = false) {
+      const list = [];
+      if (includeState && unit.ward) list.push(KEYWORD_LABELS.ward);
+      if (includeState && unit.cover) list.push(KEYWORD_LABELS.cover);
+      for (const kw of unit.keywords || []) {
+        const label = KEYWORD_LABELS[kw] || kw;
+        if (!list.includes(label)) list.push(label);
+      }
+      return list.join(' · ') || 'без тегов';
+    }
 
     const FALLBACK_CARDS = [
       { id: 'scp_173', name: 'SCP-173', type: 'creature', rarity: 'unique', cost: 4, attack: 3, health: 4, keywords: ['lethal'], attribution: { originalAuthor: 'Moto42', sourceUrl: 'https://scp-wiki.wikidot.com/scp-173' } },
@@ -218,6 +275,7 @@
             }
           }
         }
+        cleanupDeadUnits(state);
         endTurn(state);
       }
     }
@@ -227,12 +285,10 @@
       const ready = owner === 'player' && state.activePlayer === 'player' && !unit.exhausted && getEffectiveAttack(unit) > 0;
       const isSel = selectedAttacker?.uid === unit.uid;
       el.className = `unit ${owner === 'bot' ? 'enemy' : ''} ${ready ? 'ready' : ''} ${isSel ? 'selected' : ''}`;
-      const tags = [
-        unit.ward ? 'Якорь' : '',
-        unit.cover ? 'Укрытие' : '',
-        ...(unit.keywords || []).filter((k) => k === 'guard' || k === 'lethal' || k === 'drain' || k === 'breakthrough')
-      ].filter(Boolean).join(' · ');
-      el.innerHTML = `<div class="row"><strong>${unit.name}</strong><span>${getEffectiveAttack(unit)}/${unit.health}</span></div><div class="pill">${tags || '—'}</div>`;
+      el.innerHTML = `
+        <div class="row"><strong>${unit.name}</strong><span>${getEffectiveAttack(unit)}/${Math.max(0, unit.health)}</span></div>
+        <div class="pill">${formatKeywords(unit, true)}</div>
+      `;
 
       el.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -253,6 +309,7 @@
     }
 
     function render() {
+      cleanupDeadUnits(state);
       const p = state.players.player;
       const b = state.players.bot;
 
@@ -264,9 +321,25 @@
       document.getElementById('botBar').textContent =
         `ИИ: ${b.hp} HP · Энергия ${getAvailableEnergy(b)}/${b.maxMagicka} · Рука ${b.hand.length}`;
 
+      const protoBanner = document.getElementById('protocolBanner');
+      const protoCard = state.pendingProtocol
+        ? p.hand.find((c) => c.uid === state.pendingProtocol.cardUid)
+        : null;
+      if (protoCard) {
+        protoBanner.classList.add('active');
+        document.getElementById('protocolText').textContent =
+          `Протокол готов: ${protoCard.name} можно разыграть бесплатно (0 Энергии).`;
+      } else {
+        state.pendingProtocol = null;
+        protoBanner.classList.remove('active');
+      }
+
       const genBtn = document.getElementById('genBtn');
       genBtn.textContent = `Генератор: ${p.generatorCharges}`;
-      genBtn.disabled = p.generatorCharges <= 0 || p.generatorUsedThisTurn || state.activePlayer !== 'player';
+      genBtn.disabled = p.generatorCharges <= 0 || p.generatorUsedThisTurn || state.activePlayer !== 'player' || Boolean(state.winner);
+
+      const endBtn = document.getElementById('endTurnBtn');
+      endBtn.textContent = state.winner ? 'Новая партия' : 'Конец хода';
 
       for (const [owner, obj] of [['player', p], ['bot', b]]) {
         for (const lane of ['containment', 'breach']) {
@@ -289,12 +362,13 @@
       handEl.innerHTML = '';
       p.hand.forEach((card) => {
         const isProto = state.pendingProtocol?.cardUid === card.uid;
+        const displayHealth = card.type === 'creature' ? Math.max(1, Number(card.health || 1)) : 0;
         const el = document.createElement('div');
         el.className = `card ${selectedHandUid === card.uid ? 'selected' : ''} ${isProto ? 'protocol' : ''}`;
         el.innerHTML = `
           <div class="row"><strong>${card.name}</strong><span>${isProto ? '0*' : card.cost}</span></div>
-          <div class="pill">${card.type === 'creature' ? `${card.attack}/${card.health}` : card.type}</div>
-          <div class="pill">${(card.keywords || []).join(', ') || 'без тегов'}</div>
+          <div class="pill">${card.type === 'creature' ? `${card.attack}/${displayHealth}` : (TYPE_LABELS[card.type] || card.type)}</div>
+          <div class="pill">${formatKeywords(card, false)}</div>
         `;
         el.onclick = () => {
           selectedAttacker = null;
@@ -313,6 +387,13 @@
 
       document.getElementById('log').innerHTML = state.log.map((line) => `<div>• ${line}</div>`).join('');
     }
+
+    document.getElementById('selectProtocolBtn').onclick = () => {
+      if (!state.pendingProtocol) return;
+      selectedAttacker = null;
+      selectedHandUid = state.pendingProtocol.cardUid;
+      render();
+    };
 
     document.getElementById('genBtn').onclick = () => {
       if (useGenerator(state, 'player')) render();
