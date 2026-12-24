@@ -26,6 +26,30 @@ body {
   min-height: 100dvh;
 }
 
+.ai-toast {
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  transform: translate(-50%, -14px);
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0;
+  max-width: 92vw;
+  width: 320px;
+  background: rgba(18, 23, 31, 0.96);
+  border: 1px solid #48566b;
+  border-left: 4px solid var(--attr, var(--accent));
+  border-radius: 10px;
+  padding: 8px 10px;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.ai-toast.visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
 .topbar {
   display: flex;
   justify-content: space-between;
@@ -68,6 +92,61 @@ body {
   display: flex;
   flex-direction: column;
   gap: 4px;
+}
+
+.deck-back-mini {
+  display: inline-block;
+  width: 9px;
+  height: 12px;
+  border-radius: 2px;
+  border: 1px solid var(--accent);
+  background: linear-gradient(145deg, #252f3f, #11161e);
+  box-shadow: 1px 1px 0 #394659;
+  vertical-align: -2px;
+  margin-right: 3px;
+}
+
+/* Полоса рубашек карт в руке ИИ */
+.bot-hand {
+  background: var(--panel);
+  border: 1px solid #283240;
+  border-radius: 10px;
+  padding: 5px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+}
+
+.bot-hand-cards {
+  display: flex;
+  align-items: center;
+  padding: 2px 2px 2px 6px;
+}
+
+.card-back {
+  position: relative;
+  width: 24px;
+  height: 34px;
+  margin-left: -6px;
+  border-radius: 5px;
+  border: 1px solid #48566b;
+  background:
+    radial-gradient(circle at center, rgba(224, 168, 46, 0.75) 0 2px, transparent 3px),
+    radial-gradient(circle at center, transparent 4px, rgba(224, 168, 46, 0.35) 5px, transparent 6px),
+    linear-gradient(155deg, #252e3d 0%, #121720 100%);
+  box-shadow: -1px 2px 5px rgba(0, 0, 0, 0.45);
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.card-back:first-child { margin-left: 0; }
+
+.card-back.ai-playing {
+  z-index: 5;
+  transform: translateY(7px) scale(1.18);
+  border-color: var(--accent);
+  box-shadow: 0 0 12px rgba(224, 168, 46, 0.75);
 }
 
 .runes { display: flex; gap: 4px; flex-wrap: wrap; }
@@ -125,6 +204,53 @@ body {
   outline-offset: -2px;
 }
 
+/* Подсветка телеграфа действий ИИ */
+.unit.ai-attacking,
+.support-chip.ai-attacking {
+  outline: 2px solid #ff6b6b;
+  border-color: #ff6b6b;
+  box-shadow: 0 0 14px rgba(217, 72, 72, 0.55);
+  transform: translateY(4px) scale(1.02);
+  z-index: 4;
+}
+
+.unit.ai-target,
+.bar.ai-target,
+.lane.ai-target,
+.supports-bar.ai-target {
+  outline: 2px solid #ff5757;
+  outline-offset: -2px;
+  box-shadow: 0 0 14px rgba(217, 72, 72, 0.45) inset;
+  animation: aiTargetPulse 0.6s ease-in-out infinite alternate;
+}
+
+.ai-tag {
+  display: inline-block;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  padding: 1px 5px;
+  border-radius: 4px;
+  margin-top: 4px;
+}
+
+.ai-tag.atk {
+  background: rgba(217, 72, 72, 0.25);
+  border: 1px solid #ff6b6b;
+  color: #ffb8b8;
+}
+
+.ai-tag.tgt {
+  background: rgba(224, 168, 46, 0.24);
+  border: 1px solid var(--accent);
+  color: #ffe299;
+}
+
+@keyframes aiTargetPulse {
+  from { box-shadow: 0 0 8px rgba(217, 72, 72, 0.3) inset; }
+  to { box-shadow: 0 0 18px rgba(217, 72, 72, 0.65) inset; }
+}
+
 .support-chip {
   background: var(--card);
   border: 1px solid #48566b;
@@ -138,6 +264,7 @@ body {
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
 }
 
 .support-chip.ready {
@@ -160,6 +287,7 @@ body {
   padding: 8px;
   border: 1px solid #283240;
   min-height: 116px;
+  transition: outline-color 0.16s ease, box-shadow 0.16s ease;
 }
 
 .lane h3 {
@@ -183,7 +311,7 @@ body {
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
-  transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
 }
 
 .unit.ready {
@@ -202,9 +330,7 @@ body {
   border-left-color: var(--attr, #7f8c9a);
 }
 
-.unit.silenced {
-  opacity: 0.82;
-}
+.unit.silenced { opacity: 0.82; }
 
 .unit-stats {
   display: inline-flex;
@@ -291,9 +417,7 @@ body {
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.32);
 }
 
-.card.unplayable {
-  opacity: 0.66;
-}
+.card.unplayable { opacity: 0.66; }
 
 .card.selected {
   border-color: var(--accent);
@@ -335,9 +459,7 @@ body {
   padding: 9px 11px;
 }
 
-.card-art.inspector-frame.has-img {
-  height: 185px;
-}
+.card-art.inspector-frame.has-img { height: 185px; }
 
 .card-art img {
   position: absolute;
@@ -357,9 +479,7 @@ body {
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
 }
 
-.inspector-frame .art-code {
-  font-size: 20px;
-}
+.inspector-frame .art-code { font-size: 20px; }
 
 .art-footer {
   display: flex;
@@ -411,7 +531,6 @@ body {
 
 .card-desc { font-size: 10px; color: #c4ced9; line-height: 1.28; }
 
-/* Всплывающие эффекты и боевые анимации */
 .float-fx {
   position: absolute;
   right: 10px;
@@ -433,7 +552,7 @@ body {
 .float-fx.info { color: #8cc4ff; border: 1px solid #4b8fe2; }
 .float-fx.warn { color: #ffd670; border: 1px solid #e0a82e; top: 24px; }
 
-.anim-summon { animation: summonPop 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.15); }
+.anim-summon { animation: summonPop 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.15); }
 .anim-hit { animation: hitShake 0.34s ease; }
 .anim-heal { animation: healPulse 0.45s ease; }
 .anim-ward { animation: wardFlash 0.4s ease; }
@@ -441,7 +560,7 @@ body {
 .anim-attack { animation: attackLunge 0.24s ease; }
 
 @keyframes summonPop {
-  0% { opacity: 0; transform: scale(0.88) translateY(6px); }
+  0% { opacity: 0; transform: scale(0.86) translateY(-10px); }
   100% { opacity: 1; transform: scale(1) translateY(0); }
 }
 
