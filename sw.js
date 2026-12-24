@@ -1,5 +1,5 @@
 // sw.js — офлайн-кэш с приоритетом сети (network-first).
-const CACHE_NAME = 'scp-ccg-v10';
+const CACHE_NAME = 'scp-ccg-v11';
 const PRECACHE_URLS = [
   './',
   './index.html',
