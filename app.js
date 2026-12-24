@@ -171,7 +171,7 @@ function collectKeywordCodes(unit, includeState = false) {
 
 function renderKeywordTagsHtml(unit) {
   const codes = collectKeywordCodes(unit, true);
-  if (!codes.length) return '<div class="pill" style="margin-top:3px;">без тегов</div>';
+  if (!codes.length) return '<div class="pill" style="margin-top:2px;">без тегов</div>';
   return `<div class="kw-tags">${codes
     .map((k) => `<span class="kw-tag kw-${esc(k)}">${esc(KEYWORD_BADGES[k] || KEYWORD_LABELS[k] || k)}</span>`)
     .join('')}</div>`;
@@ -251,7 +251,7 @@ function showAiToast(label, cardOrSup, subtitle = '') {
       <span class="pill" style="color:var(--accent);font-weight:700;">${esc(label)}</span>
       <span class="nowrap" style="font-size:11px;color:#ffe08a;">⚡ ${cardOrSup.cost ?? 0}</span>
     </div>
-    <strong style="font-size:13px;">${esc(cardOrSup.name)}</strong>
+    <strong style="font-size:12px;">${esc(cardOrSup.name)}</strong>
     <div class="pill" style="margin-top:2px;color:#c8d2de;">${esc(subtitle || formatShortDesc(cardOrSup))}</div>
   `;
   el.classList.add('visible');
@@ -347,7 +347,6 @@ async function runBotTurnAnimated() {
   const ctx = createBotTurnContext();
 
   try {
-    // Короткая пауза после передачи хода, чтобы было видно добор карты ИИ
     await delay(420);
     if (token !== botTurnToken || !state || state.winner) return;
 
@@ -464,7 +463,7 @@ function renderMulliganDialog() {
     el.innerHTML = `
       <div class="row">
         <strong>${esc(card.name)}</strong>
-        <div class="row" style="gap:6px;flex-shrink:0;">
+        <div class="row" style="gap:5px;flex-shrink:0;">
           <span class="nowrap">⚡ ${card.cost}</span>
           <span class="mulligan-badge">${marked ? 'Заменить' : 'Оставить'}</span>
           <button type="button" class="info-btn" aria-label="Досье карты">i</button>
@@ -691,7 +690,7 @@ function renderBotHand(bot) {
     : '<span class="pill">пусто</span>';
 
   box.innerHTML = `
-    <span class="pill">Рука ИИ (${bot.hand.length}):</span>
+    <span class="pill nowrap">Рука ИИ (${bot.hand.length})</span>
     <div class="bot-hand-cards">${cardsHtml}</div>
   `;
 }
@@ -706,13 +705,13 @@ function renderPlayerBar(barId, player, isTargetable = false, hpDelta = 0, runeB
 
   el.innerHTML = `
     <div class="row">
-      <strong>${esc(player.name)}: ${player.hp} HP</strong>
+      <strong class="nowrap">${esc(player.name)}: ${player.hp}</strong>
       <span class="nowrap">⚡ ${getAvailableEnergy(player)}/${player.maxMagicka}</span>
     </div>
     <div class="pill">${esc(player.deckName)}</div>
     <div class="runes" title="Уровни тревоги">${runesHtml}</div>
-    <div class="pill">Рука ${player.hand.length} · <span class="deck-back-mini"></span>Кол. ${player.deck.length} · Арх. ${player.discard.length}</div>
-    ${isAiTarget ? '<div><span class="ai-tag tgt">🎯 ИИ АТАКУЕТ ЗОНУ</span></div>' : ''}
+    <div class="pill nowrap">Р ${player.hand.length} · <span class="deck-back-mini"></span>К ${player.deck.length} · А ${player.discard.length}</div>
+    ${isAiTarget ? '<span class="ai-tag tgt">🎯 ИИ АТАКУЕТ</span>' : ''}
   `;
 
   if (hpDelta < 0) {
@@ -746,17 +745,17 @@ function renderUnit(unit, owner, lane, fx = null) {
     (aiTelegraph?.type === 'activate_support' && aiTelegraph.targetCtx?.targetUid === unit.uid);
 
   const aiBadge = isAiAttacker
-    ? '<div><span class="ai-tag atk">⚔ АТАКУЕТ</span></div>'
+    ? '<span class="ai-tag atk">⚔ АТАКА</span>'
     : isAiTarget
-      ? '<div><span class="ai-tag tgt">🎯 ЦЕЛЬ ИИ</span></div>'
+      ? '<span class="ai-tag tgt">🎯 ЦЕЛЬ</span>'
       : '';
 
   el.style.setProperty('--attr', attr.color);
   el.className = `unit ${owner === 'bot' ? 'enemy' : ''} ${ready ? 'ready' : ''} ${isSel ? 'selected' : ''} ${targetable ? 'targetable' : ''} ${isAiAttacker ? 'ai-attacking' : ''} ${isAiTarget ? 'ai-target' : ''} ${unit.silenced ? 'silenced' : ''} ${fx?.anim || ''}`;
   el.innerHTML = `
     <div class="row">
-      <strong style="line-height:1.2;">${esc(unit.name)}</strong>
-      <div class="row" style="gap:4px;flex-shrink:0;">
+      <strong title="${esc(unit.name)}">${esc(unit.name)}</strong>
+      <div class="row" style="gap:3px;flex-shrink:0;">
         <span class="unit-stats">
           <span class="stat-atk ${atkBuffed ? 'buffed' : ''}">${atk}</span>/<span class="stat-hp ${hpDamaged ? 'damaged' : ''}">${hp}</span>
         </span>
@@ -830,10 +829,10 @@ function renderSupports(ownerId, containerId) {
   const isAiDropSupport = ownerId === 'bot' && aiTelegraph?.type === 'play_card' && aiTelegraph.card?.type === 'support';
 
   box.className = `supports-bar ${canDropSupport ? 'targetable' : ''} ${isAiDropSupport ? 'ai-target' : ''}`;
-  box.innerHTML = `<span class="pill">${ownerId === 'player' ? 'Ваши поддержки:' : 'Поддержки ИИ:'}</span>`;
+  box.innerHTML = `<span class="pill">${ownerId === 'player' ? 'Поддержки:' : 'Поддержки ИИ:'}</span>`;
 
   if (owner.supports.length === 0) {
-    box.innerHTML += `<span class="pill">${canDropSupport ? 'тапни сюда, чтобы разместить' : 'нет'}</span>`;
+    box.innerHTML += `<span class="pill">${canDropSupport ? 'тапни сюда' : 'нет'}</span>`;
   }
 
   owner.supports.forEach((sup) => {
@@ -846,7 +845,7 @@ function renderSupports(ownerId, containerId) {
     chip.style.setProperty('--attr', attr.color);
     chip.className = `support-chip ${ready ? 'ready' : ''} ${isSel ? 'selected' : ''} ${isAiActivating ? 'ai-attacking' : ''}`;
     chip.innerHTML = `
-      <span>${esc(sup.name)} · ${sup.passive ? 'авто ' : '⚡'}${sup.charges}</span>
+      <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(sup.name)} · ${sup.passive ? 'авто ' : '⚡'}${sup.charges}</span>
       <button type="button" class="info-btn" aria-label="Досье поддержки">i</button>
     `;
 
@@ -896,37 +895,37 @@ function updateHint() {
 
   if (state.winner) {
     hint.textContent = state.winner === 'player'
-      ? 'Объект сдержан — победа! Нажми «Новая партия» для реванша.'
-      : 'Прорыв содержания — поражение. Нажми «Новая партия» для реванша.';
+      ? 'Победа! Нажми «Новая» для реванша.'
+      : 'Поражение. Нажми «Новая» для реванша.';
   } else if (aiTelegraph) {
     if (aiTelegraph.type === 'attack') {
       const tgt = aiTelegraph.targetType === 'site'
         ? 'вашу Зону'
         : (aiTelegraph.targetUnit?.name || 'ваше существо');
-      hint.textContent = `ИИ атакует: ${aiTelegraph.attacker?.name} → ${tgt}.`;
+      hint.textContent = `ИИ: ${aiTelegraph.attacker?.name} → ${tgt}`;
     } else if (aiTelegraph.type === 'play_card') {
-      hint.textContent = `ИИ разыгрывает ${aiTelegraph.card?.name}...`;
+      hint.textContent = `ИИ разыгрывает: ${aiTelegraph.card?.name}`;
     } else if (aiTelegraph.type === 'activate_support') {
-      hint.textContent = `ИИ активирует ${aiTelegraph.support?.name}...`;
+      hint.textContent = `Поддержка ИИ: ${aiTelegraph.support?.name}`;
     }
   } else if (botBusy || state.activePlayer === 'bot') {
     hint.textContent = 'Ход ИИ Фонда...';
   } else if (state.phase === 'mulligan') {
     hint.textContent = 'Выберите стартовые карты для замены.';
   } else if (handCard) {
-    if (handCard.type === 'creature') hint.textContent = `Тапни свою линию, чтобы выставить ${handCard.name}.`;
-    else if (handCard.type === 'support') hint.textContent = `Тапни панель «Ваши поддержки», чтобы разместить ${handCard.name}.`;
-    else if (handCard.type === 'item') hint.textContent = `Тапни своё существо на столе, чтобы надеть ${handCard.name}.`;
-    else if (handCard.type === 'action') hint.textContent = `Тапни цель на столе для действия ${handCard.name}.`;
+    if (handCard.type === 'creature') hint.textContent = `Выбери линию: ${handCard.name}`;
+    else if (handCard.type === 'support') hint.textContent = `Тапни панель «Поддержки»: ${handCard.name}`;
+    else if (handCard.type === 'item') hint.textContent = `Выбери своё существо: ${handCard.name}`;
+    else if (handCard.type === 'action') hint.textContent = `Выбери цель на столе: ${handCard.name}`;
   } else if (sup) {
     const mode = getSupportTargetMode(sup);
-    if (mode === 'friendly_lane') hint.textContent = `Тапни свою линию для активации ${sup.name}.`;
-    else if (mode === 'friendly_creature') hint.textContent = `Тапни своё существо для активации ${sup.name}.`;
-    else if (mode === 'any_creature') hint.textContent = `Тапни любое существо на столе для активации ${sup.name}.`;
+    if (mode === 'friendly_lane') hint.textContent = `Выбери свою линию: ${sup.name}`;
+    else if (mode === 'friendly_creature') hint.textContent = `Выбери своё существо: ${sup.name}`;
+    else if (mode === 'any_creature') hint.textContent = `Выбери любое существо: ${sup.name}`;
   } else if (selectedAttacker) {
-    hint.textContent = 'Тапни врага на той же линии или панель «ИИ» для атаки Зоны.';
+    hint.textContent = 'Выбери врага на линии или панель «ИИ Фонда»';
   } else {
-    hint.textContent = 'Тапни карту, поддержку или зелёное существо. Долгий тап / «i» — досье.';
+    hint.textContent = 'Тапни карту / зелёного юнита. «i» — досье.';
   }
 }
 
@@ -937,10 +936,10 @@ function render() {
   const diff = computeVisualDiff(state, prevSnapshot);
 
   document.getElementById('turnInfo').textContent = state.winner
-    ? `Победитель: ${state.players[state.winner].name}`
+    ? (state.winner === 'player' ? 'Победа!' : 'Победил ИИ')
     : state.phase === 'mulligan'
-      ? 'Пересдача руки'
-      : `Ход ${state.turn} · ${state.activePlayer === 'player' ? 'Ваш ход' : 'Ход ИИ'}`;
+      ? 'Пересдача'
+      : `Ход ${state.turn} · ${state.activePlayer === 'player' ? 'Ваш' : 'ИИ'}`;
 
   const canHitBotSite = Boolean(
     !botBusy && selectedAttacker && canAttackTarget(state, 'player', selectedAttacker.lane, selectedAttacker.uid, 'site')
@@ -958,7 +957,7 @@ function render() {
   if (protoCard) {
     protoBanner.classList.add('active');
     document.getElementById('protocolText').textContent =
-      `Протокол готов: ${protoCard.name} можно разыграть за 0 Энергии.`;
+      `Протокол: ${protoCard.name} за 0 Энергии!`;
   } else {
     state.pendingProtocol = null;
     protoBanner.classList.remove('active');
@@ -969,7 +968,7 @@ function render() {
   genBtn.disabled = botBusy || state.phase !== 'playing' || p.generatorCharges <= 0 || p.generatorUsedThisTurn || state.activePlayer !== 'player' || Boolean(state.winner);
 
   const endTurnBtn = document.getElementById('endTurnBtn');
-  endTurnBtn.textContent = state.winner ? 'Новая партия' : (botBusy ? 'Ход ИИ...' : 'Конец хода');
+  endTurnBtn.textContent = state.winner ? 'Новая' : (botBusy ? 'ИИ...' : 'Конец хода');
   endTurnBtn.disabled = state.phase !== 'playing' || (botBusy && !state.winner);
 
   renderSupports('bot', 'botSupports');
@@ -1030,10 +1029,10 @@ function render() {
 
     const topRow = document.createElement('div');
     topRow.className = 'row';
-    topRow.style.alignItems = 'flex-start';
+    topRow.style.alignItems = 'center';
     topRow.innerHTML = `
-      <strong style="line-height:1.2;">${esc(card.name)}</strong>
-      <div class="row" style="gap:4px;flex-shrink:0;">
+      <strong title="${esc(card.name)}" style="line-height:1.15;">${esc(card.name)}</strong>
+      <div class="row" style="gap:3px;flex-shrink:0;">
         <span class="cost-badge">${isProto ? '0*' : card.cost}</span>
         <button type="button" class="info-btn" aria-label="Досье карты">i</button>
       </div>
@@ -1080,7 +1079,10 @@ function render() {
   };
 
   updateHint();
-  document.getElementById('log').innerHTML = state.log.map((line) => `<div>• ${esc(line)}</div>`).join('');
+  const logEl = document.getElementById('log');
+  if (logEl) {
+    logEl.innerHTML = state.log.map((line) => `<div>• ${esc(line)}</div>`).join('');
+  }
 
   lastAttackerUid = null;
   if (state.phase === 'playing') {
@@ -1141,6 +1143,34 @@ function renderDeckDialog() {
   });
 }
 
+function bindFullscreenButton() {
+  const fsBtn = document.getElementById('fullscreenBtn');
+  if (!fsBtn) return;
+
+  const updateLabel = () => {
+    fsBtn.textContent = document.fullscreenElement ? 'Окно' : '⛶ Экран';
+  };
+  document.addEventListener('fullscreenchange', updateLabel);
+
+  fsBtn.onclick = async () => {
+    try {
+      if (document.fullscreenElement) {
+        if (screen.orientation?.unlock) screen.orientation.unlock();
+        await document.exitFullscreen();
+      } else {
+        await document.documentElement.requestFullscreen();
+        if (screen.orientation?.lock) {
+          await screen.orientation.lock('landscape').catch(() => {});
+        }
+      }
+    } catch {
+      // Игнорируем, если браузер не разрешает fullscreen или orientation.lock
+    }
+    updateLabel();
+  };
+  updateLabel();
+}
+
 function bindUI() {
   deckBuilder = createDeckBuilder({
     getCatalog: () => catalog,
@@ -1159,6 +1189,12 @@ function bindUI() {
       }
     }
   });
+
+  bindFullscreenButton();
+
+  document.getElementById('logBtn').onclick = () => {
+    document.getElementById('logDialog').showModal();
+  };
 
   document.getElementById('confirmMulliganBtn').onclick = () => finishMulligan();
 
