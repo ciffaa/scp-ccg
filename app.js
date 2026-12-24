@@ -1,4 +1,4 @@
-// app.js — интерфейс, визуал карточек-досье, анимации боя и цикл партии.
+// app.js — интерфейс, визуал карточек-досье, пошаговая анимация ИИ и цикл партии.
 
 import {
   createGameState,
@@ -14,7 +14,7 @@ import {
 } from './engine/core/state.js';
 import { canAttackTarget, resolveAttack, getEffectiveAttack } from './engine/core/combat.js';
 import { activateSupport, getSupportTargetMode } from './engine/core/effects.js';
-import { runBotTurn } from './engine/core/ai.js';
+import { createBotTurnContext, getNextBotAction, executeBotAction } from './engine/core/ai.js';
 import { loadCustomDecks, deleteCustomDeck, createDeckBuilder } from './deckbuilder.js';
 
 if ('serviceWorker' in navigator) {
@@ -79,6 +79,10 @@ const TYPE_LABELS = {
 };
 
 const missingArtUrls = new Set();
+
+function delay(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
 
 function esc(value) {
   return String(value ?? '')
@@ -215,6 +219,9 @@ let mulliganReplaceUids = new Set();
 let deckBuilder = null;
 let prevSnapshot = null;
 let lastAttackerUid = null;
+let botBusy = false;
+let botTurnToken = 0;
+let aiTelegraph = null;
 
 function getAllDecks() {
   return [...builtInDecks, ...customDecks];
@@ -232,6 +239,27 @@ function getSelectedHandCard() {
 
 function getSelectedSupport() {
   return state.players.player.supports.find((s) => s.uid === selectedSupportUid) || null;
+}
+
+function showAiToast(label, cardOrSup, subtitle = '') {
+  const el = document.getElementById('aiToast');
+  if (!el || !cardOrSup) return;
+  const attr = getAttrMeta(cardOrSup);
+  el.style.setProperty('--attr', attr.color);
+  el.innerHTML = `
+    <div class="row" style="margin-bottom:2px;">
+      <span class="pill" style="color:var(--accent);font-weight:700;">${esc(label)}</span>
+      <span class="nowrap" style="font-size:11px;color:#ffe08a;">⚡ ${cardOrSup.cost ?? 0}</span>
+    </div>
+    <strong style="font-size:13px;">${esc(cardOrSup.name)}</strong>
+    <div class="pill" style="margin-top:2px;color:#c8d2de;">${esc(subtitle || formatShortDesc(cardOrSup))}</div>
+  `;
+  el.classList.add('visible');
+}
+
+function hideAiToast() {
+  const el = document.getElementById('aiToast');
+  if (el) el.classList.remove('visible');
 }
 
 function captureSnapshot(st) {
@@ -312,6 +340,112 @@ function computeVisualDiff(st, prev) {
   return diff;
 }
 
+async function runBotTurnAnimated() {
+  if (botBusy || !state || state.winner || state.activePlayer !== 'bot') return;
+  const token = ++botTurnToken;
+  botBusy = true;
+  const ctx = createBotTurnContext();
+
+  try {
+    // Короткая пауза после передачи хода, чтобы было видно добор карты ИИ
+    await delay(420);
+    if (token !== botTurnToken || !state || state.winner) return;
+
+    while (!state.winner && state.phase === 'playing' && state.activePlayer === 'bot') {
+      const action = getNextBotAction(state, ctx);
+      if (!action) break;
+
+      if (action.type === 'end_turn') {
+        hideAiToast();
+        aiTelegraph = null;
+        await delay(260);
+        if (token !== botTurnToken) return;
+        executeBotAction(state, action, ctx);
+        render();
+        break;
+      }
+
+      if (action.type === 'play_card') {
+        aiTelegraph = action;
+        const laneLabel = action.target?.laneName === 'breach'
+          ? 'Зона прорыва'
+          : action.target?.laneName === 'containment'
+            ? 'Сектор сдерживания'
+            : '';
+        const targetSub = action.targetUnit
+          ? `Цель: ${action.targetUnit.name}`
+          : laneLabel
+            ? `Линия: ${laneLabel}`
+            : formatShortDesc(action.card);
+
+        showAiToast('ИИ разыгрывает карту', action.card, targetSub);
+        render();
+
+        await delay(720);
+        if (token !== botTurnToken) return;
+
+        const ok = executeBotAction(state, action, ctx);
+        aiTelegraph = null;
+        render();
+
+        if (ok) {
+          await delay(460);
+          if (token !== botTurnToken) return;
+        }
+        hideAiToast();
+        continue;
+      }
+
+      if (action.type === 'activate_support') {
+        aiTelegraph = action;
+        const targetSub = action.targetUnit ? `Цель: ${action.targetUnit.name}` : formatShortDesc(action.support);
+        showAiToast('Поддержка ИИ', action.support, targetSub);
+        render();
+
+        await delay(620);
+        if (token !== botTurnToken) return;
+
+        const ok = executeBotAction(state, action, ctx);
+        aiTelegraph = null;
+        render();
+
+        if (ok) {
+          await delay(420);
+          if (token !== botTurnToken) return;
+        }
+        hideAiToast();
+        continue;
+      }
+
+      if (action.type === 'attack') {
+        hideAiToast();
+        aiTelegraph = action;
+        render();
+
+        await delay(620);
+        if (token !== botTurnToken) return;
+
+        lastAttackerUid = action.attackerUid;
+        const ok = executeBotAction(state, action, ctx);
+        aiTelegraph = null;
+        render();
+
+        if (ok) {
+          await delay(460);
+          if (token !== botTurnToken) return;
+        }
+      }
+    }
+  } finally {
+    if (token === botTurnToken) {
+      botBusy = false;
+      aiTelegraph = null;
+      hideAiToast();
+      render();
+    }
+  }
+}
+
 function renderMulliganDialog() {
   const container = document.getElementById('mulliganCards');
   const subtitle = document.getElementById('mulliganSubtitle');
@@ -390,6 +524,11 @@ function pickBotDeck(playerDeckDef) {
 }
 
 function startNewMatch(deckId = selectedDeckId) {
+  botTurnToken += 1;
+  botBusy = false;
+  aiTelegraph = null;
+  hideAiToast();
+
   const all = getAllDecks();
   const playerDeckDef = all.find((d) => d.id === deckId) || all[0] || null;
   selectedDeckId = playerDeckDef?.id || null;
@@ -523,6 +662,7 @@ function attachInspectorGestures(el, item, isOnBoard = false) {
 }
 
 function isUnitTargetable(owner, lane, unit) {
+  if (botBusy) return false;
   const handCard = getSelectedHandCard();
   const sup = getSelectedSupport();
 
@@ -541,9 +681,24 @@ function isUnitTargetable(owner, lane, unit) {
   return false;
 }
 
-function renderPlayerBar(barId, player, isTargetable = false, hpDelta = 0, runeBroken = false) {
+function renderBotHand(bot) {
+  const box = document.getElementById('botHand');
+  if (!box) return;
+
+  const playingUid = aiTelegraph?.type === 'play_card' ? aiTelegraph.cardUid : null;
+  const cardsHtml = bot.hand.length > 0
+    ? bot.hand.map((c) => `<div class="card-back ${c.uid === playingUid ? 'ai-playing' : ''}"></div>`).join('')
+    : '<span class="pill">пусто</span>';
+
+  box.innerHTML = `
+    <span class="pill">Рука ИИ (${bot.hand.length}):</span>
+    <div class="bot-hand-cards">${cardsHtml}</div>
+  `;
+}
+
+function renderPlayerBar(barId, player, isTargetable = false, hpDelta = 0, runeBroken = false, isAiTarget = false) {
   const el = document.getElementById(barId);
-  el.className = `bar player-bar ${isTargetable ? 'targetable' : ''}`;
+  el.className = `bar player-bar ${isTargetable ? 'targetable' : ''} ${isAiTarget ? 'ai-target' : ''}`;
   const runesHtml = RUNE_THRESHOLDS.map((t) => {
     const intact = player.runesRemaining.includes(t);
     return `<span class="rune ${intact ? '' : 'broken'}">${t}</span>`;
@@ -556,7 +711,8 @@ function renderPlayerBar(barId, player, isTargetable = false, hpDelta = 0, runeB
     </div>
     <div class="pill">${esc(player.deckName)}</div>
     <div class="runes" title="Уровни тревоги">${runesHtml}</div>
-    <div class="pill">Рука ${player.hand.length} · Кол. ${player.deck.length} · Арх. ${player.discard.length}</div>
+    <div class="pill">Рука ${player.hand.length} · <span class="deck-back-mini"></span>Кол. ${player.deck.length} · Арх. ${player.discard.length}</div>
+    ${isAiTarget ? '<div><span class="ai-tag tgt">🎯 ИИ АТАКУЕТ ЗОНУ</span></div>' : ''}
   `;
 
   if (hpDelta < 0) {
@@ -577,14 +733,26 @@ function renderUnit(unit, owner, lane, fx = null) {
   const attr = getAttrMeta(unit);
   const atk = getEffectiveAttack(unit);
   const hp = Math.max(0, unit.health);
-  const ready = owner === 'player' && state.phase === 'playing' && state.activePlayer === 'player' && !unit.exhausted && atk > 0;
+  const ready = owner === 'player' && !botBusy && state.phase === 'playing' && state.activePlayer === 'player' && !unit.exhausted && atk > 0;
   const isSel = selectedAttacker?.uid === unit.uid;
   const targetable = isUnitTargetable(owner, lane, unit);
   const atkBuffed = atk > Number(unit.attack || 0);
   const hpDamaged = hp < Number(unit.maxHealth || hp);
 
+  const isAiAttacker = owner === 'bot' && aiTelegraph?.type === 'attack' && aiTelegraph.attackerUid === unit.uid;
+  const isAiTarget =
+    (aiTelegraph?.type === 'attack' && aiTelegraph.targetType === 'unit' && aiTelegraph.targetUid === unit.uid) ||
+    (aiTelegraph?.type === 'play_card' && aiTelegraph.target?.targetUid === unit.uid) ||
+    (aiTelegraph?.type === 'activate_support' && aiTelegraph.targetCtx?.targetUid === unit.uid);
+
+  const aiBadge = isAiAttacker
+    ? '<div><span class="ai-tag atk">⚔ АТАКУЕТ</span></div>'
+    : isAiTarget
+      ? '<div><span class="ai-tag tgt">🎯 ЦЕЛЬ ИИ</span></div>'
+      : '';
+
   el.style.setProperty('--attr', attr.color);
-  el.className = `unit ${owner === 'bot' ? 'enemy' : ''} ${ready ? 'ready' : ''} ${isSel ? 'selected' : ''} ${targetable ? 'targetable' : ''} ${unit.silenced ? 'silenced' : ''} ${fx?.anim || ''}`;
+  el.className = `unit ${owner === 'bot' ? 'enemy' : ''} ${ready ? 'ready' : ''} ${isSel ? 'selected' : ''} ${targetable ? 'targetable' : ''} ${isAiAttacker ? 'ai-attacking' : ''} ${isAiTarget ? 'ai-target' : ''} ${unit.silenced ? 'silenced' : ''} ${fx?.anim || ''}`;
   el.innerHTML = `
     <div class="row">
       <strong style="line-height:1.2;">${esc(unit.name)}</strong>
@@ -596,6 +764,7 @@ function renderUnit(unit, owner, lane, fx = null) {
       </div>
     </div>
     ${renderKeywordTagsHtml(unit)}
+    ${aiBadge}
   `;
 
   if (fx?.floatText) {
@@ -610,7 +779,7 @@ function renderUnit(unit, owner, lane, fx = null) {
 
   el.addEventListener('click', (e) => {
     e.stopPropagation();
-    if (state.phase !== 'playing' || state.winner || state.activePlayer !== 'player') return;
+    if (botBusy || state.phase !== 'playing' || state.winner || state.activePlayer !== 'player') return;
 
     const handCard = getSelectedHandCard();
     const sup = getSelectedSupport();
@@ -657,9 +826,10 @@ function renderSupports(ownerId, containerId) {
   const box = document.getElementById(containerId);
   const owner = state.players[ownerId];
   const handCard = getSelectedHandCard();
-  const canDropSupport = ownerId === 'player' && state.phase === 'playing' && handCard?.type === 'support';
+  const canDropSupport = ownerId === 'player' && !botBusy && state.phase === 'playing' && handCard?.type === 'support';
+  const isAiDropSupport = ownerId === 'bot' && aiTelegraph?.type === 'play_card' && aiTelegraph.card?.type === 'support';
 
-  box.className = `supports-bar ${canDropSupport ? 'targetable' : ''}`;
+  box.className = `supports-bar ${canDropSupport ? 'targetable' : ''} ${isAiDropSupport ? 'ai-target' : ''}`;
   box.innerHTML = `<span class="pill">${ownerId === 'player' ? 'Ваши поддержки:' : 'Поддержки ИИ:'}</span>`;
 
   if (owner.supports.length === 0) {
@@ -669,11 +839,12 @@ function renderSupports(ownerId, containerId) {
   owner.supports.forEach((sup) => {
     const chip = document.createElement('div');
     const attr = getAttrMeta(sup);
-    const ready = ownerId === 'player' && state.phase === 'playing' && state.activePlayer === 'player' && !sup.passive && !sup.usedThisTurn && sup.charges > 0;
+    const ready = ownerId === 'player' && !botBusy && state.phase === 'playing' && state.activePlayer === 'player' && !sup.passive && !sup.usedThisTurn && sup.charges > 0;
     const isSel = selectedSupportUid === sup.uid;
+    const isAiActivating = ownerId === 'bot' && aiTelegraph?.type === 'activate_support' && aiTelegraph.supportUid === sup.uid;
 
     chip.style.setProperty('--attr', attr.color);
-    chip.className = `support-chip ${ready ? 'ready' : ''} ${isSel ? 'selected' : ''}`;
+    chip.className = `support-chip ${ready ? 'ready' : ''} ${isSel ? 'selected' : ''} ${isAiActivating ? 'ai-attacking' : ''}`;
     chip.innerHTML = `
       <span>${esc(sup.name)} · ${sup.passive ? 'авто ' : '⚡'}${sup.charges}</span>
       <button type="button" class="info-btn" aria-label="Досье поддержки">i</button>
@@ -721,12 +892,25 @@ function updateHint() {
   const handCard = getSelectedHandCard();
   const sup = getSelectedSupport();
 
-  cancelBtn.style.display = (handCard || sup || selectedAttacker) ? 'inline-block' : 'none';
+  cancelBtn.style.display = (!botBusy && (handCard || sup || selectedAttacker)) ? 'inline-block' : 'none';
 
   if (state.winner) {
     hint.textContent = state.winner === 'player'
       ? 'Объект сдержан — победа! Нажми «Новая партия» для реванша.'
       : 'Прорыв содержания — поражение. Нажми «Новая партия» для реванша.';
+  } else if (aiTelegraph) {
+    if (aiTelegraph.type === 'attack') {
+      const tgt = aiTelegraph.targetType === 'site'
+        ? 'вашу Зону'
+        : (aiTelegraph.targetUnit?.name || 'ваше существо');
+      hint.textContent = `ИИ атакует: ${aiTelegraph.attacker?.name} → ${tgt}.`;
+    } else if (aiTelegraph.type === 'play_card') {
+      hint.textContent = `ИИ разыгрывает ${aiTelegraph.card?.name}...`;
+    } else if (aiTelegraph.type === 'activate_support') {
+      hint.textContent = `ИИ активирует ${aiTelegraph.support?.name}...`;
+    }
+  } else if (botBusy || state.activePlayer === 'bot') {
+    hint.textContent = 'Ход ИИ Фонда...';
   } else if (state.phase === 'mulligan') {
     hint.textContent = 'Выберите стартовые карты для замены.';
   } else if (handCard) {
@@ -756,13 +940,16 @@ function render() {
     ? `Победитель: ${state.players[state.winner].name}`
     : state.phase === 'mulligan'
       ? 'Пересдача руки'
-      : `Ход ${state.turn} · ${state.activePlayer === 'player' ? 'Ваш ход' : 'ИИ'}`;
+      : `Ход ${state.turn} · ${state.activePlayer === 'player' ? 'Ваш ход' : 'Ход ИИ'}`;
 
   const canHitBotSite = Boolean(
-    selectedAttacker && canAttackTarget(state, 'player', selectedAttacker.lane, selectedAttacker.uid, 'site')
+    !botBusy && selectedAttacker && canAttackTarget(state, 'player', selectedAttacker.lane, selectedAttacker.uid, 'site')
   );
-  renderPlayerBar('botBar', b, canHitBotSite, diff.botHpDelta, diff.botRuneBroken);
-  renderPlayerBar('playerBar', p, false, diff.playerHpDelta, diff.playerRuneBroken);
+  const aiTargetsPlayerSite = aiTelegraph?.type === 'attack' && aiTelegraph.targetType === 'site';
+
+  renderPlayerBar('botBar', b, canHitBotSite, diff.botHpDelta, diff.botRuneBroken, false);
+  renderPlayerBar('playerBar', p, false, diff.playerHpDelta, diff.playerRuneBroken, aiTargetsPlayerSite);
+  renderBotHand(b);
 
   const protoBanner = document.getElementById('protocolBanner');
   const protoCard = state.pendingProtocol
@@ -779,11 +966,11 @@ function render() {
 
   const genBtn = document.getElementById('genBtn');
   genBtn.textContent = `Генератор: ${p.generatorCharges}`;
-  genBtn.disabled = state.phase !== 'playing' || p.generatorCharges <= 0 || p.generatorUsedThisTurn || state.activePlayer !== 'player' || Boolean(state.winner);
+  genBtn.disabled = botBusy || state.phase !== 'playing' || p.generatorCharges <= 0 || p.generatorUsedThisTurn || state.activePlayer !== 'player' || Boolean(state.winner);
 
   const endTurnBtn = document.getElementById('endTurnBtn');
-  endTurnBtn.textContent = state.winner ? 'Новая партия' : 'Конец хода';
-  endTurnBtn.disabled = state.phase !== 'playing';
+  endTurnBtn.textContent = state.winner ? 'Новая партия' : (botBusy ? 'Ход ИИ...' : 'Конец хода');
+  endTurnBtn.disabled = state.phase !== 'playing' || (botBusy && !state.winner);
 
   renderSupports('bot', 'botSupports');
   renderSupports('player', 'playerSupports');
@@ -791,7 +978,7 @@ function render() {
   const handCard = getSelectedHandCard();
   const sup = getSelectedSupport();
   const wantPlayerLane =
-    state.phase === 'playing' && (
+    !botBusy && state.phase === 'playing' && (
       (handCard?.type === 'creature') ||
       (sup && getSupportTargetMode(sup) === 'friendly_lane')
     );
@@ -801,12 +988,16 @@ function render() {
       const box = document.getElementById(`${owner}-${lane}`);
       const laneEl = document.getElementById(`lane-${owner}-${lane}`);
       const laneTargetable = owner === 'player' && wantPlayerLane && obj.lanes[lane].length < LANE_LIMIT;
-      laneEl.className = `lane ${laneTargetable ? 'targetable' : ''}`;
+      const isAiLaneTarget = owner === 'bot' && (
+        (aiTelegraph?.type === 'play_card' && aiTelegraph.card?.type === 'creature' && aiTelegraph.target?.laneName === lane) ||
+        (aiTelegraph?.type === 'activate_support' && aiTelegraph.targetCtx?.laneName === lane)
+      );
+      laneEl.className = `lane ${laneTargetable ? 'targetable' : ''} ${isAiLaneTarget ? 'ai-target' : ''}`;
 
       box.innerHTML = '';
       obj.lanes[lane].forEach((u) => box.appendChild(renderUnit(u, owner, lane, diff.unitFx.get(u.uid))));
       laneEl.onclick = () => {
-        if (owner !== 'player' || state.phase !== 'playing' || state.activePlayer !== 'player' || state.winner) return;
+        if (owner !== 'player' || botBusy || state.phase !== 'playing' || state.activePlayer !== 'player' || state.winner) return;
         if (handCard?.type === 'creature') {
           const isFree = state.pendingProtocol?.cardUid === handCard.uid;
           if (playCard(state, 'player', handCard.uid, { laneName: lane }, { free: isFree })) {
@@ -825,7 +1016,7 @@ function render() {
 
   const handEl = document.getElementById('hand');
   const availableEnergy = getAvailableEnergy(p);
-  const canPlayNow = state.phase === 'playing' && state.activePlayer === 'player' && !state.winner;
+  const canPlayNow = !botBusy && state.phase === 'playing' && state.activePlayer === 'player' && !state.winner;
 
   handEl.innerHTML = '';
   p.hand.forEach((card) => {
@@ -868,7 +1059,7 @@ function render() {
     attachInspectorGestures(el, card, false);
 
     el.onclick = () => {
-      if (state.phase !== 'playing') return;
+      if (botBusy || state.phase !== 'playing') return;
       selectedAttacker = null;
       selectedSupportUid = null;
       selectedHandUid = selectedHandUid === card.uid ? null : card.uid;
@@ -878,7 +1069,7 @@ function render() {
   });
 
   document.getElementById('botBar').onclick = () => {
-    if (!selectedAttacker) return;
+    if (botBusy || !selectedAttacker) return;
     lastAttackerUid = selectedAttacker.uid;
     if (resolveAttack(state, 'player', selectedAttacker.lane, selectedAttacker.uid, 'site')) {
       clearSelection();
@@ -993,14 +1184,14 @@ function bindUI() {
   };
 
   document.getElementById('selectProtocolBtn').onclick = () => {
-    if (!state.pendingProtocol) return;
+    if (botBusy || !state.pendingProtocol) return;
     clearSelection();
     selectedHandUid = state.pendingProtocol.cardUid;
     render();
   };
 
   document.getElementById('genBtn').onclick = () => {
-    if (useGenerator(state, 'player')) render();
+    if (!botBusy && useGenerator(state, 'player')) render();
   };
 
   document.getElementById('endTurnBtn').onclick = () => {
@@ -1008,13 +1199,11 @@ function bindUI() {
       startNewMatch(selectedDeckId);
       return;
     }
+    if (botBusy) return;
     clearSelection();
     endTurn(state);
     render();
-    setTimeout(() => {
-      runBotTurn(state);
-      render();
-    }, 280);
+    runBotTurnAnimated();
   };
 
   document.getElementById('creditsBtn').onclick = () => {
