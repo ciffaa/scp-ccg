@@ -1,4 +1,4 @@
-// app.js — интерфейс, визуал карточек-досье, пошаговая анимация ИИ и цикл партии.
+// app.js — интерфейс, визуал карточек-досье, SVG-стрелки, пауза/скорость ИИ и цикл партии.
 
 import {
   createGameState,
@@ -20,6 +20,21 @@ import { loadCustomDecks, deleteCustomDeck, createDeckBuilder } from './deckbuil
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').catch(() => {});
 }
+
+const SPEED_KEY = 'scp_ccg_ai_speed_v1';
+const SPEED_ORDER = ['normal', 'fast', 'slow'];
+const SPEED_META = {
+  slow: { label: '0.5×', factor: 1.65 },
+  normal: { label: '1×', factor: 1.0 },
+  fast: { label: '2×', factor: 0.52 }
+};
+
+const ARROW_COLORS = {
+  atk: { stroke: '#ff5c5c', glow: '#ff4242' },
+  card: { stroke: '#f0b83a', glow: '#e0a82e' },
+  sup: { stroke: '#58a6ff', glow: '#4b8fe2' },
+  player: { stroke: '#58d68d', glow: '#38a169' }
+};
 
 const ATTRIBUTE_META = {
   keter: { label: 'Кетер', color: '#e05252' },
@@ -79,6 +94,24 @@ const TYPE_LABELS = {
 };
 
 const missingArtUrls = new Set();
+
+function loadAiSpeed() {
+  try {
+    const saved = localStorage.getItem(SPEED_KEY);
+    if (saved && SPEED_META[saved]) return saved;
+  } catch {
+    // ignore storage errors
+  }
+  return 'normal';
+}
+
+function saveAiSpeed(speed) {
+  try {
+    localStorage.setItem(SPEED_KEY, speed);
+  } catch {
+    // ignore storage errors
+  }
+}
 
 function delay(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -207,6 +240,134 @@ function pulseClass(el, className, duration = 480) {
   setTimeout(() => el.classList.remove(className), duration);
 }
 
+/* =========================================
+   Анимированные SVG-стрелки боя
+   ========================================= */
+function initFxLayer() {
+  const svg = document.getElementById('fxLayer');
+  if (!svg) return;
+  const markers = Object.entries(ARROW_COLORS)
+    .map(([key, c]) => `
+      <marker id="fxHead-${key}" markerWidth="10" markerHeight="10" refX="7" refY="5" orient="auto">
+        <path d="M0,1 L8,5 L0,9 L2,5 Z" fill="${c.stroke}"></path>
+      </marker>
+    `).join('');
+  svg.innerHTML = `<defs>${markers}</defs><g id="fxAiGroup"></g><g id="fxPlayerGroup"></g>`;
+}
+
+function getElCenter(el) {
+  if (!el) return null;
+  const r = el.getBoundingClientRect();
+  if (r.width === 0 && r.height === 0) return null;
+  return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+}
+
+function buildArrowMarkup(fromPt, toPt, variant = 'atk') {
+  if (!fromPt || !toPt) return '';
+  const dx = toPt.x - fromPt.x;
+  const dy = toPt.y - fromPt.y;
+  const dist = Math.hypot(dx, dy);
+  if (dist < 10) return '';
+
+  const c = ARROW_COLORS[variant] || ARROW_COLORS.atk;
+  const ux = dx / dist;
+  const uy = dy / dist;
+  const nx = -uy;
+  const ny = ux;
+  const arc = Math.min(68, Math.max(18, dist * 0.2));
+
+  let cx = (fromPt.x + toPt.x) / 2 + nx * arc;
+  let cy = (fromPt.y + toPt.y) / 2 + ny * arc;
+  if (cy < 12) {
+    cx = (fromPt.x + toPt.x) / 2 - nx * arc;
+    cy = (fromPt.y + toPt.y) / 2 - ny * arc;
+  }
+  cx = Math.max(12, Math.min(window.innerWidth - 12, cx));
+  cy = Math.max(12, Math.min(window.innerHeight - 12, cy));
+
+  const d = `M ${fromPt.x.toFixed(1)} ${fromPt.y.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${toPt.x.toFixed(1)} ${toPt.y.toFixed(1)}`;
+  return `
+    <path d="${d}" class="fx-arrow-glow" stroke="${c.glow}"></path>
+    <path d="${d}" class="fx-arrow-line ${variant === 'player' ? 'player' : ''}" stroke="${c.stroke}" marker-end="url(#fxHead-${variant})"></path>
+    <circle cx="${fromPt.x.toFixed(1)}" cy="${fromPt.y.toFixed(1)}" r="4.5" fill="${c.stroke}"></circle>
+    <circle cx="${toPt.x.toFixed(1)}" cy="${toPt.y.toFixed(1)}" r="11" class="fx-reticle" stroke="${c.stroke}"></circle>
+  `;
+}
+
+let playerArrowTimer = null;
+
+function setAiArrowMarkup(markup) {
+  const g = document.getElementById('fxAiGroup');
+  if (g) g.innerHTML = markup || '';
+}
+
+function flashPlayerArrow(fromEl, toEl, variant = 'player', duration = 520) {
+  const fromPt = getElCenter(fromEl);
+  const toPt = getElCenter(toEl);
+  const g = document.getElementById('fxPlayerGroup');
+  if (!g || !fromPt || !toPt) return;
+
+  if (playerArrowTimer) clearTimeout(playerArrowTimer);
+  g.innerHTML = buildArrowMarkup(fromPt, toPt, variant);
+  playerArrowTimer = setTimeout(() => {
+    const group = document.getElementById('fxPlayerGroup');
+    if (group) group.innerHTML = '';
+    playerArrowTimer = null;
+  }, duration);
+}
+
+function findUnitEl(uid) {
+  if (!uid) return null;
+  return document.querySelector(`[data-uid="${CSS.escape(uid)}"]`);
+}
+
+function findSupportEl(uid) {
+  if (!uid) return null;
+  return document.querySelector(`[data-sup-uid="${CSS.escape(uid)}"]`);
+}
+
+function updateAiArrow() {
+  if (!aiTelegraph) {
+    setAiArrowMarkup('');
+    return;
+  }
+
+  let fromEl = null;
+  let toEl = null;
+  let variant = 'atk';
+
+  if (aiTelegraph.type === 'attack') {
+    fromEl = findUnitEl(aiTelegraph.attackerUid);
+    toEl = aiTelegraph.targetType === 'site'
+      ? document.getElementById('playerBar')
+      : findUnitEl(aiTelegraph.targetUid);
+    variant = 'atk';
+  } else if (aiTelegraph.type === 'play_card') {
+    fromEl = document.querySelector('.card-back.ai-playing') || document.getElementById('botHand');
+    if (aiTelegraph.target?.targetUid) {
+      toEl = findUnitEl(aiTelegraph.target.targetUid);
+    } else if (aiTelegraph.card?.type === 'support') {
+      toEl = document.getElementById('botSupports');
+    } else if (aiTelegraph.target?.laneName) {
+      toEl = document.getElementById(`lane-bot-${aiTelegraph.target.laneName}`);
+    }
+    variant = 'card';
+  } else if (aiTelegraph.type === 'activate_support') {
+    fromEl = findSupportEl(aiTelegraph.supportUid) || document.getElementById('botSupports');
+    if (aiTelegraph.targetCtx?.targetUid) {
+      toEl = findUnitEl(aiTelegraph.targetCtx.targetUid);
+    } else if (aiTelegraph.targetCtx?.laneName) {
+      toEl = document.getElementById(`lane-bot-${aiTelegraph.targetCtx.laneName}`);
+    }
+    variant = 'sup';
+  }
+
+  setAiArrowMarkup(buildArrowMarkup(getElCenter(fromEl), getElCenter(toEl), variant));
+}
+
+/* =========================================
+   Состояние UI и цикл партии
+   ========================================= */
 let catalog = [];
 let builtInDecks = [];
 let customDecks = [];
@@ -222,6 +383,8 @@ let lastAttackerUid = null;
 let botBusy = false;
 let botTurnToken = 0;
 let aiTelegraph = null;
+let aiPaused = false;
+let aiSpeed = loadAiSpeed();
 
 function getAllDecks() {
   return [...builtInDecks, ...customDecks];
@@ -239,6 +402,37 @@ function getSelectedHandCard() {
 
 function getSelectedSupport() {
   return state.players.player.supports.find((s) => s.uid === selectedSupportUid) || null;
+}
+
+function syncPauseAndSpeedUI() {
+  const pauseBtn = document.getElementById('pauseBtn');
+  const speedBtn = document.getElementById('speedBtn');
+  if (pauseBtn) {
+    pauseBtn.textContent = aiPaused ? '▶ Далее' : '⏸ Пауза';
+    pauseBtn.classList.toggle('pause-active', aiPaused);
+  }
+  if (speedBtn) {
+    speedBtn.textContent = SPEED_META[aiSpeed]?.label || '1×';
+    speedBtn.title = `Скорость ИИ: ${SPEED_META[aiSpeed]?.label || '1×'}`;
+  }
+}
+
+async function waitPausable(baseMs, token) {
+  const factor = SPEED_META[aiSpeed]?.factor ?? 1.0;
+  let remaining = Math.max(80, Math.round(baseMs * factor));
+  const step = 60;
+
+  while (remaining > 0) {
+    if (token !== botTurnToken || !state || state.winner) return false;
+    if (aiPaused) {
+      await delay(step);
+      continue;
+    }
+    const chunk = Math.min(step, remaining);
+    await delay(chunk);
+    remaining -= chunk;
+  }
+  return token === botTurnToken && Boolean(state) && !state.winner;
 }
 
 function showAiToast(label, cardOrSup, subtitle = '') {
@@ -347,8 +541,7 @@ async function runBotTurnAnimated() {
   const ctx = createBotTurnContext();
 
   try {
-    await delay(420);
-    if (token !== botTurnToken || !state || state.winner) return;
+    if (!(await waitPausable(420, token))) return;
 
     while (!state.winner && state.phase === 'playing' && state.activePlayer === 'bot') {
       const action = getNextBotAction(state, ctx);
@@ -357,8 +550,8 @@ async function runBotTurnAnimated() {
       if (action.type === 'end_turn') {
         hideAiToast();
         aiTelegraph = null;
-        await delay(260);
-        if (token !== botTurnToken) return;
+        render();
+        if (!(await waitPausable(260, token))) return;
         executeBotAction(state, action, ctx);
         render();
         break;
@@ -380,17 +573,13 @@ async function runBotTurnAnimated() {
         showAiToast('ИИ разыгрывает карту', action.card, targetSub);
         render();
 
-        await delay(720);
-        if (token !== botTurnToken) return;
+        if (!(await waitPausable(760, token))) return;
 
         const ok = executeBotAction(state, action, ctx);
         aiTelegraph = null;
         render();
 
-        if (ok) {
-          await delay(460);
-          if (token !== botTurnToken) return;
-        }
+        if (ok && !(await waitPausable(460, token))) return;
         hideAiToast();
         continue;
       }
@@ -401,17 +590,13 @@ async function runBotTurnAnimated() {
         showAiToast('Поддержка ИИ', action.support, targetSub);
         render();
 
-        await delay(620);
-        if (token !== botTurnToken) return;
+        if (!(await waitPausable(680, token))) return;
 
         const ok = executeBotAction(state, action, ctx);
         aiTelegraph = null;
         render();
 
-        if (ok) {
-          await delay(420);
-          if (token !== botTurnToken) return;
-        }
+        if (ok && !(await waitPausable(420, token))) return;
         hideAiToast();
         continue;
       }
@@ -421,18 +606,14 @@ async function runBotTurnAnimated() {
         aiTelegraph = action;
         render();
 
-        await delay(620);
-        if (token !== botTurnToken) return;
+        if (!(await waitPausable(720, token))) return;
 
         lastAttackerUid = action.attackerUid;
         const ok = executeBotAction(state, action, ctx);
         aiTelegraph = null;
         render();
 
-        if (ok) {
-          await delay(460);
-          if (token !== botTurnToken) return;
-        }
+        if (ok && !(await waitPausable(460, token))) return;
       }
     }
   } finally {
@@ -440,6 +621,7 @@ async function runBotTurnAnimated() {
       botBusy = false;
       aiTelegraph = null;
       hideAiToast();
+      setAiArrowMarkup('');
       render();
     }
   }
@@ -525,8 +707,11 @@ function pickBotDeck(playerDeckDef) {
 function startNewMatch(deckId = selectedDeckId) {
   botTurnToken += 1;
   botBusy = false;
+  aiPaused = false;
   aiTelegraph = null;
   hideAiToast();
+  setAiArrowMarkup('');
+  syncPauseAndSpeedUI();
 
   const all = getAllDecks();
   const playerDeckDef = all.find((d) => d.id === deckId) || all[0] || null;
@@ -729,6 +914,7 @@ function renderPlayerBar(barId, player, isTargetable = false, hpDelta = 0, runeB
 
 function renderUnit(unit, owner, lane, fx = null) {
   const el = document.createElement('div');
+  el.dataset.uid = unit.uid;
   const attr = getAttrMeta(unit);
   const atk = getEffectiveAttack(unit);
   const hp = Math.max(0, unit.health);
@@ -784,8 +970,10 @@ function renderUnit(unit, owner, lane, fx = null) {
     const sup = getSelectedSupport();
 
     if (handCard && (handCard.type === 'item' || handCard.type === 'action')) {
+      const fromCardEl = document.querySelector(`.card[data-card-uid="${CSS.escape(handCard.uid)}"]`);
       const isFree = state.pendingProtocol?.cardUid === handCard.uid;
       if (playCard(state, 'player', handCard.uid, { targetUid: unit.uid }, { free: isFree })) {
+        flashPlayerArrow(fromCardEl, el, 'player', 460);
         clearSelection();
         render();
       }
@@ -795,7 +983,9 @@ function renderUnit(unit, owner, lane, fx = null) {
     if (sup) {
       const mode = getSupportTargetMode(sup);
       if ((mode === 'friendly_creature' && owner === 'player') || mode === 'any_creature') {
+        const fromSupEl = findSupportEl(sup.uid);
         if (activateSupport(state, 'player', sup.uid, { targetUid: unit.uid })) {
+          flashPlayerArrow(fromSupEl, el, 'sup', 460);
           clearSelection();
           render();
         }
@@ -809,8 +999,10 @@ function renderUnit(unit, owner, lane, fx = null) {
       selectedAttacker = isSel ? null : { lane, uid: unit.uid };
       render();
     } else if (selectedAttacker && selectedAttacker.lane === lane) {
+      const fromEl = findUnitEl(selectedAttacker.uid);
       lastAttackerUid = selectedAttacker.uid;
       if (resolveAttack(state, 'player', lane, selectedAttacker.uid, 'unit', unit.uid)) {
+        flashPlayerArrow(fromEl, el, 'player', 480);
         clearSelection();
         render();
       } else {
@@ -837,6 +1029,7 @@ function renderSupports(ownerId, containerId) {
 
   owner.supports.forEach((sup) => {
     const chip = document.createElement('div');
+    chip.dataset.supUid = sup.uid;
     const attr = getAttrMeta(sup);
     const ready = ownerId === 'player' && !botBusy && state.phase === 'playing' && state.activePlayer === 'player' && !sup.passive && !sup.usedThisTurn && sup.charges > 0;
     const isSel = selectedSupportUid === sup.uid;
@@ -887,16 +1080,20 @@ function renderSupports(ownerId, containerId) {
 
 function updateHint() {
   const hint = document.getElementById('hintBar');
+  const hintRow = hint?.closest('.hint-row');
   const cancelBtn = document.getElementById('cancelBtn');
   const handCard = getSelectedHandCard();
   const sup = getSelectedSupport();
 
   cancelBtn.style.display = (!botBusy && (handCard || sup || selectedAttacker)) ? 'inline-block' : 'none';
+  if (hintRow) hintRow.classList.toggle('paused', aiPaused && botBusy);
 
   if (state.winner) {
     hint.textContent = state.winner === 'player'
       ? 'Победа! Нажми «Новая» для реванша.'
       : 'Поражение. Нажми «Новая» для реванша.';
+  } else if (aiPaused && botBusy) {
+    hint.textContent = 'ПАУЗА ИИ — можно смотреть досье («i»). Нажми «▶ Далее».';
   } else if (aiTelegraph) {
     if (aiTelegraph.type === 'attack') {
       const tgt = aiTelegraph.targetType === 'site'
@@ -925,7 +1122,9 @@ function updateHint() {
   } else if (selectedAttacker) {
     hint.textContent = 'Выбери врага на линии или панель «ИИ Фонда»';
   } else {
-    hint.textContent = 'Тапни карту / зелёного юнита. «i» — досье.';
+    hint.textContent = aiPaused
+      ? 'Пауза включена — ход ИИ остановится на первом действии.'
+      : 'Тапни карту / зелёного юнита. «i» — досье.';
   }
 }
 
@@ -939,7 +1138,7 @@ function render() {
     ? (state.winner === 'player' ? 'Победа!' : 'Победил ИИ')
     : state.phase === 'mulligan'
       ? 'Пересдача'
-      : `Ход ${state.turn} · ${state.activePlayer === 'player' ? 'Ваш' : 'ИИ'}`;
+      : `Ход ${state.turn} · ${state.activePlayer === 'player' ? 'Ваш' : (aiPaused ? 'Пауза' : 'ИИ')}`;
 
   const canHitBotSite = Boolean(
     !botBusy && selectedAttacker && canAttackTarget(state, 'player', selectedAttacker.lane, selectedAttacker.uid, 'site')
@@ -968,7 +1167,7 @@ function render() {
   genBtn.disabled = botBusy || state.phase !== 'playing' || p.generatorCharges <= 0 || p.generatorUsedThisTurn || state.activePlayer !== 'player' || Boolean(state.winner);
 
   const endTurnBtn = document.getElementById('endTurnBtn');
-  endTurnBtn.textContent = state.winner ? 'Новая' : (botBusy ? 'ИИ...' : 'Конец хода');
+  endTurnBtn.textContent = state.winner ? 'Новая' : (botBusy ? (aiPaused ? 'Пауза' : 'ИИ...') : 'Конец хода');
   endTurnBtn.disabled = state.phase !== 'playing' || (botBusy && !state.winner);
 
   renderSupports('bot', 'botSupports');
@@ -1004,7 +1203,9 @@ function render() {
             render();
           }
         } else if (sup && getSupportTargetMode(sup) === 'friendly_lane') {
+          const fromSupEl = findSupportEl(sup.uid);
           if (activateSupport(state, 'player', sup.uid, { laneName: lane })) {
+            flashPlayerArrow(fromSupEl, laneEl, 'sup', 460);
             clearSelection();
             render();
           }
@@ -1024,6 +1225,7 @@ function render() {
     const affordable = canPlayNow && (isProto || Number(card.cost || 0) <= availableEnergy);
 
     const el = document.createElement('div');
+    el.dataset.cardUid = card.uid;
     el.style.setProperty('--attr', attr.color);
     el.className = `card ${selectedHandUid === card.uid ? 'selected' : ''} ${isProto ? 'protocol' : ''} ${affordable ? 'playable' : 'unplayable'}`;
 
@@ -1069,8 +1271,11 @@ function render() {
 
   document.getElementById('botBar').onclick = () => {
     if (botBusy || !selectedAttacker) return;
+    const fromEl = findUnitEl(selectedAttacker.uid);
+    const botBarEl = document.getElementById('botBar');
     lastAttackerUid = selectedAttacker.uid;
     if (resolveAttack(state, 'player', selectedAttacker.lane, selectedAttacker.uid, 'site')) {
+      flashPlayerArrow(fromEl, botBarEl, 'player', 480);
       clearSelection();
       render();
     } else {
@@ -1078,6 +1283,7 @@ function render() {
     }
   };
 
+  syncPauseAndSpeedUI();
   updateHint();
   const logEl = document.getElementById('log');
   if (logEl) {
@@ -1088,6 +1294,8 @@ function render() {
   if (state.phase === 'playing') {
     prevSnapshot = captureSnapshot(state);
   }
+
+  requestAnimationFrame(updateAiArrow);
 }
 
 function renderDeckDialog() {
@@ -1164,7 +1372,7 @@ function bindFullscreenButton() {
         }
       }
     } catch {
-      // Игнорируем, если браузер не разрешает fullscreen или orientation.lock
+      // Браузер может ограничить fullscreen или блокировку ориентации
     }
     updateLabel();
   };
@@ -1172,6 +1380,10 @@ function bindFullscreenButton() {
 }
 
 function bindUI() {
+  initFxLayer();
+  window.addEventListener('resize', updateAiArrow);
+  window.addEventListener('scroll', updateAiArrow, { passive: true });
+
   deckBuilder = createDeckBuilder({
     getCatalog: () => catalog,
     attributeMeta: ATTRIBUTE_META,
@@ -1191,6 +1403,19 @@ function bindUI() {
   });
 
   bindFullscreenButton();
+
+  document.getElementById('pauseBtn').onclick = () => {
+    aiPaused = !aiPaused;
+    syncPauseAndSpeedUI();
+    updateHint();
+  };
+
+  document.getElementById('speedBtn').onclick = () => {
+    const idx = SPEED_ORDER.indexOf(aiSpeed);
+    aiSpeed = SPEED_ORDER[(idx + 1) % SPEED_ORDER.length];
+    saveAiSpeed(aiSpeed);
+    syncPauseAndSpeedUI();
+  };
 
   document.getElementById('logBtn').onclick = () => {
     document.getElementById('logDialog').showModal();
