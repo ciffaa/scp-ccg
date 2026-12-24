@@ -2,8 +2,8 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-  <meta name="theme-color" content="#0f1216">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0c0f14">
   <title>SCP ККИ — Сдерживание</title>
   <link rel="icon" type="image/svg+xml" href="./icon.svg">
   <link rel="manifest" href="./manifest.webmanifest">
@@ -12,83 +12,100 @@
 <body>
   <div class="ai-toast" id="aiToast" aria-live="polite"></div>
 
-  <div class="topbar">
-    <div class="brand">
-      <img src="./icon.svg" alt="SCP">
-      <strong id="turnInfo">Ход 1</strong>
+  <div class="app-shell">
+    <aside class="hud">
+      <div class="topbar">
+        <div class="brand">
+          <img src="./icon.svg" alt="SCP">
+          <strong id="turnInfo">Ход 1</strong>
+        </div>
+        <div class="topbar-btns">
+          <div class="hud-actions">
+            <button id="genBtn" type="button">Генератор: 3</button>
+            <button id="endTurnBtn" type="button" class="primary">Конец хода</button>
+          </div>
+          <div class="hud-util">
+            <button id="decksBtn" type="button">Колоды</button>
+            <button id="creditsBtn" type="button">Авторы</button>
+            <button id="logBtn" type="button">Лог</button>
+            <button id="fullscreenBtn" type="button">⛶ Экран</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="bar player-bar" id="botBar">ИИ: 30 HP</div>
+      <div class="supports-bar" id="botSupports"></div>
+
+      <div class="supports-bar" id="playerSupports"></div>
+      <div class="bar player-bar" id="playerBar">Вы: 30 HP</div>
+    </aside>
+
+    <div class="protocol-banner" id="protocolBanner">
+      <span id="protocolText">Сработал Протокол.</span>
+      <button id="selectProtocolBtn" type="button" class="primary">Выбрать</button>
     </div>
-    <div class="row" style="flex-wrap:wrap;">
-      <button id="genBtn">Генератор: 3</button>
-      <button id="endTurnBtn" class="primary">Конец хода</button>
-      <button id="decksBtn">Колоды</button>
-      <button id="creditsBtn">Авторы</button>
-    </div>
+
+    <main class="board">
+      <div class="board-top">
+        <div class="bot-hand" id="botHand"></div>
+        <div class="bar hint-row">
+          <span id="hintBar">Загрузка прототипа...</span>
+          <button id="cancelBtn" type="button" style="display:none;">Отмена</button>
+        </div>
+      </div>
+
+      <div class="lanes bot-lanes">
+        <div class="lane" id="lane-bot-containment">
+          <h3>ИИ · Сектор сдерживания</h3>
+          <div class="slots" id="bot-containment"></div>
+        </div>
+        <div class="lane" id="lane-bot-breach">
+          <h3>ИИ · Зона прорыва</h3>
+          <div class="slots" id="bot-breach"></div>
+        </div>
+      </div>
+
+      <div class="lanes player-lanes">
+        <div class="lane" id="lane-player-containment">
+          <h3>Вы · Сектор сдерживания</h3>
+          <div class="slots" id="player-containment"></div>
+        </div>
+        <div class="lane" id="lane-player-breach">
+          <h3>Вы · Зона прорыва</h3>
+          <div class="slots" id="player-breach"></div>
+        </div>
+      </div>
+
+      <div class="hand" id="hand"></div>
+    </main>
   </div>
 
-  <div class="bars">
-    <div class="bar player-bar" id="botBar">ИИ: 30 HP</div>
-    <div class="bar player-bar" id="playerBar">Вы: 30 HP</div>
-  </div>
-
-  <div class="bot-hand" id="botHand"></div>
-
-  <div class="protocol-banner" id="protocolBanner">
-    <span id="protocolText">Сработал Протокол.</span>
-    <button id="selectProtocolBtn" class="primary">Выбрать</button>
-  </div>
-
-  <div class="supports-bar" id="botSupports"></div>
-
-  <div class="lanes">
-    <div class="lane" id="lane-bot-containment">
-      <h3>ИИ · Сектор сдерживания</h3>
-      <div class="slots" id="bot-containment"></div>
+  <dialog id="logDialog">
+    <div class="row" style="margin-bottom:8px;">
+      <h3 style="margin:0;">Журнал боя</h3>
+      <button type="button" onclick="document.getElementById('logDialog').close()">Закрыть</button>
     </div>
-    <div class="lane" id="lane-bot-breach">
-      <h3>ИИ · Зона прорыва</h3>
-      <div class="slots" id="bot-breach"></div>
-    </div>
-  </div>
-
-  <div class="lanes">
-    <div class="lane" id="lane-player-containment">
-      <h3>Вы · Сектор сдерживания</h3>
-      <div class="slots" id="player-containment"></div>
-    </div>
-    <div class="lane" id="lane-player-breach">
-      <h3>Вы · Зона прорыва</h3>
-      <div class="slots" id="player-breach"></div>
-    </div>
-  </div>
-
-  <div class="supports-bar" id="playerSupports"></div>
-
-  <div class="bar hint-row">
-    <span id="hintBar">Загрузка прототипа...</span>
-    <button id="cancelBtn" style="display:none;">Отмена</button>
-  </div>
-
-  <div class="hand" id="hand"></div>
-  <div class="log" id="log"></div>
+    <div class="log" id="log"></div>
+  </dialog>
 
   <dialog id="mulliganDialog">
     <h3 style="margin:0 0 4px;">Стартовая рука (Маллиган)</h3>
     <div id="mulliganSubtitle" class="pill">Тапни по картам, которые хочешь заменить перед 1-м ходом.</div>
     <div id="mulliganCards" class="mulligan-list"></div>
     <div style="margin-top:12px;text-align:right;">
-      <button id="confirmMulliganBtn" class="primary">Оставить все и начать</button>
+      <button id="confirmMulliganBtn" type="button" class="primary">Оставить все и начать</button>
     </div>
   </dialog>
 
   <dialog id="deckDialog">
     <div class="row" style="margin-bottom:6px;">
       <h3 style="margin:0;">Выбор колоды</h3>
-      <button id="newDeckBtn" class="primary">+ Собрать колоду</button>
+      <button id="newDeckBtn" type="button" class="primary">+ Собрать колоду</button>
     </div>
     <p class="pill" style="margin:0 0 8px;">Можно играть готовыми колодами или собрать свою из 30+ карт.</p>
-    <div id="deckList" style="display:flex;flex-direction:column;gap:8px;max-height:60vh;overflow:auto;"></div>
+    <div id="deckList" style="display:flex;flex-direction:column;gap:8px;max-height:60dvh;overflow:auto;"></div>
     <div style="margin-top:12px;text-align:right;">
-      <button onclick="document.getElementById('deckDialog').close()">Закрыть</button>
+      <button type="button" onclick="document.getElementById('deckDialog').close()">Закрыть</button>
     </div>
   </dialog>
 
@@ -118,7 +135,7 @@
   <dialog id="cardDialog">
     <div id="cardInspectorBody" style="display:flex;flex-direction:column;gap:10px;"></div>
     <div style="margin-top:12px;text-align:right;">
-      <button onclick="document.getElementById('cardDialog').close()">Закрыть</button>
+      <button type="button" onclick="document.getElementById('cardDialog').close()">Закрыть</button>
     </div>
   </dialog>
 
@@ -128,9 +145,9 @@
       Контент SCP распространяется под <a href="./LICENSE-CONTENT.txt" target="_blank" rel="noopener">CC BY-SA 3.0</a>.
       Код движка в /engine отделён от /content.
     </p>
-    <div id="creditsList" style="font-size:12px;max-height:55vh;overflow:auto;"></div>
+    <div id="creditsList" style="font-size:12px;max-height:55dvh;overflow:auto;"></div>
     <div style="margin-top:10px;text-align:right;">
-      <button onclick="document.getElementById('creditsDialog').close()">Закрыть</button>
+      <button type="button" onclick="document.getElementById('creditsDialog').close()">Закрыть</button>
     </div>
   </dialog>
 
