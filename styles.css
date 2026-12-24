@@ -155,7 +155,7 @@ body {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: 6px;
 }
 
 .brand {
@@ -1008,6 +1008,61 @@ button.pause-active {
   font-weight: 700;
 }
 
+/* =====================================================
+   Круглая кнопка конца хода (треугольник без текста)
+   ===================================================== */
+#endTurnBtn.end-turn-orb {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: #ffe28a;
+  background:
+    radial-gradient(circle at 35% 30%, rgba(245, 176, 39, 0.28), transparent 62%),
+    linear-gradient(145deg, #252c36 0%, #10151c 100%);
+  border: 2px solid #e0a82e;
+  box-shadow:
+    0 0 12px rgba(224, 168, 46, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 3px 8px rgba(0, 0, 0, 0.55);
+  transition: transform 0.14s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+#endTurnBtn.end-turn-orb:active:not(:disabled) {
+  transform: scale(0.92);
+}
+
+#endTurnBtn.end-turn-orb svg {
+  width: 18px;
+  height: 18px;
+  display: block;
+  filter: drop-shadow(0 0 4px rgba(245, 176, 39, 0.65));
+}
+
+#endTurnBtn.end-turn-orb.is-bot {
+  color: #8b99ab;
+  border-color: #465366;
+  background: linear-gradient(145deg, #1b222c 0%, #10141a 100%);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.55);
+  opacity: 0.72;
+}
+
+#endTurnBtn.end-turn-orb.is-bot svg {
+  filter: none;
+}
+
+#endTurnBtn.end-turn-orb.is-win {
+  color: #8be6b6;
+  border-color: #38a169;
+  background:
+    radial-gradient(circle at 35% 30%, rgba(56, 161, 105, 0.3), transparent 62%),
+    linear-gradient(145deg, #1d2b24 0%, #101714 100%);
+  box-shadow: 0 0 14px rgba(56, 161, 105, 0.45);
+}
+
 .log {
   background: var(--bg);
   border-radius: 8px;
@@ -1091,7 +1146,19 @@ a { color: var(--accent); }
     gap: 4px;
   }
 
-  .hud .hud-actions,
+  .hud .hud-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    width: 100%;
+  }
+
+  .hud .hud-actions #genBtn {
+    flex: 1;
+    min-width: 0;
+  }
+
   .hud .hud-util {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -1099,7 +1166,6 @@ a { color: var(--accent); }
     width: 100%;
   }
 
-  .hud .hud-actions button,
   .hud .hud-util button {
     padding: 5px 4px;
     font-size: 11px;
@@ -1267,10 +1333,19 @@ a { color: var(--accent); }
   .hud .topbar { padding: 4px 5px; gap: 3px; font-size: 11px; }
   .brand img { width: 18px; height: 18px; }
   .hud .hud-actions, .hud .hud-util { gap: 3px; }
-  .hud .hud-actions button, .hud .hud-util button {
+  .hud .hud-util button {
     padding: 3px 2px;
     font-size: 9px;
     border-radius: 6px;
+  }
+
+  #endTurnBtn.end-turn-orb {
+    width: 34px;
+    height: 34px;
+  }
+  #endTurnBtn.end-turn-orb svg {
+    width: 15px;
+    height: 15px;
   }
 
   .player-bar { padding: 4px 6px; gap: 2px; font-size: 10.5px; }
@@ -1438,15 +1513,17 @@ a { color: var(--accent); }
   gap: 2px;
 }
 
+/* Неоновый синий индикатор энергии */
 .energy-pill {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 10.5px;
   font-weight: 800;
-  color: #8fd3ff;
-  background: rgba(75, 143, 226, 0.16);
-  border: 1px solid #3c78c8;
-  border-radius: 6px;
-  padding: 1px 5px;
+  color: #d6f0ff;
+  background: radial-gradient(circle at 30% 30%, rgba(56, 178, 255, 0.35), rgba(16, 48, 84, 0.85));
+  border: 1.5px solid #48b8ff;
+  border-radius: 999px;
+  padding: 1px 7px;
+  box-shadow: 0 0 8px rgba(72, 184, 255, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.2);
 }
 
 .deck-name-line {
