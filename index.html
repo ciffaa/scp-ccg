@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
+  <svg id="fxLayer" class="fx-layer" aria-hidden="true"></svg>
   <div class="ai-toast" id="aiToast" aria-live="polite"></div>
 
   <div class="app-shell">
@@ -25,6 +26,8 @@
             <button id="endTurnBtn" type="button" class="primary">Конец хода</button>
           </div>
           <div class="hud-util">
+            <button id="pauseBtn" type="button">⏸ Пауза</button>
+            <button id="speedBtn" type="button">1×</button>
             <button id="decksBtn" type="button">Колоды</button>
             <button id="creditsBtn" type="button">Авторы</button>
             <button id="logBtn" type="button">Лог</button>
