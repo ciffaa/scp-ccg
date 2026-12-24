@@ -21,10 +21,10 @@
       }
     ],
     "art": {
-      "file": "content/assets/art/scp_173_redesign.webp",
-      "author": "TBD",
+      "file": "content/assets/art/scp_173_redesign.jpg",
+      "author": "ciffaa (оригинальный редизайн)",
       "license": "CC BY-SA 3.0",
-      "originalDesignSafe": false
+      "originalDesignSafe": true
     },
     "attribution": {
       "scpNumber": "SCP-173",
