@@ -23,7 +23,55 @@ body {
   min-height: 100dvh;
 }
 
-/* По умолчанию (портрет): плоская сетка с прежним вертикальным порядком */
+/* Оверлей для анимированных SVG-стрелок боя */
+.fx-layer {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 48;
+}
+
+.fx-arrow-glow {
+  fill: none;
+  stroke-width: 9;
+  stroke-linecap: round;
+  opacity: 0.45;
+}
+
+.fx-arrow-line {
+  fill: none;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-dasharray: 10 7;
+  animation: fxDashFlow 0.55s linear infinite;
+}
+
+.fx-arrow-line.player {
+  animation-duration: 0.42s;
+}
+
+.fx-reticle {
+  fill: none;
+  stroke-width: 2.5;
+  opacity: 0.9;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: fxReticlePulse 0.7s ease-in-out infinite alternate;
+}
+
+@keyframes fxDashFlow {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: -34; }
+}
+
+@keyframes fxReticlePulse {
+  from { transform: scale(0.86); opacity: 0.6; }
+  to { transform: scale(1.18); opacity: 1; }
+}
+
+/* По умолчанию (портрет): плоская сетка с вертикальным порядком */
 .app-shell {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -138,7 +186,6 @@ body {
   margin-right: 3px;
 }
 
-/* Полоса рубашек карт в руке ИИ */
 .bot-hand {
   background: var(--panel);
   border: 1px solid #283240;
@@ -236,7 +283,6 @@ body {
   outline-offset: -2px;
 }
 
-/* Подсветка телеграфа действий ИИ */
 .unit.ai-attacking,
 .support-chip.ai-attacking {
   outline: 2px solid #ff6b6b;
@@ -424,6 +470,11 @@ body {
   min-width: 0;
 }
 
+.hint-row.paused {
+  border-color: var(--danger);
+  background: rgba(217, 72, 72, 0.16);
+}
+
 .hand {
   display: flex;
   gap: 8px;
@@ -474,7 +525,7 @@ body {
 
 .card-art {
   position: relative;
-  height: 54px;
+  height: 58px;
   border-radius: 7px;
   overflow: hidden;
   flex-shrink: 0;
@@ -500,7 +551,11 @@ body {
   padding: 9px 11px;
 }
 
-.card-art.inspector-frame.has-img { height: 170px; }
+.card-art.inspector-frame.has-img {
+  height: auto;
+  aspect-ratio: 16 / 9;
+  max-height: 220px;
+}
 
 .card-art img {
   position: absolute;
@@ -508,6 +563,7 @@ body {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center 22%;
   display: block;
 }
 
@@ -866,6 +922,13 @@ button:disabled { opacity: 0.45; cursor: default; }
 button.primary { background: var(--accent); color: #111; border-color: var(--accent); font-weight: 700; }
 button.danger { border-color: #7c3535; color: #ffabab; }
 
+button.pause-active {
+  background: rgba(217, 72, 72, 0.25);
+  border-color: #ff6b6b;
+  color: #ffd0d0;
+  font-weight: 700;
+}
+
 .log {
   background: var(--bg);
   border-radius: 8px;
@@ -1048,7 +1111,6 @@ a { color: var(--accent); }
     flex-shrink: 0;
   }
 
-  /* 2×2 сетка слотов на каждой линии — все 4 существа видны сразу */
   .slots {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1098,7 +1160,6 @@ a { color: var(--accent); }
     overflow-y: hidden;
   }
 
-  /* Диалоги под широкий экран */
   #mulliganDialog { width: min(94vw, 760px); }
   .mulligan-list {
     display: grid;
@@ -1118,7 +1179,7 @@ a { color: var(--accent); }
 /* Ультракомпактный режим для телефонов боком (высота <= 480px) */
 @media (orientation: landscape) and (max-height: 480px) {
   .app-shell {
-    grid-template-columns: clamp(152px, 21vw, 180px) minmax(0, 1fr);
+    grid-template-columns: clamp(154px, 21vw, 184px) minmax(0, 1fr);
     gap: 4px;
     padding: 4px max(6px, env(safe-area-inset-right)) 4px max(6px, env(safe-area-inset-left));
   }
@@ -1128,8 +1189,8 @@ a { color: var(--accent); }
   .brand img { width: 18px; height: 18px; }
   .hud .hud-actions, .hud .hud-util { gap: 3px; }
   .hud .hud-actions button, .hud .hud-util button {
-    padding: 3px 3px;
-    font-size: 9.5px;
+    padding: 3px 2px;
+    font-size: 9px;
     border-radius: 6px;
   }
 
@@ -1157,13 +1218,13 @@ a { color: var(--accent); }
 
   .hand { gap: 5px; padding: 1px 0; }
   .card {
-    flex: 0 0 128px;
+    flex: 0 0 130px;
     padding: 4px 5px;
     gap: 2px;
     border-radius: 7px;
     font-size: 10px;
   }
-  .card-art { height: 22px; padding: 2px 4px; border-radius: 4px; }
+  .card-art { height: 28px; padding: 2px 4px; border-radius: 4px; }
   .art-code { font-size: 9.5px; }
   .art-class { font-size: 7px; padding: 0 3px; }
   .card strong {
