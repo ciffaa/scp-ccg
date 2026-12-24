@@ -1,5 +1,5 @@
 // engine/core/ai.js
-// Тактический ИИ для бота (без обращения к DOM).
+// Пошаговый тактический ИИ для бота (без обращения к DOM).
 
 import {
   LANE_LIMIT,
@@ -80,7 +80,6 @@ function evaluateSilenceValue(unit, state) {
   if (unit.keywords.includes('last_gasp')) score += 2.5;
   if (unit.keywords.includes('breakthrough')) score += 1.5;
 
-  // Проверяем, усилено ли существо снаряжением
   const base = state.catalog.find((c) => c.id === unit.id);
   if (base && unit.attack > Number(base.attack || 0)) score += 3;
 
@@ -102,13 +101,10 @@ function pickDamageTarget(state, amount, { isAction = true } = {}) {
     let score = threat;
 
     if (unit.ward) {
-      // Снимать Якорь действием выгодно только с очень опасных целей
       score = threat >= 11 ? threat * 0.5 : -5;
     } else if (unit.health <= amount) {
-      // Приоритет точному убийству опасной цели без большого перерасхода урона
       score = threat + 10 - (amount - unit.health) * 0.8;
     } else if (unit.id === 'scp_096' || unit.id === 'scp_2006') {
-      // Не злим SCP-096 / SCP-2006, если не добиваем
       score -= 8;
     } else {
       score = threat * 0.45;
@@ -160,10 +156,7 @@ function pickBestLaneForCreature(state, card) {
     const myCount = bot.lanes[lane].length;
     const enemyUnits = player.lanes[lane];
     const enemyPower = getLanePower(player, lane);
-    let score = 0;
-
-    // Небольшой штраф за перегрузку одной линии
-    score -= myCount * 1.2;
+    let score = -myCount * 1.2;
 
     if (card.id === 'scp_173') {
       score += enemyUnits.length === 0 ? 12 : -6;
@@ -189,11 +182,9 @@ function pickBestLaneForCreature(state, card) {
     }
 
     if (card.keywords.includes('guard')) {
-      // Охранника ставим на линию, где игрок угрожает большим уроном
       score += enemyPower * 2.2;
       if (lane === 'containment') score += 0.5;
     } else if (lane === 'breach') {
-      // Хрупким и ключевым существам полезно Укрытие в Зоне прорыва
       if (card.keywords.includes('lethal') || Number(card.health || 0) <= 3 || HIGH_VALUE_ABILITIES.has(card.id)) {
         score += 3.5;
       } else {
@@ -201,7 +192,6 @@ function pickBestLaneForCreature(state, card) {
       }
     }
 
-    // Если на линии стоит вражеский SCP-173 и мы его не перекрываем — приоритет перекрыть
     if (enemyUnits.some((u) => u.id === 'scp_173' && !u.silenced) && myCount === 0) {
       score += 7;
     }
@@ -226,17 +216,12 @@ function pickBestItemTarget(state, card) {
     const { lane, unit } = entry;
     let score = evaluateThreat(unit);
 
-    // Огромный плюс, если существо может ударить прямо в этот ход
     if (!unit.exhausted) {
       score += 7;
       if (canAttackTarget(state, 'bot', lane, unit.uid, 'site')) score += 3;
     }
-    if (card.id === 'scp_035' && unit.health <= 1) {
-      score -= 3;
-    }
-    if (card.id === 'scp_5000' && unit.keywords.includes('guard')) {
-      score += 3;
-    }
+    if (card.id === 'scp_035' && unit.health <= 1) score -= 3;
+    if (card.id === 'scp_5000' && unit.keywords.includes('guard')) score += 3;
 
     if (score > bestScore) {
       bestScore = score;
@@ -247,32 +232,30 @@ function pickBestItemTarget(state, card) {
   return best;
 }
 
-function activateBotSupports(state) {
+function findNextSupportAction(state, ctx) {
   const bot = state.players.bot;
-
-  // Сортируем так, чтобы сначала срабатывал SCP-294 (добор + энергия)
   const readySupports = [...bot.supports]
-    .filter((s) => !s.passive && !s.usedThisTurn && s.charges > 0)
+    .filter((s) => !s.passive && !s.usedThisTurn && s.charges > 0 && !ctx.skippedSupports.has(s.uid))
     .sort((a, b) => (a.id === 'scp_294' ? -1 : b.id === 'scp_294' ? 1 : 0));
 
   for (const sup of readySupports) {
-    if (state.winner || state.activePlayer !== 'bot') return;
-    if (!bot.supports.includes(sup)) continue;
-
     const mode = getSupportTargetMode(sup);
     if (mode === 'none') {
-      activateSupport(state, 'bot', sup.uid);
-    } else if (mode === 'friendly_lane') {
-      if (sup.id === 'scp_2000' && !bot.discard.some((c) => c.type === 'creature')) {
-        continue;
-      }
+      return { type: 'activate_support', supportUid: sup.uid, support: sup, targetCtx: {} };
+    }
+    if (mode === 'friendly_lane') {
+      if (sup.id === 'scp_2000' && !bot.discard.some((c) => c.type === 'creature')) continue;
       const freeLanes = LANES.filter((l) => bot.lanes[l].length < LANE_LIMIT);
       if (!freeLanes.length) continue;
-      // Выбираем линию, где игрок опаснее
       freeLanes.sort((a, b) => getLanePower(state.players.player, b) - getLanePower(state.players.player, a));
-      activateSupport(state, 'bot', sup.uid, { laneName: freeLanes[0] });
-    } else if (mode === 'friendly_creature') {
-      // Для SCP-914 берём самого дешёвого / побитого союзника (идеально — токены 1/1 и 1/2)
+      return {
+        type: 'activate_support',
+        supportUid: sup.uid,
+        support: sup,
+        targetCtx: { laneName: freeLanes[0] }
+      };
+    }
+    if (mode === 'friendly_creature') {
       const myUnits = getAllUnits(bot);
       if (!myUnits.length) continue;
       myUnits.sort((a, b) => {
@@ -281,18 +264,32 @@ function activateBotSupports(state) {
         return scoreA - scoreB;
       });
       if (evaluateThreat(myUnits[0].unit) <= 10) {
-        activateSupport(state, 'bot', sup.uid, { targetUid: myUnits[0].unit.uid });
+        return {
+          type: 'activate_support',
+          supportUid: sup.uid,
+          support: sup,
+          targetCtx: { targetUid: myUnits[0].unit.uid },
+          targetUnit: myUnits[0].unit
+        };
       }
-    } else if (mode === 'any_creature') {
-      // Например, SCP-087 (2 урона)
+    }
+    if (mode === 'any_creature') {
       const actEff = (sup.effects || []).find((e) => e.trigger === 'on_activate');
       const dmg = Number(actEff?.value || 2);
       const target = pickDamageTarget(state, dmg, { isAction: false });
       if (target) {
-        activateSupport(state, 'bot', sup.uid, { targetUid: target.unit.uid });
+        return {
+          type: 'activate_support',
+          supportUid: sup.uid,
+          support: sup,
+          targetCtx: { targetUid: target.unit.uid },
+          targetUnit: target.unit
+        };
       }
     }
   }
+
+  return null;
 }
 
 function scoreCardPlayOption(state, card) {
@@ -302,12 +299,12 @@ function scoreCardPlayOption(state, card) {
   if (card.type === 'support') {
     if (bot.supports.length >= SUPPORT_LIMIT) return null;
     let priority = Number(card.cost || 0) * 1.6 + 4;
-    if (card.id === 'scp_294') priority += 12; // Даёт карту и энергию сразу
+    if (card.id === 'scp_294') priority += 12;
     if (card.id === 'scp_140') priority += 6;
     if (card.id === 'scp_2000' && !bot.discard.some((c) => c.type === 'creature')) {
       priority -= 10;
     }
-    return { card, target: {}, priority };
+    return { card, target: {}, targetUnit: null, priority };
   }
 
   if (card.type === 'creature') {
@@ -317,14 +314,14 @@ function scoreCardPlayOption(state, card) {
     if (card.keywords.includes('charge')) priority += 3;
     if (card.id === 'scp_085') priority += 4;
     if (card.id === 'scp_2521' && player.lanes[laneName].length === 0) priority -= 8;
-    return { card, target: { laneName }, priority };
+    return { card, target: { laneName }, targetUnit: null, priority };
   }
 
   if (card.type === 'item') {
     const picked = pickBestItemTarget(state, card);
     if (!picked) return null;
     const priority = Number(card.cost || 0) * 1.8 + (!picked.unit.exhausted ? 8 : 3);
-    return { card, target: { targetUid: picked.unit.uid }, priority };
+    return { card, target: { targetUid: picked.unit.uid }, targetUnit: picked.unit, priority };
   }
 
   if (card.type === 'action') {
@@ -343,10 +340,9 @@ function scoreCardPlayOption(state, card) {
           best = entry;
         }
       }
-      // Придерживаем Амнезиак, пока нет достойной цели (кроме переполненной руки)
       const minThreshold = bot.hand.length >= 8 ? 2 : 4;
       if (!best || bestVal < minThreshold) return null;
-      return { card, target: { targetUid: best.unit.uid }, priority: bestVal + 6 };
+      return { card, target: { targetUid: best.unit.uid }, targetUnit: best.unit, priority: bestVal + 6 };
     }
 
     if (primary.action === 'damage') {
@@ -356,6 +352,7 @@ function scoreCardPlayOption(state, card) {
       return {
         card,
         target: { targetUid: target.unit.uid },
+        targetUnit: target.unit,
         priority: evaluateThreat(target.unit) + (kills ? 9 : 2)
       };
     }
@@ -366,6 +363,7 @@ function scoreCardPlayOption(state, card) {
       return {
         card,
         target: { targetUid: target.unit.uid },
+        targetUnit: target.unit,
         priority: evaluateThreat(target.unit) + Number(target.unit.cost || 0) + 4
       };
     }
@@ -374,38 +372,28 @@ function scoreCardPlayOption(state, card) {
   return null;
 }
 
-function playBotCards(state) {
+function findNextPlayCardAction(state, ctx) {
   const bot = state.players.bot;
-  const skippedUids = new Set();
+  const energy = getAvailableEnergy(bot);
+  const candidates = [];
 
-  for (let step = 0; step < 12; step++) {
-    if (state.winner || state.activePlayer !== 'bot') return;
-
-    const energy = getAvailableEnergy(bot);
-    const candidates = [];
-
-    for (const card of bot.hand) {
-      if (skippedUids.has(card.uid)) continue;
-      if (Number(card.cost || 0) > energy) continue;
-      const option = scoreCardPlayOption(state, card);
-      if (option) candidates.push(option);
-    }
-
-    if (!candidates.length) break;
-    candidates.sort((a, b) => b.priority - a.priority);
-
-    const chosen = candidates[0];
-    const ok = playCard(state, 'bot', chosen.card.uid, chosen.target);
-    if (!ok) {
-      skippedUids.add(chosen.card.uid);
-      continue;
-    }
-
-    // Если только что поставили SCP-294 — активируем сразу, чтобы добрать и получить +1 энергии
-    if (chosen.card.type === 'support') {
-      activateBotSupports(state);
-    }
+  for (const card of bot.hand) {
+    if (ctx.skippedCards.has(card.uid)) continue;
+    if (Number(card.cost || 0) > energy) continue;
+    const option = scoreCardPlayOption(state, card);
+    if (option) candidates.push(option);
   }
+
+  if (!candidates.length) return null;
+  candidates.sort((a, b) => b.priority - a.priority);
+  const chosen = candidates[0];
+  return {
+    type: 'play_card',
+    cardUid: chosen.card.uid,
+    card: chosen.card,
+    target: chosen.target,
+    targetUnit: chosen.targetUnit
+  };
 }
 
 function getDirectFaceDamage(state) {
@@ -439,17 +427,13 @@ function scoreUnitTrade(attacker, defender, state) {
   let score = 0;
 
   if (defenderDies && !attackerDies) {
-    // Идеальный размен: враг уничтожен, мы живы
     score = defenderVal * 1.6 + 7 - defDmg * 0.6;
   } else if (defenderDies && attackerDies) {
-    // Размен 1-в-1: выгодно, если враг ценнее нас или это опасная цель
     score = (defenderVal - attackerVal) * 1.4 + 2.5;
   } else if (!defenderDies && !attackerDies) {
     if (defender.ward) {
-      // Снятие Якоря реальности с опасной цели
       score = defenderVal >= 10 && atk <= 3 ? 6 : -3;
     } else if (defender.id === 'scp_682' && !defender.silenced) {
-      // Бить SCP-682 без убийства бессмысленно — он вылечится в конце хода
       score = -12;
     } else if (defender.id === 'scp_096' && !defender.silenced) {
       score = -9;
@@ -457,25 +441,21 @@ function scoreUnitTrade(attacker, defender, state) {
       score = atkDmg * 0.9 - defDmg * 1.3;
     }
   } else {
-    // Наш юнит гибнет, не убив врага
     if (defender.ward && defenderVal >= 12 && attackerVal <= 5) {
-      score = 3; // Пожертвовать мелочью ради снятия Якоря с босса
+      score = 3;
     } else {
       score = -attackerVal * 1.5 - 6;
     }
   }
 
-  // Если враг с Охраной блокирует наш стол — его важно пробивать
   if (!defender.silenced && defender.keywords.includes('guard')) {
     score += 3;
   }
 
-  // Бонус за Поглощение, когда у бота мало HP
   if (!attacker.silenced && attacker.keywords.includes('drain') && atkDmg > 0 && state.players.bot.hp <= 18) {
     score += atkDmg * 0.9;
   }
 
-  // Бонус за Прорыв при добивании
   if (!attacker.silenced && attacker.keywords.includes('breakthrough') && defenderDies && atkDmg > defender.health) {
     score += (atkDmg - defender.health) * 1.2;
   }
@@ -483,108 +463,177 @@ function scoreUnitTrade(attacker, defender, state) {
   return score;
 }
 
-function performBotCombat(state) {
+function findNextCombatAction(state) {
   const bot = state.players.bot;
   const player = state.players.player;
 
-  // 1. Проверка мгновенного летала по Зоне игрока
+  // 1. Проверка летала по Зоне игрока
   if (getDirectFaceDamage(state) >= player.hp) {
     for (const lane of LANES) {
-      for (const unit of [...bot.lanes[lane]]) {
-        if (state.winner || state.activePlayer !== 'bot') return;
-        if (!bot.lanes[lane].includes(unit)) continue;
+      for (const unit of bot.lanes[lane]) {
         if (canAttackTarget(state, 'bot', lane, unit.uid, 'site')) {
-          resolveAttack(state, 'bot', lane, unit.uid, 'site');
+          return {
+            type: 'attack',
+            lane,
+            attackerUid: unit.uid,
+            attacker: unit,
+            targetType: 'site',
+            targetUid: null,
+            targetUnit: null
+          };
         }
       }
     }
-    return;
   }
 
-  // 2. Пошаговый выбор лучших атак (слабыми сначала полезно снимать Якорь)
-  for (let step = 0; step < 16; step++) {
-    if (state.winner || state.activePlayer !== 'bot') return;
+  // 2. Лучший размен или удар в лицо
+  let bestMove = null;
+  let bestScore = 0.5;
 
-    // Повторная проверка летала (могла открыться дорога после снятия Охраны)
-    if (getDirectFaceDamage(state) >= player.hp) {
-      for (const lane of LANES) {
-        for (const unit of [...bot.lanes[lane]]) {
-          if (state.winner) return;
-          if (!bot.lanes[lane].includes(unit)) continue;
-          if (canAttackTarget(state, 'bot', lane, unit.uid, 'site')) {
-            resolveAttack(state, 'bot', lane, unit.uid, 'site');
-          }
+  for (const lane of LANES) {
+    for (const unit of bot.lanes[lane]) {
+      if (unit.exhausted || getEffectiveAttack(unit) <= 0) continue;
+
+      for (const enemy of player.lanes[lane]) {
+        if (!canAttackTarget(state, 'bot', lane, unit.uid, 'unit', enemy.uid)) continue;
+        const s = scoreUnitTrade(unit, enemy, state);
+        if (s > bestScore) {
+          bestScore = s;
+          bestMove = {
+            type: 'attack',
+            lane,
+            attackerUid: unit.uid,
+            attacker: unit,
+            targetType: 'unit',
+            targetUid: enemy.uid,
+            targetUnit: enemy
+          };
         }
       }
-      return;
-    }
 
-    let bestMove = null;
-    let bestScore = 0.5;
+      if (canAttackTarget(state, 'bot', lane, unit.uid, 'site')) {
+        const atk = getEffectiveAttack(unit);
+        let faceScore = atk * 1.45 + 2.0;
 
-    for (const lane of LANES) {
-      for (const unit of bot.lanes[lane]) {
-        if (unit.exhausted || getEffectiveAttack(unit) <= 0) continue;
+        if (player.hp <= 12) faceScore += 4;
+        if (!unit.silenced && unit.keywords.includes('drain') && bot.hp <= 20) faceScore += atk * 0.8;
 
-        // Оценка атак по вражеским существам на линии
-        for (const enemy of player.lanes[lane]) {
-          if (!canAttackTarget(state, 'bot', lane, unit.uid, 'unit', enemy.uid)) continue;
-          const s = scoreUnitTrade(unit, enemy, state);
-          if (s > bestScore) {
-            bestScore = s;
-            bestMove = { lane, attackerUid: unit.uid, targetType: 'unit', targetUid: enemy.uid };
-          }
+        const nextRune = player.runesRemaining[0];
+        if (nextRune && player.hp > nextRune && player.hp - atk <= nextRune && atk <= 2) {
+          faceScore -= 1.8;
         }
 
-        // Оценка прямой атаки по Зоне игрока
-        if (canAttackTarget(state, 'bot', lane, unit.uid, 'site')) {
-          const atk = getEffectiveAttack(unit);
-          let faceScore = atk * 1.45 + 2.0;
-
-          if (player.hp <= 12) faceScore += 4;
-          if (!unit.silenced && unit.keywords.includes('drain') && bot.hp <= 20) faceScore += atk * 0.8;
-
-          // Лёгкая осторожность перед срывом руны мелким уроном, если на столе есть выгодный размен
-          const nextRune = player.runesRemaining[0];
-          if (nextRune && player.hp > nextRune && player.hp - atk <= nextRune && atk <= 2) {
-            faceScore -= 1.8;
-          }
-
-          if (faceScore > bestScore) {
-            bestScore = faceScore;
-            bestMove = { lane, attackerUid: unit.uid, targetType: 'site', targetUid: null };
-          }
+        if (faceScore > bestScore) {
+          bestScore = faceScore;
+          bestMove = {
+            type: 'attack',
+            lane,
+            attackerUid: unit.uid,
+            attacker: unit,
+            targetType: 'site',
+            targetUid: null,
+            targetUnit: null
+          };
         }
       }
     }
+  }
 
-    if (!bestMove) break;
-    const ok = resolveAttack(
-      state,
-      'bot',
-      bestMove.lane,
-      bestMove.attackerUid,
-      bestMove.targetType,
-      bestMove.targetUid
-    );
-    if (!ok) break;
+  return bestMove;
+}
+
+export function createBotTurnContext() {
+  return {
+    phase: 'pre_supports',
+    skippedCards: new Set(),
+    skippedSupports: new Set(),
+    steps: 0
+  };
+}
+
+export function getNextBotAction(state, ctx) {
+  if (state.winner || state.phase !== 'playing' || state.activePlayer !== 'bot') {
+    return null;
+  }
+  if (ctx.steps >= 35) {
+    return { type: 'end_turn' };
+  }
+
+  while (true) {
+    if (ctx.phase === 'pre_supports') {
+      const act = findNextSupportAction(state, ctx);
+      if (act) return act;
+      ctx.phase = 'pre_play';
+    } else if (ctx.phase === 'pre_play') {
+      const act = findNextPlayCardAction(state, ctx);
+      if (act) return act;
+      ctx.phase = 'combat';
+    } else if (ctx.phase === 'combat') {
+      const act = findNextCombatAction(state);
+      if (act) return act;
+      ctx.phase = 'post_supports';
+    } else if (ctx.phase === 'post_supports') {
+      const act = findNextSupportAction(state, ctx);
+      if (act) return act;
+      ctx.phase = 'post_play';
+    } else if (ctx.phase === 'post_play') {
+      const act = findNextPlayCardAction(state, ctx);
+      if (act) return act;
+      return { type: 'end_turn' };
+    } else {
+      return { type: 'end_turn' };
+    }
   }
 }
 
-export function runBotTurn(state) {
-  if (state.winner || state.phase !== 'playing' || state.activePlayer !== 'bot') return;
+export function executeBotAction(state, action, ctx) {
+  if (!action || state.winner || state.activePlayer !== 'bot') return false;
+  ctx.steps += 1;
 
-  activateBotSupports(state);
-  playBotCards(state);
-  performBotCombat(state);
-
-  // Пост-боевой добор действий (например, воскрешение через SCP-2000 после гибели юнита в бою)
-  if (!state.winner && state.activePlayer === 'bot') {
-    activateBotSupports(state);
-    playBotCards(state);
+  if (action.type === 'activate_support') {
+    const ok = activateSupport(state, 'bot', action.supportUid, action.targetCtx || {});
+    if (!ok) ctx.skippedSupports.add(action.supportUid);
+    return ok;
   }
 
-  if (!state.winner && state.activePlayer === 'bot') {
+  if (action.type === 'play_card') {
+    const ok = playCard(state, 'bot', action.cardUid, action.target || {});
+    if (!ok) {
+      ctx.skippedCards.add(action.cardUid);
+    } else if (action.card?.type === 'support') {
+      // Сразу даём шанс активировать свежевыложенную поддержку (например, SCP-294)
+      ctx.phase = ctx.phase === 'post_play' ? 'post_supports' : 'pre_supports';
+    }
+    return ok;
+  }
+
+  if (action.type === 'attack') {
+    const ok = resolveAttack(
+      state,
+      'bot',
+      action.lane,
+      action.attackerUid,
+      action.targetType,
+      action.targetUid
+    );
+    if (!ok) ctx.phase = 'post_supports';
+    return ok;
+  }
+
+  if (action.type === 'end_turn') {
     endTurn(state);
+    return true;
+  }
+
+  return false;
+}
+
+export function runBotTurn(state) {
+  const ctx = createBotTurnContext();
+  while (!state.winner && state.phase === 'playing' && state.activePlayer === 'bot') {
+    const action = getNextBotAction(state, ctx);
+    if (!action) break;
+    executeBotAction(state, action, ctx);
+    if (action.type === 'end_turn') break;
   }
 }
