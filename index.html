@@ -10,6 +10,8 @@
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
+  <div class="ai-toast" id="aiToast" aria-live="polite"></div>
+
   <div class="topbar">
     <div class="brand">
       <img src="./icon.svg" alt="SCP">
@@ -27,6 +29,8 @@
     <div class="bar player-bar" id="botBar">ИИ: 30 HP</div>
     <div class="bar player-bar" id="playerBar">Вы: 30 HP</div>
   </div>
+
+  <div class="bot-hand" id="botHand"></div>
 
   <div class="protocol-banner" id="protocolBanner">
     <span id="protocolText">Сработал Протокол.</span>
