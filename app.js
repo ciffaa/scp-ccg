@@ -1124,8 +1124,8 @@ function updateHint() {
 
   if (state.winner) {
     hint.textContent = state.winner === 'player'
-      ? 'Победа! Нажми «Новая» для реванша.'
-      : 'Поражение. Нажми «Новая» для реванша.';
+      ? 'Победа! Нажми круглую кнопку для реванша.'
+      : 'Поражение. Нажми круглую кнопку для реванша.';
   } else if (aiPaused && botBusy) {
     hint.textContent = 'ПАУЗА ИИ — можно смотреть досье («i»). Нажми «▶ Далее».';
   } else if (aiTelegraph) {
@@ -1201,8 +1201,21 @@ function render() {
   genBtn.disabled = botBusy || state.phase !== 'playing' || p.generatorCharges <= 0 || p.generatorUsedThisTurn || state.activePlayer !== 'player' || Boolean(state.winner);
 
   const endTurnBtn = document.getElementById('endTurnBtn');
-  endTurnBtn.textContent = state.winner ? 'Новая' : (botBusy ? (aiPaused ? 'Пауза' : 'ИИ...') : 'Конец хода');
+  endTurnBtn.className = `end-turn-orb ${state.winner ? 'is-win' : (botBusy ? 'is-bot' : '')}`;
   endTurnBtn.disabled = state.phase !== 'playing' || (botBusy && !state.winner);
+  if (state.winner) {
+    endTurnBtn.title = 'Новая игра';
+    endTurnBtn.setAttribute('aria-label', 'Новая игра');
+    endTurnBtn.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5a7 7 0 1 1-6.7 9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M5 5v4h4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  } else if (botBusy) {
+    endTurnBtn.title = aiPaused ? 'Пауза ИИ' : 'Ход ИИ';
+    endTurnBtn.setAttribute('aria-label', aiPaused ? 'Пауза ИИ' : 'Ход ИИ');
+    endTurnBtn.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="6" width="3.5" height="12" rx="1" fill="currentColor"/><rect x="13.5" y="6" width="3.5" height="12" rx="1" fill="currentColor"/></svg>`;
+  } else {
+    endTurnBtn.title = 'Конец хода';
+    endTurnBtn.setAttribute('aria-label', 'Конец хода');
+    endTurnBtn.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5 L19 12 L8 18.5 Z" fill="currentColor"/></svg>`;
+  }
 
   renderSupports('bot', 'botSupports');
   renderSupports('player', 'playerSupports');
