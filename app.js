@@ -880,22 +880,53 @@ function renderBotHand(bot) {
   `;
 }
 
+function buildBreachGaugeSvg(player, isBot) {
+  // 5 уровней прорыва: привязаны к RUNE_THRESHOLDS (25, 20, 15, 10, 5)
+  const active = RUNE_THRESHOLDS.map((t) => player.runesRemaining.includes(t));
+  const segClass = (idx) => `breach-seg ${active[idx] ? 'active' : 'broken'}`;
+  const icon = isBot ? '👁' : '🛡';
+
+  return `
+    <div class="avatar-gauge">
+      <svg viewBox="0 0 100 100" class="breach-svg" aria-hidden="true">
+        <!-- Внешний металлический обод -->
+        <circle cx="50" cy="50" r="46" class="bezel-outer" />
+        <circle cx="50" cy="50" r="39" class="bezel-inner" />
+
+        <!-- 1. Нижняя левая радиальная насечка (Уровень 1) -->
+        <line x1="19" y1="68" x2="27" y2="63" class="${segClass(0)}" />
+        <!-- 2. Верхняя левая дуга (Уровень 2) -->
+        <path d="M 16 44 A 34 34 0 0 1 39 18" class="${segClass(1)}" />
+        <!-- 3. Верхняя центральная вертикальная насечка (Уровень 3) -->
+        <line x1="50" y1="8" x2="50" y2="17" class="${segClass(2)}" />
+        <!-- 4. Верхняя правая дуга (Уровень 4) -->
+        <path d="M 61 18 A 34 34 0 0 1 84 44" class="${segClass(3)}" />
+        <!-- 5. Нижняя правая радиальная насечка (Уровень 5) -->
+        <line x1="81" y1="68" x2="73" y2="63" class="${segClass(4)}" />
+      </svg>
+      <div class="avatar-core ${isBot ? 'bot' : 'player'}">${icon}</div>
+      <div class="hp-hex">${player.hp}</div>
+    </div>
+  `;
+}
+
 function renderPlayerBar(barId, player, isTargetable = false, hpDelta = 0, runeBroken = false, isAiTarget = false) {
   const el = document.getElementById(barId);
-  el.className = `bar player-bar ${isTargetable ? 'targetable' : ''} ${isAiTarget ? 'ai-target' : ''}`;
-  const runesHtml = RUNE_THRESHOLDS.map((t) => {
-    const intact = player.runesRemaining.includes(t);
-    return `<span class="rune ${intact ? '' : 'broken'}">${t}</span>`;
-  }).join('');
+  const isBot = barId === 'botBar';
+  el.className = `bar player-bar hud-avatar-bar ${isTargetable ? 'targetable' : ''} ${isAiTarget ? 'ai-target' : ''}`;
 
   el.innerHTML = `
-    <div class="row">
-      <strong class="nowrap">${esc(player.name)}: ${player.hp}</strong>
-      <span class="nowrap">⚡ ${getAvailableEnergy(player)}/${player.maxMagicka}</span>
+    <div class="avatar-bar-layout">
+      ${buildBreachGaugeSvg(player, isBot)}
+      <div class="avatar-meta">
+        <div class="row">
+          <strong class="nowrap">${esc(player.name)}</strong>
+          <span class="energy-pill nowrap">⚡ ${getAvailableEnergy(player)}/${player.maxMagicka}</span>
+        </div>
+        <div class="pill deck-name-line">${esc(player.deckName)}</div>
+        <div class="pill nowrap">Р ${player.hand.length} · <span class="deck-back-mini"></span>К ${player.deck.length} · А ${player.discard.length}</div>
+      </div>
     </div>
-    <div class="pill">${esc(player.deckName)}</div>
-    <div class="runes" title="Уровни тревоги">${runesHtml}</div>
-    <div class="pill nowrap">Р ${player.hand.length} · <span class="deck-back-mini"></span>К ${player.deck.length} · А ${player.discard.length}</div>
     ${isAiTarget ? '<span class="ai-tag tgt">🎯 ИИ АТАКУЕТ</span>' : ''}
   `;
 
