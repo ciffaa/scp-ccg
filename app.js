@@ -1,4 +1,4 @@
-// app.js — интерфейс и цикл партии для SCP ККИ.
+// app.js — интерфейс, визуал карточек-досье, анимации боя и цикл партии.
 
 import {
   createGameState,
@@ -43,6 +43,20 @@ const KEYWORD_LABELS = {
   shroud: 'Скрыт от действий'
 };
 
+const KEYWORD_BADGES = {
+  guard: '🛡 Охрана',
+  lethal: '☠ Мем-угроза',
+  ward: '◈ Якорь',
+  silence: '✕ Амнезиак',
+  breakthrough: '» Прорыв',
+  drain: '✚ Поглощ.',
+  protocol: '⚑ Протокол',
+  charge: '⚡ Рывок',
+  last_gasp: '✦ Наруш.',
+  cover: '◒ Укрытие',
+  shroud: '⊘ Скрыт'
+};
+
 const KEYWORD_DESCRIPTIONS = {
   guard: 'Противник обязан сначала уничтожить это существо на данной линии.',
   lethal: 'Уничтожает любое существо, которому нанесло хотя бы 1 урона.',
@@ -64,6 +78,8 @@ const TYPE_LABELS = {
   support: 'Поддержка'
 };
 
+const missingArtUrls = new Set();
+
 function esc(value) {
   return String(value ?? '')
     .replace(/&/g, '&amp;')
@@ -75,6 +91,55 @@ function esc(value) {
 function getAttrMeta(card) {
   const code = Array.isArray(card?.attributes) ? card.attributes[0] : null;
   return ATTRIBUTE_META[code] || { label: 'Нейтральный', color: '#7f8c9a' };
+}
+
+function getCardStamp(item) {
+  const base = catalog.find((c) => c.id === item.id) || item;
+  const num = String(item?.attribution?.scpNumber || base?.attribution?.scpNumber || '').trim();
+  if (/^SCP-\d+/i.test(num)) return num.toUpperCase();
+  if (num) return num.toUpperCase().slice(0, 14);
+  if (String(item.id || '').startsWith('token_')) return 'ОБЪЕКТ';
+  return 'ФОНД SCP';
+}
+
+function getArtUrl(item) {
+  const base = catalog.find((c) => c.id === item.id) || item;
+  const file = item?.art?.file || base?.art?.file || '';
+  if (!file) return '';
+  return file.startsWith('./') || file.startsWith('http') ? file : `./${file}`;
+}
+
+function createArtFrame(item, { inspector = false } = {}) {
+  const attr = getAttrMeta(item);
+  const frame = document.createElement('div');
+  frame.className = `card-art ${inspector ? 'inspector-frame' : ''}`;
+  frame.style.setProperty('--attr', attr.color);
+
+  frame.innerHTML = `
+    <span class="art-code">${esc(getCardStamp(item))}</span>
+    <div class="art-footer">
+      <span class="art-class">${esc(attr.label)}</span>
+      ${item.rarity === 'unique' ? '<span class="art-unique" title="Уникальная карта">★</span>' : ''}
+    </div>
+  `;
+
+  const artUrl = getArtUrl(item);
+  if (artUrl && !missingArtUrls.has(artUrl)) {
+    const img = document.createElement('img');
+    img.src = artUrl;
+    img.alt = item.name || '';
+    img.loading = 'lazy';
+    img.addEventListener('load', () => {
+      if (inspector) frame.classList.add('has-img');
+    });
+    img.addEventListener('error', () => {
+      missingArtUrls.add(artUrl);
+      img.remove();
+    });
+    frame.appendChild(img);
+  }
+
+  return frame;
 }
 
 function getRuWikiUrl(attribution) {
@@ -100,9 +165,12 @@ function collectKeywordCodes(unit, includeState = false) {
   return codes;
 }
 
-function formatKeywords(unit, includeState = false) {
-  const labels = collectKeywordCodes(unit, includeState).map((k) => KEYWORD_LABELS[k] || k);
-  return labels.join(' · ') || 'без тегов';
+function renderKeywordTagsHtml(unit) {
+  const codes = collectKeywordCodes(unit, true);
+  if (!codes.length) return '<div class="pill" style="margin-top:3px;">без тегов</div>';
+  return `<div class="kw-tags">${codes
+    .map((k) => `<span class="kw-tag kw-${esc(k)}">${esc(KEYWORD_BADGES[k] || KEYWORD_LABELS[k] || k)}</span>`)
+    .join('')}</div>`;
 }
 
 function formatCardStatLine(card) {
@@ -118,6 +186,23 @@ function formatShortDesc(card) {
     .replace(/^Снаряжение\.\s*/i, '');
 }
 
+function spawnFloatFx(parent, text, type = 'dmg') {
+  if (!parent || !text) return;
+  const tag = document.createElement('span');
+  tag.className = `float-fx ${type}`;
+  tag.textContent = text;
+  parent.appendChild(tag);
+  setTimeout(() => tag.remove(), 980);
+}
+
+function pulseClass(el, className, duration = 480) {
+  if (!el || !className) return;
+  el.classList.remove(className);
+  void el.offsetWidth;
+  el.classList.add(className);
+  setTimeout(() => el.classList.remove(className), duration);
+}
+
 let catalog = [];
 let builtInDecks = [];
 let customDecks = [];
@@ -128,6 +213,8 @@ let selectedAttacker = null;
 let selectedSupportUid = null;
 let mulliganReplaceUids = new Set();
 let deckBuilder = null;
+let prevSnapshot = null;
+let lastAttackerUid = null;
 
 function getAllDecks() {
   return [...builtInDecks, ...customDecks];
@@ -145,6 +232,84 @@ function getSelectedHandCard() {
 
 function getSelectedSupport() {
   return state.players.player.supports.find((s) => s.uid === selectedSupportUid) || null;
+}
+
+function captureSnapshot(st) {
+  const units = new Map();
+  for (const owner of ['player', 'bot']) {
+    for (const lane of ['containment', 'breach']) {
+      for (const u of st.players[owner].lanes[lane]) {
+        units.set(u.uid, {
+          health: u.health,
+          attack: getEffectiveAttack(u),
+          ward: Boolean(u.ward),
+          silenced: Boolean(u.silenced)
+        });
+      }
+    }
+  }
+  return {
+    playerHp: st.players.player.hp,
+    botHp: st.players.bot.hp,
+    playerRunes: st.players.player.runesRemaining.length,
+    botRunes: st.players.bot.runesRemaining.length,
+    units
+  };
+}
+
+function computeVisualDiff(st, prev) {
+  const diff = {
+    unitFx: new Map(),
+    playerHpDelta: 0,
+    botHpDelta: 0,
+    playerRuneBroken: false,
+    botRuneBroken: false
+  };
+  if (!prev || st.phase !== 'playing') return diff;
+
+  diff.playerHpDelta = st.players.player.hp - prev.playerHp;
+  diff.botHpDelta = st.players.bot.hp - prev.botHp;
+  diff.playerRuneBroken = st.players.player.runesRemaining.length < prev.playerRunes;
+  diff.botRuneBroken = st.players.bot.runesRemaining.length < prev.botRunes;
+
+  for (const owner of ['player', 'bot']) {
+    for (const lane of ['containment', 'breach']) {
+      for (const u of st.players[owner].lanes[lane]) {
+        const old = prev.units.get(u.uid);
+        if (!old) {
+          diff.unitFx.set(u.uid, { anim: 'anim-summon' });
+        } else if (u.health < old.health) {
+          diff.unitFx.set(u.uid, {
+            anim: 'anim-hit',
+            floatText: `-${old.health - u.health}`,
+            floatType: 'dmg'
+          });
+        } else if (old.ward && !u.ward) {
+          diff.unitFx.set(u.uid, {
+            anim: 'anim-ward',
+            floatText: 'ЯКОРЬ!',
+            floatType: 'info'
+          });
+        } else if (u.health > old.health) {
+          diff.unitFx.set(u.uid, {
+            anim: 'anim-heal',
+            floatText: `+${u.health - old.health}`,
+            floatType: 'heal'
+          });
+        } else if (!old.silenced && u.silenced) {
+          diff.unitFx.set(u.uid, {
+            anim: 'anim-hit',
+            floatText: 'АМНЕЗИАК',
+            floatType: 'info'
+          });
+        } else if (u.uid === lastAttackerUid) {
+          diff.unitFx.set(u.uid, { anim: 'anim-attack' });
+        }
+      }
+    }
+  }
+
+  return diff;
 }
 
 function renderMulliganDialog() {
@@ -211,6 +376,7 @@ function finishMulligan() {
     applyMulligan(state, [...mulliganReplaceUids]);
   }
   mulliganReplaceUids.clear();
+  prevSnapshot = null;
   if (dialog.open) dialog.close();
   render();
 }
@@ -231,6 +397,8 @@ function startNewMatch(deckId = selectedDeckId) {
 
   state = createGameState(catalog, { playerDeckDef, botDeckDef });
   clearSelection();
+  prevSnapshot = null;
+  lastAttackerUid = null;
   logEvent(state, `Матч: «${state.players.player.deckName}» против «${state.players.bot.deckName}».`);
   render();
   if (state.phase === 'mulligan') {
@@ -244,7 +412,6 @@ function openInspector(item, isOnBoard = false) {
   const attr = getAttrMeta(item);
   const base = catalog.find((c) => c.id === item.id) || item;
   const a = item.attribution || base.attribution || {};
-  const art = item.art || base.art || {};
   const authors = Array.isArray(a.allAuthors) && a.allAuthors.length
     ? a.allAuthors.join(', ')
     : (a.originalAuthor || '—');
@@ -274,19 +441,23 @@ function openInspector(item, isOnBoard = false) {
   if (a.sourceUrl) links.push(`<a href="${esc(a.sourceUrl)}" target="_blank" rel="noopener">Оригинал (EN)</a>`);
   const linksHtml = links.length > 0 ? links.join(' · ') : '<span class="pill">Токен / базовый объект</span>';
 
-  const artPath = art.file
-    ? (art.file.startsWith('./') || art.file.startsWith('http') ? art.file : `./${art.file}`)
-    : '';
-  const artHtml = artPath
-    ? `<img class="inspector-art" src="${esc(artPath)}" alt="${esc(item.name)}" onerror="this.style.display='none'">`
-    : '';
+  body.innerHTML = '';
 
-  body.innerHTML = `
-    <div class="row" style="align-items:flex-start;">
-      <strong style="font-size:15px;">${esc(item.name)}</strong>
-      <span class="attr-badge" style="--attr:${attr.color};">${esc(attr.label)}</span>
-    </div>
-    ${artHtml}
+  const header = document.createElement('div');
+  header.className = 'row';
+  header.style.alignItems = 'flex-start';
+  header.innerHTML = `
+    <strong style="font-size:15px;">${esc(item.name)}</strong>
+    <span class="attr-badge" style="--attr:${attr.color};">${esc(attr.label)}</span>
+  `;
+  body.appendChild(header);
+  body.appendChild(createArtFrame(item, { inspector: true }));
+
+  const details = document.createElement('div');
+  details.style.display = 'flex';
+  details.style.flexDirection = 'column';
+  details.style.gap = '8px';
+  details.innerHTML = `
     <div class="pill">${esc(statsLine)} · ${esc(rarityLabel)}</div>
     <div style="font-size:13px;line-height:1.4;">${esc(item.text || base.text || 'Нет описания.')}</div>
     ${item.silenced ? '<div class="pill" style="color:#ff9b9b;">На существо действует Амнезиак — способности отключены.</div>' : ''}
@@ -296,6 +467,7 @@ function openInspector(item, isOnBoard = false) {
       ${linksHtml}
     </div>
   `;
+  body.appendChild(details);
 
   if (!dialog.open) dialog.showModal();
 }
@@ -369,7 +541,7 @@ function isUnitTargetable(owner, lane, unit) {
   return false;
 }
 
-function renderPlayerBar(barId, player, isTargetable = false) {
+function renderPlayerBar(barId, player, isTargetable = false, hpDelta = 0, runeBroken = false) {
   const el = document.getElementById(barId);
   el.className = `bar player-bar ${isTargetable ? 'targetable' : ''}`;
   const runesHtml = RUNE_THRESHOLDS.map((t) => {
@@ -386,27 +558,49 @@ function renderPlayerBar(barId, player, isTargetable = false) {
     <div class="runes" title="Уровни тревоги">${runesHtml}</div>
     <div class="pill">Рука ${player.hand.length} · Кол. ${player.deck.length} · Арх. ${player.discard.length}</div>
   `;
+
+  if (hpDelta < 0) {
+    pulseClass(el, 'anim-hit', 380);
+    spawnFloatFx(el, `${hpDelta}`, 'dmg');
+  } else if (hpDelta > 0) {
+    pulseClass(el, 'anim-heal', 480);
+    spawnFloatFx(el, `+${hpDelta}`, 'heal');
+  }
+  if (runeBroken) {
+    pulseClass(el, 'anim-rune', 600);
+    spawnFloatFx(el, 'ТРЕВОГА!', 'warn');
+  }
 }
 
-function renderUnit(unit, owner, lane) {
+function renderUnit(unit, owner, lane, fx = null) {
   const el = document.createElement('div');
   const attr = getAttrMeta(unit);
-  const ready = owner === 'player' && state.phase === 'playing' && state.activePlayer === 'player' && !unit.exhausted && getEffectiveAttack(unit) > 0;
+  const atk = getEffectiveAttack(unit);
+  const hp = Math.max(0, unit.health);
+  const ready = owner === 'player' && state.phase === 'playing' && state.activePlayer === 'player' && !unit.exhausted && atk > 0;
   const isSel = selectedAttacker?.uid === unit.uid;
   const targetable = isUnitTargetable(owner, lane, unit);
+  const atkBuffed = atk > Number(unit.attack || 0);
+  const hpDamaged = hp < Number(unit.maxHealth || hp);
 
   el.style.setProperty('--attr', attr.color);
-  el.className = `unit ${owner === 'bot' ? 'enemy' : ''} ${ready ? 'ready' : ''} ${isSel ? 'selected' : ''} ${targetable ? 'targetable' : ''}`;
+  el.className = `unit ${owner === 'bot' ? 'enemy' : ''} ${ready ? 'ready' : ''} ${isSel ? 'selected' : ''} ${targetable ? 'targetable' : ''} ${unit.silenced ? 'silenced' : ''} ${fx?.anim || ''}`;
   el.innerHTML = `
     <div class="row">
-      <strong>${esc(unit.name)}</strong>
-      <div class="row" style="gap:5px;flex-shrink:0;">
-        <span class="nowrap">${getEffectiveAttack(unit)}/${Math.max(0, unit.health)}</span>
+      <strong style="line-height:1.2;">${esc(unit.name)}</strong>
+      <div class="row" style="gap:4px;flex-shrink:0;">
+        <span class="unit-stats">
+          <span class="stat-atk ${atkBuffed ? 'buffed' : ''}">${atk}</span>/<span class="stat-hp ${hpDamaged ? 'damaged' : ''}">${hp}</span>
+        </span>
         <button type="button" class="info-btn" aria-label="Досье карты">i</button>
       </div>
     </div>
-    <div class="pill">${esc(formatKeywords(unit, true))}</div>
+    ${renderKeywordTagsHtml(unit)}
   `;
+
+  if (fx?.floatText) {
+    spawnFloatFx(el, fx.floatText, fx.floatType || 'dmg');
+  }
 
   el.querySelector('.info-btn').addEventListener('click', (e) => {
     e.stopPropagation();
@@ -447,9 +641,12 @@ function renderUnit(unit, owner, lane) {
       selectedAttacker = isSel ? null : { lane, uid: unit.uid };
       render();
     } else if (selectedAttacker && selectedAttacker.lane === lane) {
+      lastAttackerUid = selectedAttacker.uid;
       if (resolveAttack(state, 'player', lane, selectedAttacker.uid, 'unit', unit.uid)) {
         clearSelection();
         render();
+      } else {
+        lastAttackerUid = null;
       }
     }
   });
@@ -526,7 +723,11 @@ function updateHint() {
 
   cancelBtn.style.display = (handCard || sup || selectedAttacker) ? 'inline-block' : 'none';
 
-  if (state.phase === 'mulligan') {
+  if (state.winner) {
+    hint.textContent = state.winner === 'player'
+      ? 'Объект сдержан — победа! Нажми «Новая партия» для реванша.'
+      : 'Прорыв содержания — поражение. Нажми «Новая партия» для реванша.';
+  } else if (state.phase === 'mulligan') {
     hint.textContent = 'Выберите стартовые карты для замены.';
   } else if (handCard) {
     if (handCard.type === 'creature') hint.textContent = `Тапни свою линию, чтобы выставить ${handCard.name}.`;
@@ -549,6 +750,7 @@ function render() {
   cleanupDeadUnits(state);
   const p = state.players.player;
   const b = state.players.bot;
+  const diff = computeVisualDiff(state, prevSnapshot);
 
   document.getElementById('turnInfo').textContent = state.winner
     ? `Победитель: ${state.players[state.winner].name}`
@@ -559,8 +761,8 @@ function render() {
   const canHitBotSite = Boolean(
     selectedAttacker && canAttackTarget(state, 'player', selectedAttacker.lane, selectedAttacker.uid, 'site')
   );
-  renderPlayerBar('botBar', b, canHitBotSite);
-  renderPlayerBar('playerBar', p, false);
+  renderPlayerBar('botBar', b, canHitBotSite, diff.botHpDelta, diff.botRuneBroken);
+  renderPlayerBar('playerBar', p, false, diff.playerHpDelta, diff.playerRuneBroken);
 
   const protoBanner = document.getElementById('protocolBanner');
   const protoCard = state.pendingProtocol
@@ -602,7 +804,7 @@ function render() {
       laneEl.className = `lane ${laneTargetable ? 'targetable' : ''}`;
 
       box.innerHTML = '';
-      obj.lanes[lane].forEach((u) => box.appendChild(renderUnit(u, owner, lane)));
+      obj.lanes[lane].forEach((u) => box.appendChild(renderUnit(u, owner, lane, diff.unitFx.get(u.uid))));
       laneEl.onclick = () => {
         if (owner !== 'player' || state.phase !== 'playing' || state.activePlayer !== 'player' || state.winner) return;
         if (handCard?.type === 'creature') {
@@ -622,27 +824,44 @@ function render() {
   }
 
   const handEl = document.getElementById('hand');
+  const availableEnergy = getAvailableEnergy(p);
+  const canPlayNow = state.phase === 'playing' && state.activePlayer === 'player' && !state.winner;
+
   handEl.innerHTML = '';
   p.hand.forEach((card) => {
     const attr = getAttrMeta(card);
     const isProto = state.pendingProtocol?.cardUid === card.uid;
+    const affordable = canPlayNow && (isProto || Number(card.cost || 0) <= availableEnergy);
 
     const el = document.createElement('div');
     el.style.setProperty('--attr', attr.color);
-    el.className = `card ${selectedHandUid === card.uid ? 'selected' : ''} ${isProto ? 'protocol' : ''}`;
-    el.innerHTML = `
-      <div class="row" style="align-items:flex-start;">
-        <strong>${esc(card.name)}</strong>
-        <div class="row" style="gap:4px;flex-shrink:0;">
-          <span class="nowrap">${isProto ? '0*' : card.cost}</span>
-          <button type="button" class="info-btn" aria-label="Досье карты">i</button>
-        </div>
+    el.className = `card ${selectedHandUid === card.uid ? 'selected' : ''} ${isProto ? 'protocol' : ''} ${affordable ? 'playable' : 'unplayable'}`;
+
+    const topRow = document.createElement('div');
+    topRow.className = 'row';
+    topRow.style.alignItems = 'flex-start';
+    topRow.innerHTML = `
+      <strong style="line-height:1.2;">${esc(card.name)}</strong>
+      <div class="row" style="gap:4px;flex-shrink:0;">
+        <span class="cost-badge">${isProto ? '0*' : card.cost}</span>
+        <button type="button" class="info-btn" aria-label="Досье карты">i</button>
       </div>
-      <div class="pill">${esc(formatCardStatLine(card))}</div>
-      <div class="card-desc">${esc(formatShortDesc(card))}</div>
     `;
 
-    el.querySelector('.info-btn').addEventListener('click', (e) => {
+    const metaRow = document.createElement('div');
+    metaRow.className = 'pill';
+    metaRow.textContent = formatCardStatLine(card);
+
+    const descEl = document.createElement('div');
+    descEl.className = 'card-desc';
+    descEl.textContent = formatShortDesc(card);
+
+    el.appendChild(createArtFrame(card, { inspector: false }));
+    el.appendChild(topRow);
+    el.appendChild(metaRow);
+    el.appendChild(descEl);
+
+    topRow.querySelector('.info-btn').addEventListener('click', (e) => {
       e.stopPropagation();
       openInspector(card, false);
     });
@@ -659,14 +878,23 @@ function render() {
   });
 
   document.getElementById('botBar').onclick = () => {
-    if (selectedAttacker && resolveAttack(state, 'player', selectedAttacker.lane, selectedAttacker.uid, 'site')) {
+    if (!selectedAttacker) return;
+    lastAttackerUid = selectedAttacker.uid;
+    if (resolveAttack(state, 'player', selectedAttacker.lane, selectedAttacker.uid, 'site')) {
       clearSelection();
       render();
+    } else {
+      lastAttackerUid = null;
     }
   };
 
   updateHint();
   document.getElementById('log').innerHTML = state.log.map((line) => `<div>• ${esc(line)}</div>`).join('');
+
+  lastAttackerUid = null;
+  if (state.phase === 'playing') {
+    prevSnapshot = captureSnapshot(state);
+  }
 }
 
 function renderDeckDialog() {
@@ -786,7 +1014,7 @@ function bindUI() {
     setTimeout(() => {
       runBotTurn(state);
       render();
-    }, 250);
+    }, 280);
   };
 
   document.getElementById('creditsBtn').onclick = () => {
