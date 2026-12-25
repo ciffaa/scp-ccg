@@ -8,12 +8,21 @@
   <link rel="icon" type="image/svg+xml" href="./icon.svg">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="stylesheet" href="./styles.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+      }
+    }
+  </script>
 </head>
 <body>
   <svg id="fxLayer" class="fx-layer" aria-hidden="true"></svg>
   <div class="ai-toast" id="aiToast" aria-live="polite"></div>
 
   <div class="app-shell">
+    <canvas id="board3d" class="board3d-canvas" aria-hidden="true"></canvas>
+
     <aside class="hud">
       <div class="topbar">
         <div class="brand">
