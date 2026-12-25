@@ -1,3 +1,5 @@
+import { initBoard3D } from './board3d.js';
+
 // app.js — интерфейс, визуал карточек-досье, SVG-стрелки, скорость ИИ, SRA и цикл партии.
 
 import {
