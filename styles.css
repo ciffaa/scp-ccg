@@ -558,7 +558,7 @@ body {
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
-  transition: transform 0.14s ease, border-color 0.14s ease, opacity 0.14s ease, box-shadow 0.14s ease;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.16s ease, opacity 0.16s ease, box-shadow 0.18s ease;
 }
 
 .card.playable {
@@ -1053,8 +1053,7 @@ a { color: var(--accent); }
     display: contents;
   }
 
-  /* Компактная панель хода и утилит в верхнем левом углу.
-     БЕЗ backdrop-filter / transform, чтобы fixed-кнопки внутри не запирались! */
+  /* Компактная панель хода и утилит в верхнем левом углу */
   .topbar {
     position: fixed;
     top: 6px;
@@ -1115,10 +1114,21 @@ a { color: var(--accent); }
   }
   #endTurnBtn.end-turn-orb svg { width: 22px; height: 22px; }
 
-  /* Аватар ИИ — в верхнее центральное кольцо (без transform!) */
+  /* Аватары — точно внутрь верхнего и нижнего колец на фоне */
+  .avatar-gauge {
+    width: clamp(56px, 14vh, 72px);
+    height: clamp(56px, 14vh, 72px);
+    flex: 0 0 clamp(56px, 14vh, 72px);
+  }
+  .avatar-core {
+    width: 62%;
+    height: 62%;
+    font-size: clamp(14px, 3.2vh, 20px);
+  }
+
   #botBar.hud-avatar-bar {
     position: fixed;
-    top: 2%;
+    top: 2.2%;
     left: 0;
     right: 0;
     margin: 0 auto;
@@ -1129,22 +1139,25 @@ a { color: var(--accent); }
     box-shadow: none;
     padding: 0;
   }
-  #botBar .avatar-bar-layout { flex-direction: column; gap: 2px; align-items: center; }
+  #botBar .avatar-bar-layout { position: relative; flex-direction: column; align-items: center; }
+  /* Выносим плашку ИИ вбок от кольца, чтобы не перекрывать заголовки линий */
   #botBar .avatar-meta {
-    background: rgba(10, 14, 20, 0.84);
+    position: absolute;
+    left: calc(100% + 10px);
+    top: 8px;
+    background: rgba(10, 14, 20, 0.86);
     border: 1px solid #394659;
     border-radius: 6px;
-    padding: 1px 6px;
-    text-align: center;
+    padding: 2px 7px;
+    text-align: left;
     font-size: 9px;
     white-space: nowrap;
   }
   #botBar .deck-name-line { display: none; }
 
-  /* Аватар Игрока — в нижнее центральное кольцо (без transform!) */
   #playerBar.hud-avatar-bar {
     position: fixed;
-    bottom: 18%;
+    bottom: 11.2%;
     left: 0;
     right: 0;
     margin: 0 auto;
@@ -1155,13 +1168,17 @@ a { color: var(--accent); }
     box-shadow: none;
     padding: 0;
   }
-  #playerBar .avatar-bar-layout { flex-direction: column; gap: 2px; align-items: center; }
+  #playerBar .avatar-bar-layout { position: relative; flex-direction: column; align-items: center; }
+  /* Выносим плашку игрока вбок от кольца, чтобы не лезла под руку */
   #playerBar .avatar-meta {
-    background: rgba(10, 14, 20, 0.84);
+    position: absolute;
+    left: calc(100% + 10px);
+    bottom: 10px;
+    background: rgba(10, 14, 20, 0.86);
     border: 1px solid #394659;
     border-radius: 6px;
-    padding: 1px 6px;
-    text-align: center;
+    padding: 2px 7px;
+    text-align: left;
     font-size: 9px;
     white-space: nowrap;
   }
@@ -1234,7 +1251,7 @@ a { color: var(--accent); }
   #lane-bot-breach,
   #lane-player-breach {
     background: transparent;
-    border: 1px dashed rgba(255, 255, 255, 0.08);
+    border: 1px dashed rgba(255, 255, 255, 0.06);
     box-shadow: none;
     min-height: 0;
     padding: 4px 6px;
@@ -1278,35 +1295,46 @@ a { color: var(--accent); }
   #botSupports { top: 88px; }
   #playerSupports { bottom: 8px; }
 
-  /* Рука игрока по центру внизу */
+  /* Рука игрока как в TES: Legends — притоплена за нижний край,
+     при клике/наведении карта плавно выезжает вверх */
   #hand {
     position: fixed;
     left: 50%;
     transform: translateX(-50%);
-    bottom: 2px;
-    max-width: 62vw;
-    z-index: 28;
-    padding: 4px 6px 2px;
+    bottom: -66px;
+    max-width: 56vw;
+    z-index: 34;
+    padding: 18px 10px 8px;
     gap: 6px;
     overflow-x: auto;
-    overflow-y: hidden;
+    overflow-y: visible;
+    pointer-events: auto;
   }
   #hand .card {
-    flex: 0 0 128px;
-    padding: 4px 5px;
-    gap: 2px;
-    font-size: 9.5px;
+    flex: 0 0 132px;
+    padding: 5px 6px;
+    gap: 3px;
+    font-size: 10px;
+    transform: translateY(0);
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.16s ease, box-shadow 0.2s ease;
   }
-  #hand .card-art { height: 28px; padding: 2px 4px; }
-  #hand .art-code { font-size: 9px; }
+  #hand .card:hover,
+  #hand .card.selected {
+    transform: translateY(-74px) scale(1.06);
+    z-index: 40;
+    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.8), 0 0 12px rgba(224, 168, 46, 0.35);
+    opacity: 1;
+  }
+  #hand .card-art { height: 32px; padding: 2px 4px; }
+  #hand .art-code { font-size: 9.5px; }
   #hand .art-class { font-size: 7px; padding: 0 3px; }
   #hand .card strong { font-size: 9.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  #hand .cost-badge { min-width: 16px; height: 16px; font-size: 9px; }
+  #hand .cost-badge { min-width: 17px; height: 17px; font-size: 9.5px; }
   #hand .card-desc {
     font-size: 8px;
-    line-height: 1.15;
+    line-height: 1.18;
     display: -webkit-box;
-    -webkit-line-clamp: 2;
+    -webkit-line-clamp: 3;
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
