@@ -1053,19 +1053,19 @@ a { color: var(--accent); }
     display: contents;
   }
 
-  /* Компактная панель хода и утилит в верхнем левом углу */
+  /* Компактная панель хода и утилит в верхнем левом углу.
+     БЕЗ backdrop-filter / transform, чтобы fixed-кнопки внутри не запирались! */
   .topbar {
     position: fixed;
     top: 6px;
     left: 8px;
     z-index: 30;
-    width: 168px;
+    width: 162px;
     padding: 5px 6px;
     gap: 4px;
     flex-direction: column;
     align-items: stretch;
-    background: rgba(12, 16, 22, 0.82);
-    backdrop-filter: blur(4px);
+    background: rgba(12, 16, 22, 0.86);
     font-size: 11px;
   }
   .topbar-btns { flex-direction: column; gap: 4px; width: 100%; }
@@ -1080,18 +1080,18 @@ a { color: var(--accent); }
   /* Генератор поверх колбы реактора слева */
   #genBtn {
     position: fixed;
-    left: 3.2%;
+    left: 3.4%;
     top: 30%;
-    width: 9.2%;
+    width: 9%;
     height: 36%;
     z-index: 25;
-    padding: 4px;
+    padding: 6px 4px;
     font-size: 10px;
     font-weight: 800;
     text-align: center;
     color: #ffe29a;
     background: rgba(224, 168, 46, 0.08);
-    border: 1px solid rgba(224, 168, 46, 0.35);
+    border: 1px solid rgba(224, 168, 46, 0.42);
     border-radius: 12px;
     text-shadow: 0 1px 4px #000;
     display: flex;
@@ -1107,20 +1107,22 @@ a { color: var(--accent); }
   /* Круглая кнопка конца хода — в правое нижнее кольцо */
   #endTurnBtn.end-turn-orb {
     position: fixed;
-    right: 6.2%;
-    bottom: 6.5%;
+    right: 5.8%;
+    bottom: 4.5%;
     z-index: 32;
-    width: 56px;
-    height: 56px;
+    width: 54px;
+    height: 54px;
   }
   #endTurnBtn.end-turn-orb svg { width: 22px; height: 22px; }
 
-  /* Аватар ИИ — в верхнее центральное кольцо */
+  /* Аватар ИИ — в верхнее центральное кольцо (без transform!) */
   #botBar.hud-avatar-bar {
     position: fixed;
-    top: 2.8%;
-    left: 50%;
-    transform: translateX(-50%);
+    top: 2%;
+    left: 0;
+    right: 0;
+    margin: 0 auto;
+    width: fit-content;
     z-index: 26;
     background: transparent;
     border: none;
@@ -1129,7 +1131,7 @@ a { color: var(--accent); }
   }
   #botBar .avatar-bar-layout { flex-direction: column; gap: 2px; align-items: center; }
   #botBar .avatar-meta {
-    background: rgba(10, 14, 20, 0.78);
+    background: rgba(10, 14, 20, 0.84);
     border: 1px solid #394659;
     border-radius: 6px;
     padding: 1px 6px;
@@ -1139,12 +1141,14 @@ a { color: var(--accent); }
   }
   #botBar .deck-name-line { display: none; }
 
-  /* Аватар Игрока — в нижнее центральное кольцо */
+  /* Аватар Игрока — в нижнее центральное кольцо (без transform!) */
   #playerBar.hud-avatar-bar {
     position: fixed;
-    bottom: 16%;
-    left: 50%;
-    transform: translateX(-50%);
+    bottom: 18%;
+    left: 0;
+    right: 0;
+    margin: 0 auto;
+    width: fit-content;
     z-index: 26;
     background: transparent;
     border: none;
@@ -1153,7 +1157,7 @@ a { color: var(--accent); }
   }
   #playerBar .avatar-bar-layout { flex-direction: column; gap: 2px; align-items: center; }
   #playerBar .avatar-meta {
-    background: rgba(10, 14, 20, 0.78);
+    background: rgba(10, 14, 20, 0.84);
     border: 1px solid #394659;
     border-radius: 6px;
     padding: 1px 6px;
@@ -1167,7 +1171,7 @@ a { color: var(--accent); }
   #playerBar .energy-pill {
     position: fixed;
     right: 13.8%;
-    bottom: 7.5%;
+    bottom: 5.5%;
     z-index: 32;
     font-size: 13px;
     padding: 8px 10px;
@@ -1190,13 +1194,13 @@ a { color: var(--accent); }
   }
   .board-top > * { pointer-events: auto; }
   .bot-hand {
-    background: rgba(12, 16, 22, 0.72);
+    background: rgba(12, 16, 22, 0.76);
     min-height: 28px;
     padding: 2px 6px;
   }
   .card-back { width: 16px; height: 22px; }
   .hint-row {
-    background: rgba(12, 16, 22, 0.72);
+    background: rgba(12, 16, 22, 0.76);
     min-height: 28px;
     padding: 2px 8px;
     font-size: 10px;
@@ -1209,8 +1213,8 @@ a { color: var(--accent); }
     position: fixed;
     left: 19%;
     right: 19%;
-    top: 23%;
-    height: 25%;
+    top: 25%;
+    height: 23%;
     z-index: 15;
     gap: 4%;
   }
@@ -1219,7 +1223,7 @@ a { color: var(--accent); }
     left: 19%;
     right: 19%;
     top: 50%;
-    height: 25%;
+    height: 24%;
     z-index: 15;
     gap: 4%;
   }
@@ -1269,9 +1273,9 @@ a { color: var(--accent); }
     max-width: 155px;
     padding: 3px 6px;
     font-size: 9.5px;
-    background: rgba(12, 16, 22, 0.78);
+    background: rgba(12, 16, 22, 0.82);
   }
-  #botSupports { top: 102px; }
+  #botSupports { top: 88px; }
   #playerSupports { bottom: 8px; }
 
   /* Рука игрока по центру внизу */
