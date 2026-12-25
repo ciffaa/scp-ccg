@@ -1,7 +1,6 @@
+// app.js — интерфейс, визуал карточек-досье, SVG-стрелки, скорость ИИ, SRA и 3D-стол.
+
 import { initBoard3D } from './board3d.js';
-
-// app.js — интерфейс, визуал карточек-досье, SVG-стрелки, скорость ИИ, SRA и цикл партии.
-
 import {
   createGameState,
   applyMulligan,
@@ -1409,6 +1408,7 @@ function bindFullscreenButton() {
 
 function bindUI() {
   initFxLayer();
+  initBoard3D();
   window.addEventListener('resize', updateAiArrow);
   window.addEventListener('scroll', updateAiArrow, { passive: true });
 
