@@ -12,6 +12,15 @@
   --info: #4b8fe2;
   --text: #eef2f6;
   --muted: #93a0ae;
+
+  /* Точные координаты под board-bg.jpg в альбомном режиме (можно крутить здесь) */
+  --avatar-size: clamp(66px, 16.5vh, 84px);
+  --bot-avatar-top: 2.8%;
+  --player-avatar-bottom: 11.2%;
+  --energy-right: 12.2%;
+  --energy-bottom: 3.8%;
+  --endturn-right: 5.4%;
+  --endturn-bottom: 3.2%;
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -695,25 +704,25 @@ a { color: var(--accent); }
   /* Круглая кнопка конца хода — в правое нижнее кольцо */
   #endTurnBtn.end-turn-orb {
     position: fixed;
-    right: 5.8%;
-    bottom: 4.5%;
+    right: var(--endturn-right);
+    bottom: var(--endturn-bottom);
     z-index: 32;
-    width: 54px;
-    height: 54px;
+    width: 56px;
+    height: 56px;
   }
   #endTurnBtn.end-turn-orb svg { width: 22px; height: 22px; }
 
   /* Аватары — строго по центру колец на фоне */
   .avatar-gauge {
-    width: clamp(54px, 13.5vh, 70px);
-    height: clamp(54px, 13.5vh, 70px);
-    flex: 0 0 clamp(54px, 13.5vh, 70px);
+    width: var(--avatar-size);
+    height: var(--avatar-size);
+    flex: 0 0 var(--avatar-size);
   }
-  .avatar-core { width: 62%; height: 62%; font-size: clamp(14px, 3.2vh, 20px); }
+  .avatar-core { width: 62%; height: 62%; font-size: clamp(16px, 3.6vh, 22px); }
 
   #botBar.hud-avatar-bar {
     position: fixed;
-    top: 4.5%;
+    top: var(--bot-avatar-top);
     left: 0;
     right: 0;
     margin: 0 auto;
@@ -728,7 +737,7 @@ a { color: var(--accent); }
   #botBar .avatar-meta {
     position: absolute;
     left: calc(100% + 10px);
-    top: 6px;
+    top: 10px;
     background: rgba(10, 14, 20, 0.88);
     border: 1px solid #394659;
     border-radius: 6px;
@@ -741,7 +750,7 @@ a { color: var(--accent); }
 
   #playerBar.hud-avatar-bar {
     position: fixed;
-    bottom: 16%;
+    bottom: var(--player-avatar-bottom);
     left: 0;
     right: 0;
     margin: 0 auto;
@@ -756,7 +765,7 @@ a { color: var(--accent); }
   #playerBar .avatar-meta {
     position: absolute;
     left: calc(100% + 10px);
-    bottom: 8px;
+    bottom: 10px;
     background: rgba(10, 14, 20, 0.88);
     border: 1px solid #394659;
     border-radius: 6px;
@@ -770,20 +779,20 @@ a { color: var(--accent); }
   /* Неоновая энергия игрока — в кольцо слева от кнопки конца хода */
   #playerBar .energy-pill {
     position: fixed;
-    right: 13.8%;
-    bottom: 5.5%;
+    right: var(--energy-right);
+    bottom: var(--energy-bottom);
     z-index: 32;
     font-size: 13px;
     padding: 8px 10px;
     border-width: 2px;
   }
 
-  /* Верхняя полоса: рука ИИ слева от аватара, подсказка — правее плашки ИИ */
+  /* Верхняя полоса: рука ИИ слева от аватара, подсказка — у правого края */
   .board-top {
     position: fixed;
     top: 6px;
     left: 20%;
-    right: 10%;
+    right: 8px;
     z-index: 20;
     display: flex;
     align-items: center;
@@ -799,7 +808,7 @@ a { color: var(--accent); }
     min-height: 28px;
     padding: 2px 8px;
     font-size: 10px;
-    max-width: 240px;
+    max-width: 230px;
   }
   #hintBar { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
@@ -849,8 +858,7 @@ a { color: var(--accent); }
   #botSupports { top: 88px; }
   #playerSupports { bottom: 8px; }
 
-  /* Рука игрока как в TES: Legends:
-     overflow: visible — чтобы при клике/наведении карта НЕ ОБРЕЗАЛАСЬ! */
+  /* Рука игрока как в TES: Legends */
   #hand {
     position: fixed;
     left: 50%;
