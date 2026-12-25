@@ -1,4 +1,4 @@
-// app.js — интерфейс, визуал карточек-досье, SVG-стрелки, пауза/скорость ИИ и цикл партии.
+// app.js — интерфейс, визуал карточек-досье, SVG-стрелки, скорость ИИ, SRA и цикл партии.
 
 import {
   createGameState,
@@ -383,7 +383,6 @@ let lastAttackerUid = null;
 let botBusy = false;
 let botTurnToken = 0;
 let aiTelegraph = null;
-let aiPaused = false;
 let aiSpeed = loadAiSpeed();
 
 function getAllDecks() {
@@ -404,34 +403,18 @@ function getSelectedSupport() {
   return state.players.player.supports.find((s) => s.uid === selectedSupportUid) || null;
 }
 
-function syncPauseAndSpeedUI() {
-  const pauseBtn = document.getElementById('pauseBtn');
+function syncSpeedUI() {
   const speedBtn = document.getElementById('speedBtn');
-  if (pauseBtn) {
-    pauseBtn.textContent = aiPaused ? '▶ Далее' : '⏸ Пауза';
-    pauseBtn.classList.toggle('pause-active', aiPaused);
-  }
   if (speedBtn) {
     speedBtn.textContent = SPEED_META[aiSpeed]?.label || '1×';
     speedBtn.title = `Скорость ИИ: ${SPEED_META[aiSpeed]?.label || '1×'}`;
   }
 }
 
-async function waitPausable(baseMs, token) {
+async function waitTurnDelay(baseMs, token) {
   const factor = SPEED_META[aiSpeed]?.factor ?? 1.0;
-  let remaining = Math.max(80, Math.round(baseMs * factor));
-  const step = 60;
-
-  while (remaining > 0) {
-    if (token !== botTurnToken || !state || state.winner) return false;
-    if (aiPaused) {
-      await delay(step);
-      continue;
-    }
-    const chunk = Math.min(step, remaining);
-    await delay(chunk);
-    remaining -= chunk;
-  }
+  const ms = Math.max(80, Math.round(baseMs * factor));
+  await delay(ms);
   return token === botTurnToken && Boolean(state) && !state.winner;
 }
 
@@ -541,7 +524,7 @@ async function runBotTurnAnimated() {
   const ctx = createBotTurnContext();
 
   try {
-    if (!(await waitPausable(420, token))) return;
+    if (!(await waitTurnDelay(420, token))) return;
 
     while (!state.winner && state.phase === 'playing' && state.activePlayer === 'bot') {
       const action = getNextBotAction(state, ctx);
@@ -551,7 +534,7 @@ async function runBotTurnAnimated() {
         hideAiToast();
         aiTelegraph = null;
         render();
-        if (!(await waitPausable(260, token))) return;
+        if (!(await waitTurnDelay(260, token))) return;
         executeBotAction(state, action, ctx);
         render();
         break;
@@ -573,13 +556,13 @@ async function runBotTurnAnimated() {
         showAiToast('ИИ разыгрывает карту', action.card, targetSub);
         render();
 
-        if (!(await waitPausable(760, token))) return;
+        if (!(await waitTurnDelay(760, token))) return;
 
         const ok = executeBotAction(state, action, ctx);
         aiTelegraph = null;
         render();
 
-        if (ok && !(await waitPausable(460, token))) return;
+        if (ok && !(await waitTurnDelay(460, token))) return;
         hideAiToast();
         continue;
       }
@@ -590,13 +573,13 @@ async function runBotTurnAnimated() {
         showAiToast('Поддержка ИИ', action.support, targetSub);
         render();
 
-        if (!(await waitPausable(680, token))) return;
+        if (!(await waitTurnDelay(680, token))) return;
 
         const ok = executeBotAction(state, action, ctx);
         aiTelegraph = null;
         render();
 
-        if (ok && !(await waitPausable(420, token))) return;
+        if (ok && !(await waitTurnDelay(420, token))) return;
         hideAiToast();
         continue;
       }
@@ -606,14 +589,14 @@ async function runBotTurnAnimated() {
         aiTelegraph = action;
         render();
 
-        if (!(await waitPausable(720, token))) return;
+        if (!(await waitTurnDelay(720, token))) return;
 
         lastAttackerUid = action.attackerUid;
         const ok = executeBotAction(state, action, ctx);
         aiTelegraph = null;
         render();
 
-        if (ok && !(await waitPausable(460, token))) return;
+        if (ok && !(await waitTurnDelay(460, token))) return;
       }
     }
   } finally {
@@ -707,11 +690,10 @@ function pickBotDeck(playerDeckDef) {
 function startNewMatch(deckId = selectedDeckId) {
   botTurnToken += 1;
   botBusy = false;
-  aiPaused = false;
   aiTelegraph = null;
   hideAiToast();
   setAiArrowMarkup('');
-  syncPauseAndSpeedUI();
+  syncSpeedUI();
 
   const all = getAllDecks();
   const playerDeckDef = all.find((d) => d.id === deckId) || all[0] || null;
@@ -880,6 +862,7 @@ function renderBotHand(bot) {
   `;
 }
 
+/* Отдельные слои: 5 сегментов уровня тревоги (часть стола) + сменный портрет внутри */
 function buildBreachGaugeSvg(player, isBot) {
   const active = RUNE_THRESHOLDS.map((t) => player.runesRemaining.includes(t));
   const segClass = (idx) => `breach-seg ${active[idx] ? 'active' : 'broken'}`;
@@ -1103,20 +1086,16 @@ function renderSupports(ownerId, containerId) {
 
 function updateHint() {
   const hint = document.getElementById('hintBar');
-  const hintRow = hint?.closest('.hint-row');
   const cancelBtn = document.getElementById('cancelBtn');
   const handCard = getSelectedHandCard();
   const sup = getSelectedSupport();
 
   cancelBtn.style.display = (!botBusy && (handCard || sup || selectedAttacker)) ? 'inline-block' : 'none';
-  if (hintRow) hintRow.classList.toggle('paused', aiPaused && botBusy);
 
   if (state.winner) {
     hint.textContent = state.winner === 'player'
       ? 'Победа! Нажми круглую кнопку для реванша.'
       : 'Поражение. Нажми круглую кнопку для реванша.';
-  } else if (aiPaused && botBusy) {
-    hint.textContent = 'ПАУЗА ИИ — можно смотреть досье («i»). Нажми «▶ Далее».';
   } else if (aiTelegraph) {
     if (aiTelegraph.type === 'attack') {
       const tgt = aiTelegraph.targetType === 'site'
@@ -1145,9 +1124,7 @@ function updateHint() {
   } else if (selectedAttacker) {
     hint.textContent = 'Выбери врага на линии или панель «ИИ Фонда»';
   } else {
-    hint.textContent = aiPaused
-      ? 'Пауза включена — ход ИИ остановится на первом действии.'
-      : 'Тапни карту / зелёного юнита. «i» — досье.';
+    hint.textContent = 'Тапни карту / зелёного юнита. «i» — досье.';
   }
 }
 
@@ -1161,7 +1138,7 @@ function render() {
     ? (state.winner === 'player' ? 'Победа!' : 'Победил ИИ')
     : state.phase === 'mulligan'
       ? 'Пересдача'
-      : `Ход ${state.turn} · ${state.activePlayer === 'player' ? 'Ваш' : (aiPaused ? 'Пауза' : 'ИИ')}`;
+      : `Ход ${state.turn} · ${state.activePlayer === 'player' ? 'Ваш' : 'ИИ'}`;
 
   const canHitBotSite = Boolean(
     !botBusy && selectedAttacker && canAttackTarget(state, 'player', selectedAttacker.lane, selectedAttacker.uid, 'site')
@@ -1185,9 +1162,21 @@ function render() {
     protoBanner.classList.remove('active');
   }
 
+  /* Якорь Реальности Скрэнтона (SRA) — 3 светодиода на реальных зарядах p.generatorCharges */
   const genBtn = document.getElementById('genBtn');
-  genBtn.textContent = `Генератор: ${p.generatorCharges}`;
-  genBtn.disabled = botBusy || state.phase !== 'playing' || p.generatorCharges <= 0 || p.generatorUsedThisTurn || state.activePlayer !== 'player' || Boolean(state.winner);
+  const charges = Number(p.generatorCharges || 0);
+  genBtn.innerHTML = `
+    <div class="sra-charges">
+      <div class="sra-charge-led ${charges >= 3 ? 'active' : ''}"></div>
+      <div class="sra-charge-led ${charges >= 2 ? 'active' : ''}"></div>
+      <div class="sra-charge-led ${charges >= 1 ? 'active' : ''}"></div>
+    </div>
+    <span class="sra-counter">${charges}/3</span>
+  `;
+  genBtn.title = charges > 0
+    ? `Якорь Скрэнтона (SRA): ${charges}/3 — +1 ⚡ за ход`
+    : 'Якорь Скрэнтона (SRA): разряжен';
+  genBtn.disabled = botBusy || state.phase !== 'playing' || charges <= 0 || p.generatorUsedThisTurn || state.activePlayer !== 'player' || Boolean(state.winner);
 
   const endTurnBtn = document.getElementById('endTurnBtn');
   endTurnBtn.className = `end-turn-orb ${state.winner ? 'is-win' : (botBusy ? 'is-bot' : '')}`;
@@ -1197,8 +1186,8 @@ function render() {
     endTurnBtn.setAttribute('aria-label', 'Новая игра');
     endTurnBtn.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5a7 7 0 1 1-6.7 9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M5 5v4h4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   } else if (botBusy) {
-    endTurnBtn.title = aiPaused ? 'Пауза ИИ' : 'Ход ИИ';
-    endTurnBtn.setAttribute('aria-label', aiPaused ? 'Пауза ИИ' : 'Ход ИИ');
+    endTurnBtn.title = 'Ход ИИ';
+    endTurnBtn.setAttribute('aria-label', 'Ход ИИ');
     endTurnBtn.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="6" width="3.5" height="12" rx="1" fill="currentColor"/><rect x="13.5" y="6" width="3.5" height="12" rx="1" fill="currentColor"/></svg>`;
   } else {
     endTurnBtn.title = 'Конец хода';
@@ -1319,7 +1308,7 @@ function render() {
     }
   };
 
-  syncPauseAndSpeedUI();
+  syncSpeedUI();
   updateHint();
   const logEl = document.getElementById('log');
   if (logEl) {
@@ -1440,17 +1429,11 @@ function bindUI() {
 
   bindFullscreenButton();
 
-  document.getElementById('pauseBtn').onclick = () => {
-    aiPaused = !aiPaused;
-    syncPauseAndSpeedUI();
-    updateHint();
-  };
-
   document.getElementById('speedBtn').onclick = () => {
     const idx = SPEED_ORDER.indexOf(aiSpeed);
     aiSpeed = SPEED_ORDER[(idx + 1) % SPEED_ORDER.length];
     saveAiSpeed(aiSpeed);
-    syncPauseAndSpeedUI();
+    syncSpeedUI();
   };
 
   document.getElementById('logBtn').onclick = () => {
