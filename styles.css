@@ -13,14 +13,11 @@
   --text: #eef2f6;
   --muted: #93a0ae;
 
-  /* Точные координаты строго внутри сцены 16:9 (board-bg.jpg) */
-  --avatar-size: 10.2%;
-  --bot-avatar-top: 6.2%;
-  --player-avatar-bottom: 13.5%;
-  --energy-right: 17.5%;
-  --energy-bottom: 5.5%;
-  --endturn-right: 11.4%;
-  --endturn-bottom: 4.5%;
+  /* Геометрия элементов стола 16:9 (board-bg.jpg) */
+  --avatar-w: 8.4%;
+  --avatar-h: 15%;
+  --bot-avatar-top: 5%;
+  --player-avatar-bottom: 11.5%;
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -47,6 +44,7 @@ body {
   min-height: 100dvh;
 }
 
+/* Оверлей для анимированных SVG-стрелок боя */
 .fx-layer {
   position: fixed;
   inset: 0;
@@ -383,12 +381,29 @@ body {
 .anim-attack { animation: attackLunge 0.24s ease; }
 
 @keyframes summonPop { 0% { opacity: 0; transform: scale(0.86) translateY(-8px); } 100% { opacity: 1; transform: scale(1) translateY(0); } }
-@keyframes hitShake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-4px); box-shadow: 0 0 0 2px rgba(217, 72, 72, 0.75) inset; } 45% { transform: translateX(4px); } 70% { transform: translateX(-2px); } }
-@keyframes healPulse { 0% { box-shadow: 0 0 0 0 rgba(56, 161, 105, 0.7); } 50% { box-shadow: 0 0 0 4px rgba(56, 161, 105, 0.35); } 100% { box-shadow: 0 0 0 0 rgba(56, 161, 105, 0); } }
-@keyframes wardFlash { 0% { box-shadow: 0 0 0 0 rgba(75, 143, 226, 0.85); } 50% { box-shadow: 0 0 14px 3px rgba(75, 143, 226, 0.6); } 100% { box-shadow: 0 0 0 0 rgba(75, 143, 226, 0); } }
+@keyframes hitShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-4px); box-shadow: 0 0 0 2px rgba(217, 72, 72, 0.75) inset; }
+  45% { transform: translateX(4px); }
+  70% { transform: translateX(-2px); }
+}
+@keyframes healPulse {
+  0% { box-shadow: 0 0 0 0 rgba(56, 161, 105, 0.7); }
+  50% { box-shadow: 0 0 0 4px rgba(56, 161, 105, 0.35); }
+  100% { box-shadow: 0 0 0 0 rgba(56, 161, 105, 0); }
+}
+@keyframes wardFlash {
+  0% { box-shadow: 0 0 0 0 rgba(75, 143, 226, 0.85); }
+  50% { box-shadow: 0 0 14px 3px rgba(75, 143, 226, 0.6); }
+  100% { box-shadow: 0 0 0 0 rgba(75, 143, 226, 0); }
+}
 @keyframes runeAlert { 0%, 100% { box-shadow: none; } 40% { box-shadow: 0 0 0 2px var(--accent), 0 0 16px rgba(224, 168, 46, 0.45); } }
 @keyframes attackLunge { 0% { transform: translateY(0); } 45% { transform: translateY(-7px); } 100% { transform: translateY(0); } }
-@keyframes floatUp { 0% { opacity: 0; transform: translateY(4px) scale(0.85); } 18% { opacity: 1; transform: translateY(-4px) scale(1.05); } 100% { opacity: 0; transform: translateY(-22px) scale(0.96); } }
+@keyframes floatUp {
+  0% { opacity: 0; transform: translateY(4px) scale(0.85); }
+  18% { opacity: 1; transform: translateY(-4px) scale(1.05); }
+  100% { opacity: 0; transform: translateY(-22px) scale(0.96); }
+}
 @keyframes pulseBorder { 0%, 100% { box-shadow: 0 0 0 0 rgba(224, 168, 46, 0.35); } 50% { box-shadow: 0 0 0 3px rgba(224, 168, 46, 0.15); } }
 
 .mulligan-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
@@ -499,7 +514,7 @@ a { color: var(--accent); }
 .deck-name-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* =====================================================
-   ГОРИЗОНТАЛЬНЫЙ РЕЖИМ: ФИКСИРОВАННАЯ СЦЕНА 16:9
+   ГОРИЗОНТАЛЬНЫЙ РЕЖИМ (16:9 ФИКСИРОВАННАЯ СЦЕНА)
    ===================================================== */
 @media (orientation: landscape) {
   body {
@@ -521,155 +536,221 @@ a { color: var(--accent); }
     display: block;
     background: #080b10 url('./assets/board-bg.jpg') center / 100% 100% no-repeat;
     overflow: hidden;
-    box-shadow: 0 0 40px rgba(0, 0, 0, 0.9);
+    box-shadow: 0 0 50px rgba(0, 0, 0, 0.95);
   }
 
   .hud, .board, .topbar, .topbar-btns, .hud-actions { display: contents; }
 
-  /* Номер хода в верхнем левом углу */
+  /* Верхний левый угол: Ход и Утилиты */
   .brand {
     position: absolute;
-    top: 2%;
-    left: 1.5%;
+    top: 2.2%;
+    left: 1.8%;
     z-index: 30;
-    background: rgba(12, 16, 22, 0.86);
-    border: 1px solid #303c4d;
+    background: rgba(12, 16, 22, 0.88);
+    border: 1px solid #3a4759;
     border-radius: 8px;
     padding: 3px 8px;
     font-size: 10px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.55);
   }
 
-  /* Панель утилит под номером хода */
   .hud-util {
     position: absolute;
     top: 8.5%;
-    left: 1.5%;
+    left: 1.8%;
     z-index: 30;
-    width: 16.5%;
+    width: 16%;
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 2px;
-    background: rgba(12, 16, 22, 0.86);
-    border: 1px solid #303c4d;
+    gap: 3px;
+    background: rgba(12, 16, 22, 0.88);
+    border: 1px solid #3a4759;
     border-radius: 8px;
     padding: 3px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.55);
   }
   .hud-util button { padding: 2px 1px; font-size: 8.5px; white-space: nowrap; }
 
-  /* Генератор поверх колбы реактора слева */
+  /* ---------------------------------------------------
+     ЯКОРЬ РЕАЛЬНОСТИ СКРЭНТОНА (SRA) — СЛЕВА
+     --------------------------------------------------- */
   #genBtn {
     position: absolute;
-    left: 2.2%;
-    top: 29%;
-    width: 10.5%;
-    height: 39%;
+    left: 1.5%;
+    top: 27%;
+    width: 11.5%;
+    height: 42%;
     z-index: 25;
-    padding: 6px 2px;
-    font-size: 9.5px;
-    font-weight: 800;
-    text-align: center;
-    color: #ffe29a;
-    background: rgba(224, 168, 46, 0.08);
-    border: 1px solid rgba(224, 168, 46, 0.42);
-    border-radius: 10px;
-    text-shadow: 0 1px 4px #000;
+    background: linear-gradient(180deg, #18202b 0%, #0d121a 100%);
+    border: 2px solid #384659;
+    border-radius: 12px;
+    padding: 8px 6px;
     display: flex;
-    align-items: flex-end;
-    justify-content: center;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow:
+      inset 0 2px 5px rgba(255, 255, 255, 0.1),
+      inset 0 -3px 8px rgba(0, 0, 0, 0.8),
+      0 6px 16px rgba(0, 0, 0, 0.7);
+    cursor: pointer;
+    transition: transform 0.14s ease, border-color 0.16s ease, box-shadow 0.16s ease;
   }
-  #genBtn:hover:not(:disabled) {
-    background: rgba(224, 168, 46, 0.22);
-    box-shadow: 0 0 16px rgba(224, 168, 46, 0.45);
+  #genBtn:active:not(:disabled) { transform: scale(0.96); }
+  #genBtn:disabled { opacity: 0.45; cursor: default; }
+  #genBtn::before {
+    content: "SRA СКРЭНТОН";
+    font-size: 7.5px;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    color: #8899a6;
+    text-transform: uppercase;
   }
-  #genBtn:disabled { opacity: 0.45; }
+  .sra-charges { display: flex; flex-direction: column; gap: 4px; width: 80%; margin: 4px 0; }
+  .sra-charge-led {
+    height: 10px;
+    border-radius: 4px;
+    background: #191e26;
+    border: 1px solid #2d3847;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.8);
+    transition: background 0.25s ease, box-shadow 0.25s ease;
+  }
+  .sra-charge-led.active {
+    background: radial-gradient(circle at center, #ffd166, #e0a82e);
+    border-color: #ffd670;
+    box-shadow: 0 0 10px rgba(224, 168, 46, 0.85), inset 0 1px 1px rgba(255,255,255,0.4);
+  }
+  .sra-counter {
+    font-family: ui-monospace, monospace;
+    font-size: 10px;
+    font-weight: 800;
+    color: #e0a82e;
+    text-shadow: 0 0 6px rgba(224, 168, 46, 0.5);
+  }
 
-  /* Круглая кнопка конца хода — в правое нижнее кольцо сцены */
+  /* ---------------------------------------------------
+     АВАТАРЫ (ВРЕЗАННЫЕ В СТОЛ ГНЁЗДА С 5 ДЕЛЕНИЯМИ ТРЕВОГИ)
+     --------------------------------------------------- */
+  .hud-avatar-bar {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    width: var(--avatar-w);
+    height: var(--avatar-h);
+    z-index: 26;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+  }
+  #botBar.hud-avatar-bar { top: var(--bot-avatar-top); }
+  #playerBar.hud-avatar-bar { bottom: var(--player-avatar-bottom); }
+
+  .avatar-bar-layout { position: relative; width: 100%; height: 100%; display: grid; place-items: center; }
+  .avatar-gauge { position: absolute; inset: 0; width: 100%; height: 100%; display: grid; place-items: center; }
+  .breach-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .bezel-outer { fill: #141a22; stroke: #2a3544; stroke-width: 3.5; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.65)); }
+  .bezel-inner { fill: #0a0e14; stroke: #1b232d; stroke-width: 1.5; }
+  .breach-seg { fill: none; stroke-linecap: round; stroke-width: 4.5; transition: stroke 0.22s, filter 0.22s; }
+  .breach-seg.active { stroke: #f5b027; filter: drop-shadow(0 0 4px rgba(245, 176, 39, 0.85)); }
+  .breach-seg.broken { stroke: #1e2530; opacity: 0.45; }
+
+  .avatar-core {
+    position: absolute;
+    width: 60%;
+    height: 60%;
+    border-radius: 50%;
+    z-index: 2;
+    overflow: hidden;
+    border: 2px solid #283240;
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.8), 0 2px 4px rgba(0, 0, 0, 0.5);
+  }
+  .avatar-core.player { background: radial-gradient(circle, #1e425c 0%, #0c1620 100%); }
+  .avatar-core.bot { background: radial-gradient(circle, #4f2024 0%, #140b0d 100%); }
+
+  .hp-hex {
+    position: absolute;
+    bottom: -6%;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 5;
+    min-width: 28px;
+    height: 20px;
+    font-family: ui-monospace, monospace;
+    font-size: 11px;
+    font-weight: 800;
+    color: #ffd57a;
+    background: #12171e;
+    border: 2px solid #505f75;
+    clip-path: polygon(20% 0%, 80% 0%, 100% 50%, 80% 100%, 20% 100%, 0% 50%);
+    display: grid;
+    place-items: center;
+  }
+
+  .avatar-meta {
+    position: absolute;
+    left: calc(100% + 8px);
+    background: rgba(12, 17, 24, 0.88);
+    border: 1px solid #344154;
+    border-radius: 6px;
+    padding: 2px 7px;
+    font-size: 9px;
+    white-space: nowrap;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+  }
+  #botBar .avatar-meta { top: 10%; }
+  #playerBar .avatar-meta { bottom: 10%; }
+  .deck-name-line { display: none; }
+
+  /* ---------------------------------------------------
+     ЭНЕРГИЯ И КНОПКА КОНЦА ХОДА — СПРАВА ВНИЗУ
+     --------------------------------------------------- */
+  #playerBar .energy-pill {
+    position: absolute;
+    right: auto;
+    left: calc(50% + 230px);
+    bottom: 5.5%;
+    z-index: 32;
+    font-family: ui-monospace, monospace;
+    font-size: 13px;
+    font-weight: 800;
+    color: #d6f0ff;
+    background: radial-gradient(circle at 30% 30%, rgba(56, 178, 255, 0.35), rgba(16, 48, 84, 0.85));
+    border: 2px solid #48b8ff;
+    border-radius: 999px;
+    padding: 6px 12px;
+    box-shadow: 0 0 14px rgba(72, 184, 255, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
+
   #endTurnBtn.end-turn-orb {
     position: absolute;
-    right: var(--endturn-right);
-    bottom: var(--endturn-bottom);
+    right: 11.2%;
+    bottom: 4.8%;
     z-index: 32;
     width: 6.8%;
     height: auto;
     aspect-ratio: 1 / 1;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, rgba(245, 176, 39, 0.25), transparent 62%), linear-gradient(145deg, #222933 0%, #0d121a 100%);
+    border: 3px solid #e0a82e;
+    box-shadow:
+      0 0 16px rgba(224, 168, 46, 0.45),
+      inset 0 2px 4px rgba(255, 255, 255, 0.15),
+      0 6px 14px rgba(0, 0, 0, 0.65);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
   }
-  #endTurnBtn.end-turn-orb svg { width: 42%; height: 42%; }
+  #endTurnBtn.end-turn-orb svg { width: 44%; height: 44%; filter: drop-shadow(0 0 4px rgba(245, 176, 39, 0.65)); }
 
-  /* Аватары — точно внутрь верхнего и нижнего колец на board-bg.jpg */
-  .avatar-gauge { width: 100%; height: 100%; flex: none; }
-  .avatar-core { width: 62%; height: 62%; font-size: clamp(12px, 2.8vh, 20px); }
-
-  #botBar.hud-avatar-bar {
-    position: absolute;
-    top: var(--bot-avatar-top);
-    left: 50%;
-    transform: translateX(-50%);
-    width: var(--avatar-size);
-    height: auto;
-    aspect-ratio: 1 / 1;
-    z-index: 26;
-    background: transparent;
-    border: none;
-    box-shadow: none;
-    padding: 0;
-  }
-  #botBar .avatar-bar-layout { position: relative; width: 100%; height: 100%; }
-  #botBar .avatar-meta {
-    position: absolute;
-    left: calc(100% + 10px);
-    top: 10%;
-    background: rgba(10, 14, 20, 0.88);
-    border: 1px solid #394659;
-    border-radius: 6px;
-    padding: 2px 6px;
-    text-align: left;
-    font-size: 9px;
-    white-space: nowrap;
-  }
-  #botBar .deck-name-line { display: none; }
-
-  #playerBar.hud-avatar-bar {
-    position: absolute;
-    bottom: var(--player-avatar-bottom);
-    left: 50%;
-    transform: translateX(-50%);
-    width: var(--avatar-size);
-    height: auto;
-    aspect-ratio: 1 / 1;
-    z-index: 26;
-    background: transparent;
-    border: none;
-    box-shadow: none;
-    padding: 0;
-  }
-  #playerBar .avatar-bar-layout { position: relative; width: 100%; height: 100%; }
-  #playerBar .avatar-meta {
-    position: absolute;
-    left: calc(100% + 10px);
-    bottom: 10%;
-    background: rgba(10, 14, 20, 0.88);
-    border: 1px solid #394659;
-    border-radius: 6px;
-    padding: 2px 6px;
-    text-align: left;
-    font-size: 9px;
-    white-space: nowrap;
-  }
-  #playerBar .deck-name-line { display: none; }
-
-  /* Неоновая энергия игрока — в кольцо слева от кнопки конца хода */
-  #playerBar .energy-pill {
-    position: absolute;
-    right: calc(-1 * var(--energy-right) - 210%);
-    bottom: -48%;
-    z-index: 32;
-    font-size: clamp(9px, 2.2vh, 13px);
-    padding: 4px 8px;
-    border-width: 2px;
-    white-space: nowrap;
-  }
-
-  /* Верхняя полоса: рука ИИ слева от аватара, подсказка — у правого края */
+  /* ---------------------------------------------------
+     ВЕРХНЯЯ ИГРОВАЯ ПОЛОСА
+     --------------------------------------------------- */
   .board-top {
     position: absolute;
     top: 2%;
@@ -694,9 +775,9 @@ a { color: var(--accent); }
   }
   #hintBar { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-  /* Прозрачные сектора поверх центральной зоны стола — БЕЗ обрезания карт */
-  .bot-lanes { position: absolute; left: 17%; right: 17%; top: 24%; height: 24%; z-index: 15; gap: 4%; }
-  .player-lanes { position: absolute; left: 17%; right: 17%; top: 49%; height: 24%; z-index: 15; gap: 4%; }
+  /* Игровые сектора */
+  .bot-lanes { position: absolute; left: 16%; right: 16%; top: 24%; height: 24%; z-index: 15; gap: 4%; }
+  .player-lanes { position: absolute; left: 16%; right: 16%; top: 49%; height: 24%; z-index: 15; gap: 4%; }
 
   .lane, #lane-bot-containment, #lane-player-containment, #lane-bot-breach, #lane-player-breach {
     background: transparent;
@@ -727,7 +808,7 @@ a { color: var(--accent); }
   }
   .unit strong { font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-  /* Поддержки — компактные полосы слева */
+  /* Поддержки слева */
   #botSupports, #playerSupports {
     position: absolute;
     left: 1.5%;
