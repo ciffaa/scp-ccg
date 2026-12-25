@@ -1162,19 +1162,20 @@ function render() {
     protoBanner.classList.remove('active');
   }
 
-  /* Якорь Реальности Скрэнтона (SRA) — 3 светодиода на реальных зарядах p.generatorCharges */
+  /* Якорь Реальности Скрэнтона (SRA) — 3 физические лампы на реальных зарядах p.generatorCharges */
   const genBtn = document.getElementById('genBtn');
   const charges = Number(p.generatorCharges || 0);
   genBtn.innerHTML = `
-    <div class="sra-charges">
-      <div class="sra-charge-led ${charges >= 3 ? 'active' : ''}"></div>
-      <div class="sra-charge-led ${charges >= 2 ? 'active' : ''}"></div>
-      <div class="sra-charge-led ${charges >= 1 ? 'active' : ''}"></div>
+    <div class="sra-device">
+      <img src="./assets/sra-device.png" class="sra-base-img" alt="SRA">
+      <div class="sra-lamp-overlay lamp-3 ${charges < 3 ? 'off' : ''}"></div>
+      <div class="sra-lamp-overlay lamp-2 ${charges < 2 ? 'off' : ''}"></div>
+      <div class="sra-lamp-overlay lamp-1 ${charges < 1 ? 'off' : ''}"></div>
+      <div class="sra-counter-box">${charges}/3</div>
     </div>
-    <span class="sra-counter">${charges}/3</span>
   `;
   genBtn.title = charges > 0
-    ? `Якорь Скрэнтона (SRA): ${charges}/3 — +1 ⚡ за ход`
+    ? `Якорь Скрэнтона (SRA): ${charges}/3 зарядов — +1 ⚡ за ход`
     : 'Якорь Скрэнтона (SRA): разряжен';
   genBtn.disabled = botBusy || state.phase !== 'playing' || charges <= 0 || p.generatorUsedThisTurn || state.activePlayer !== 'player' || Boolean(state.winner);
 
