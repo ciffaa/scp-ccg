@@ -13,14 +13,14 @@
   --text: #eef2f6;
   --muted: #93a0ae;
 
-  /* Точные координаты под board-bg.jpg в альбомном режиме (можно крутить здесь) */
-  --avatar-size: clamp(66px, 16.5vh, 84px);
-  --bot-avatar-top: 2.8%;
+  /* Координаты строго внутри сцены 16:9 (board-bg.jpg) */
+  --avatar-size: 16%;
+  --bot-avatar-top: 4.5%;
   --player-avatar-bottom: 11.2%;
-  --energy-right: 12.2%;
-  --energy-bottom: 3.8%;
-  --endturn-right: 5.4%;
-  --endturn-bottom: 3.2%;
+  --energy-right: 17.8%;
+  --energy-bottom: 4.5%;
+  --endturn-right: 11.4%;
+  --endturn-bottom: 3.5%;
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -632,7 +632,8 @@ a { color: var(--accent); }
 .deck-name-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* =====================================================
-   ГОРИЗОНТАЛЬНЫЙ РЕЖИМ 16:9 ПОВЕРХ assets/board-bg.jpg
+   ГОРИЗОНТАЛЬНЫЙ РЕЖИМ: ФИКСИРОВАННАЯ СЦЕНА 16:9
+   Вся картинка board-bg.jpg видна целиком, ничего не режется!
    ===================================================== */
 @media (orientation: landscape) {
   body {
@@ -647,49 +648,52 @@ a { color: var(--accent); }
 
   .app-shell {
     position: relative;
-    width: 100vw;
-    height: 100dvh;
+    aspect-ratio: 16 / 9;
+    width: min(100vw, calc(100dvh * 16 / 9));
+    height: auto;
+    max-height: 100dvh;
     display: block;
-    background: #080b10 url('./assets/board-bg.jpg') center / cover no-repeat;
+    background: #080b10 url('./assets/board-bg.jpg') center / 100% 100% no-repeat;
     overflow: hidden;
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.9);
   }
 
   .hud, .board { display: contents; }
 
-  /* Компактная панель хода и утилит в верхнем левом углу */
+  /* Компактная панель хода и утилит в верхнем левом углу сцены */
   .topbar {
-    position: fixed;
-    top: 6px;
-    left: 8px;
+    position: absolute;
+    top: 2%;
+    left: 1.5%;
     z-index: 30;
-    width: 162px;
-    padding: 5px 6px;
-    gap: 4px;
+    width: 17%;
+    padding: 4px 5px;
+    gap: 3px;
     flex-direction: column;
     align-items: stretch;
     background: rgba(12, 16, 22, 0.86);
-    font-size: 11px;
+    font-size: 10px;
   }
-  .topbar-btns { flex-direction: column; gap: 4px; width: 100%; }
-  .hud-util { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; width: 100%; }
-  .hud-util button { padding: 3px 2px; font-size: 9px; white-space: nowrap; }
+  .topbar-btns { flex-direction: column; gap: 3px; width: 100%; }
+  .hud-util { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; width: 100%; }
+  .hud-util button { padding: 2px 1px; font-size: 8.5px; white-space: nowrap; }
 
   /* Генератор поверх колбы реактора слева */
   #genBtn {
-    position: fixed;
-    left: 3.4%;
-    top: 30%;
-    width: 9%;
-    height: 36%;
+    position: absolute;
+    left: 2.2%;
+    top: 29%;
+    width: 10.5%;
+    height: 39%;
     z-index: 25;
-    padding: 6px 4px;
-    font-size: 10px;
+    padding: 6px 2px;
+    font-size: 9.5px;
     font-weight: 800;
     text-align: center;
     color: #ffe29a;
     background: rgba(224, 168, 46, 0.08);
     border: 1px solid rgba(224, 168, 46, 0.42);
-    border-radius: 12px;
+    border-radius: 10px;
     text-shadow: 0 1px 4px #000;
     display: flex;
     align-items: flex-end;
@@ -701,47 +705,49 @@ a { color: var(--accent); }
   }
   #genBtn:disabled { opacity: 0.45; }
 
-  /* Круглая кнопка конца хода — в правое нижнее кольцо */
+  /* Круглая кнопка конца хода — в правое нижнее кольцо сцены */
   #endTurnBtn.end-turn-orb {
-    position: fixed;
+    position: absolute;
     right: var(--endturn-right);
     bottom: var(--endturn-bottom);
     z-index: 32;
-    width: 56px;
-    height: 56px;
+    width: 7.4%;
+    height: auto;
+    aspect-ratio: 1 / 1;
   }
-  #endTurnBtn.end-turn-orb svg { width: 22px; height: 22px; }
+  #endTurnBtn.end-turn-orb svg { width: 42%; height: 42%; }
 
-  /* Аватары — строго по центру колец на фоне */
+  /* Аватары — точно внутрь верхнего и нижнего колец на board-bg.jpg */
   .avatar-gauge {
-    width: var(--avatar-size);
-    height: var(--avatar-size);
-    flex: 0 0 var(--avatar-size);
+    width: 100%;
+    height: 100%;
+    flex: none;
   }
-  .avatar-core { width: 62%; height: 62%; font-size: clamp(16px, 3.6vh, 22px); }
+  .avatar-core { width: 62%; height: 62%; font-size: clamp(12px, 3vh, 22px); }
 
   #botBar.hud-avatar-bar {
-    position: fixed;
+    position: absolute;
     top: var(--bot-avatar-top);
-    left: 0;
-    right: 0;
-    margin: 0 auto;
-    width: fit-content;
+    left: 50%;
+    transform: translateX(-50%);
+    width: var(--avatar-size);
+    height: auto;
+    aspect-ratio: 1 / 1;
     z-index: 26;
     background: transparent;
     border: none;
     box-shadow: none;
     padding: 0;
   }
-  #botBar .avatar-bar-layout { position: relative; flex-direction: column; align-items: center; }
+  #botBar .avatar-bar-layout { position: relative; width: 100%; height: 100%; }
   #botBar .avatar-meta {
     position: absolute;
-    left: calc(100% + 10px);
-    top: 10px;
+    left: calc(100% + 8px);
+    top: 12%;
     background: rgba(10, 14, 20, 0.88);
     border: 1px solid #394659;
     border-radius: 6px;
-    padding: 2px 7px;
+    padding: 2px 6px;
     text-align: left;
     font-size: 9px;
     white-space: nowrap;
@@ -749,27 +755,28 @@ a { color: var(--accent); }
   #botBar .deck-name-line { display: none; }
 
   #playerBar.hud-avatar-bar {
-    position: fixed;
+    position: absolute;
     bottom: var(--player-avatar-bottom);
-    left: 0;
-    right: 0;
-    margin: 0 auto;
-    width: fit-content;
+    left: 50%;
+    transform: translateX(-50%);
+    width: var(--avatar-size);
+    height: auto;
+    aspect-ratio: 1 / 1;
     z-index: 26;
     background: transparent;
     border: none;
     box-shadow: none;
     padding: 0;
   }
-  #playerBar .avatar-bar-layout { position: relative; flex-direction: column; align-items: center; }
+  #playerBar .avatar-bar-layout { position: relative; width: 100%; height: 100%; }
   #playerBar .avatar-meta {
     position: absolute;
-    left: calc(100% + 10px);
-    bottom: 10px;
+    left: calc(100% + 8px);
+    bottom: 12%;
     background: rgba(10, 14, 20, 0.88);
     border: 1px solid #394659;
     border-radius: 6px;
-    padding: 2px 7px;
+    padding: 2px 6px;
     text-align: left;
     font-size: 9px;
     white-space: nowrap;
@@ -778,43 +785,44 @@ a { color: var(--accent); }
 
   /* Неоновая энергия игрока — в кольцо слева от кнопки конца хода */
   #playerBar .energy-pill {
-    position: fixed;
-    right: var(--energy-right);
-    bottom: var(--energy-bottom);
+    position: absolute;
+    right: calc(-1 * var(--energy-right) - 210%);
+    bottom: -48%;
     z-index: 32;
-    font-size: 13px;
-    padding: 8px 10px;
+    font-size: clamp(9px, 2.2vh, 13px);
+    padding: 4px 8px;
     border-width: 2px;
+    white-space: nowrap;
   }
 
   /* Верхняя полоса: рука ИИ слева от аватара, подсказка — у правого края */
   .board-top {
-    position: fixed;
-    top: 6px;
+    position: absolute;
+    top: 2%;
     left: 20%;
-    right: 8px;
+    right: 2%;
     z-index: 20;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: 8px;
     pointer-events: none;
   }
   .board-top > * { pointer-events: auto; }
-  .bot-hand { background: rgba(12, 16, 22, 0.78); min-height: 28px; padding: 2px 6px; }
-  .card-back { width: 16px; height: 22px; }
+  .bot-hand { background: rgba(12, 16, 22, 0.78); min-height: 24px; padding: 2px 6px; }
+  .card-back { width: 14px; height: 20px; }
   .hint-row {
     background: rgba(12, 16, 22, 0.78);
-    min-height: 28px;
+    min-height: 24px;
     padding: 2px 8px;
-    font-size: 10px;
-    max-width: 230px;
+    font-size: 9.5px;
+    max-width: 220px;
   }
   #hintBar { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
   /* Прозрачные сектора поверх центральной зоны стола — БЕЗ обрезания карт */
-  .bot-lanes { position: fixed; left: 19%; right: 19%; top: 24%; height: 24%; z-index: 15; gap: 4%; }
-  .player-lanes { position: fixed; left: 19%; right: 19%; top: 49%; height: 24%; z-index: 15; gap: 4%; }
+  .bot-lanes { position: absolute; left: 17%; right: 17%; top: 24%; height: 24%; z-index: 15; gap: 4%; }
+  .player-lanes { position: absolute; left: 17%; right: 17%; top: 49%; height: 24%; z-index: 15; gap: 4%; }
 
   .lane, #lane-bot-containment, #lane-player-containment, #lane-bot-breach, #lane-player-breach {
     background: transparent;
@@ -826,74 +834,74 @@ a { color: var(--accent); }
     flex-direction: column;
     overflow: visible;
   }
-  .lane h3 { font-size: 9px; margin: 0 0 3px; opacity: 0.75; }
+  .lane h3 { font-size: 8.5px; margin: 0 0 2px; opacity: 0.78; }
   .slots {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-auto-rows: min-content;
     align-content: start;
-    gap: 5px;
+    gap: 4px;
     flex: 1;
     min-height: 0;
   }
   .unit {
-    padding: 4px 6px;
+    padding: 3px 5px;
     display: flex;
     flex-direction: column;
     justify-content: flex-start;
     overflow: visible;
   }
-  .unit strong { font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .unit strong { font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-  /* Поддержки — компактные полосы по бокам */
+  /* Поддержки — компактные полосы слева */
   #botSupports, #playerSupports {
-    position: fixed;
-    left: 8px;
+    position: absolute;
+    left: 1.5%;
     z-index: 24;
-    max-width: 155px;
-    padding: 3px 6px;
-    font-size: 9.5px;
+    max-width: 15%;
+    padding: 2px 5px;
+    font-size: 9px;
     background: rgba(12, 16, 22, 0.82);
   }
-  #botSupports { top: 88px; }
-  #playerSupports { bottom: 8px; }
+  #botSupports { top: 21%; }
+  #playerSupports { bottom: 2%; }
 
   /* Рука игрока как в TES: Legends */
   #hand {
-    position: fixed;
+    position: absolute;
     left: 50%;
     transform: translateX(-50%);
-    bottom: -86px;
+    bottom: -14%;
     z-index: 34;
-    padding: 16px 8px 6px;
-    gap: 6px;
+    padding: 12px 8px 4px;
+    gap: 5px;
     overflow: visible;
     pointer-events: auto;
     justify-content: center;
   }
   #hand .card {
-    flex: 0 0 124px;
-    padding: 5px 6px;
-    gap: 3px;
-    font-size: 10px;
+    flex: 0 0 116px;
+    padding: 4px 5px;
+    gap: 2px;
+    font-size: 9.5px;
     transform: translateY(0);
     transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.16s ease, box-shadow 0.2s ease;
   }
   #hand .card:hover,
   #hand .card.selected {
-    transform: translateY(-94px) scale(1.1);
+    transform: translateY(-68%) scale(1.08);
     z-index: 50;
     box-shadow: 0 14px 28px rgba(0, 0, 0, 0.85), 0 0 14px rgba(224, 168, 46, 0.45);
     opacity: 1;
   }
-  #hand .card-art { height: 32px; padding: 2px 4px; }
-  #hand .art-code { font-size: 9.5px; }
-  #hand .art-class { font-size: 7px; padding: 0 3px; }
-  #hand .card strong { font-size: 9.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  #hand .cost-badge { min-width: 17px; height: 17px; font-size: 9.5px; }
+  #hand .card-art { height: 28px; padding: 2px 4px; }
+  #hand .art-code { font-size: 9px; }
+  #hand .art-class { font-size: 6.5px; padding: 0 3px; }
+  #hand .card strong { font-size: 9px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #hand .cost-badge { min-width: 16px; height: 16px; font-size: 9px; }
   #hand .card-desc {
-    font-size: 8px;
-    line-height: 1.18;
+    font-size: 7.5px;
+    line-height: 1.15;
     display: -webkit-box;
     -webkit-line-clamp: 3;
     -webkit-box-orient: vertical;
@@ -901,12 +909,12 @@ a { color: var(--accent); }
   }
 
   #protocolBanner {
-    position: fixed;
-    top: 40px;
+    position: absolute;
+    top: 12%;
     left: 50%;
     transform: translateX(-50%);
     z-index: 55;
-    width: min(90vw, 440px);
+    width: min(70%, 440px);
     box-shadow: 0 10px 26px rgba(0, 0, 0, 0.72);
     background: rgba(24, 29, 36, 0.96);
   }
