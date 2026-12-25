@@ -13,7 +13,7 @@
   --text: #eef2f6;
   --muted: #93a0ae;
 
-  /* Геометрия элементов стола 16:9 (board-bg.jpg) */
+  /* Геометрия элементов стола 16:9 */
   --avatar-w: 8.4%;
   --avatar-h: 15%;
   --bot-avatar-top: 5%;
@@ -43,6 +43,8 @@ body {
   padding: 8px;
   min-height: 100dvh;
 }
+
+.board3d-canvas { display: none; }
 
 /* Оверлей для анимированных SVG-стрелок боя */
 .fx-layer {
@@ -575,7 +577,7 @@ a { color: var(--accent); }
 .deck-name-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* =====================================================
-   ГОРИЗОНТАЛЬНЫЙ РЕЖИМ (16:9 ФИКСИРОВАННАЯ СЦЕНА)
+   ГОРИЗОНТАЛЬНЫЙ РЕЖИМ (16:9 ФИКСИРОВАННАЯ СЦЕНА + 3D-СТОЛ)
    ===================================================== */
 @media (orientation: landscape) {
   body {
@@ -595,9 +597,19 @@ a { color: var(--accent); }
     height: auto;
     max-height: 100dvh;
     display: block;
-    background: #080b10 url('./assets/board-bg.jpg') center / 100% 100% no-repeat;
+    background: #080b10;
     overflow: hidden;
     box-shadow: 0 0 50px rgba(0, 0, 0, 0.95);
+  }
+
+  .board3d-canvas {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
   }
 
   .hud, .board, .topbar, .topbar-btns, .hud-actions { display: contents; }
